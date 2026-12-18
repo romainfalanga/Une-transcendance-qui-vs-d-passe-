@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une transcendance qui vous dépasse</title>
+<meta name="description" content="Ma théorie sur la superposition des grilles de lecture, à partir d'une phrase d'Emmanuel Macron en 2016.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0f1d'/%3E%3Cg stroke='%23d9b56a' stroke-width='1.4' fill='none'%3E%3Crect x='7' y='7' width='18' height='18'/%3E%3Crect x='7' y='7' width='18' height='18' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0c0f1d;
+    --ink: #ecebe4;
+    --muted: #b3b6c9;
+    --gold: #d9b56a;
+    --blue: #7fa6ff;
+    --rose: #ff8f8f;
+    --green: #8fdcb4;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Fixées par deck.js selon la taille de l'écran. */
+    --w: 1280px; --h: 720px; --fs: 16px; --persp: 1500px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 45%, #171c3d 0%, #0c0f1d 55%, #070913 100%); }
+
+  /* Les grilles de lecture, dessinées en 3D derrière les diapos. */
+  #grilles { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* L'espace 3D : la caméra déplace #monde, chaque diapo y a sa place. */
+  #scene { position: fixed; inset: 0; overflow: hidden; perspective: var(--persp); }
+  #monde { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0; }
+  .slide { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2); width: var(--w); height: var(--h);
+    font-size: var(--fs); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2.2em 4em 2.6em; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .9s ease, visibility 0s linear .9s; }
+  .slide::before { content: ""; position: absolute; inset: -8%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(10,13,27,.86), rgba(10,13,27,.6) 68%, rgba(10,13,27,0)); }
+  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .9s ease .25s; }
+  /* Vue d'ensemble : toutes les diapos flottent dans l'espace. */
+  body.ensemble .slide:not(.active) { opacity: .8; visibility: visible; transition: opacity 1.2s ease .4s; }
+  body.ensemble .slide:not(.active)::before { display: none; }
+  .slide[data-vue]::before { inset: 14% 8%; background: radial-gradient(closest-side, rgba(10,13,27,.9), rgba(10,13,27,.7) 60%, rgba(10,13,27,0)); }
+
+  /* Éléments qui apparaissent étape par étape. */
+  [data-step] { opacity: 0; transform: translateY(.5em); transition: opacity .6s ease, transform .6s ease; }
+  [data-step].on { opacity: 1; transform: none; }
+  svg [data-step] { transform: none; }
+  .fixe [data-step], .fixe .words li { transition: none !important; }
+
+  .kicker { font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1em; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 3.7em; line-height: 1.08; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 3.3em; line-height: 1.12; margin-bottom: .7em; }
+  h2.long { font-size: 2.9em; }
+  .big { font-family: var(--serif); font-size: 6em; line-height: 1.05; color: var(--gold); }
+  .lead { font-size: 1.7em; color: var(--muted); margin-top: 1em; line-height: 1.4; max-width: 30em; }
+  .gold { color: var(--gold); }
+
+  /* Vidéo */
+  .video-slide h1 { margin-bottom: .55em; }
+  .video { width: 46em; aspect-ratio: 16 / 9; border-radius: .6em; overflow: hidden;
+    border: 1px solid rgba(217,181,106,.35); box-shadow: 0 1.2em 3.5em rgba(0,0,0,.5); background: #000; }
+  .video video { width: 100%; height: 100%; display: block; background: #000; }
+  .source { margin-top: .9em; font-size: 1.05em; color: var(--muted); }
+
+  /* Mots-clés */
+  .words { display: flex; flex-direction: column; gap: 1em; align-items: center; list-style: none; }
+  .words li { font-size: 2.5em; font-family: var(--serif); line-height: 1.15; transition: opacity .6s ease, transform .6s ease, color .8s ease; }
+  .words li span { color: var(--muted); font-family: var(--sans); font-size: .62em; display: block; margin-top: .3em; }
+  .neg li { color: var(--rose); }
+  /* Dernière étape des côtés négatifs : ils s'effacent. */
+  .neg.efface li.on { opacity: .16; text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  /* Pensée macroscopique et quantique */
+  .minds { display: flex; align-items: center; justify-content: center; gap: 4em; }
+  .mind { display: flex; flex-direction: column; align-items: center; gap: .7em; }
+  .mind .g { position: relative; width: 13em; aspect-ratio: 1; margin-bottom: .8em; }
+  .mind .g i { position: absolute; inset: 0; border: 1.5px solid var(--gold);
+    background-image: repeating-linear-gradient(0deg, rgba(217,181,106,.6) 0 1px, transparent 1px 1em),
+                      repeating-linear-gradient(90deg, rgba(217,181,106,.6) 0 1px, transparent 1px 1em); }
+  .mind .g.q i:nth-child(2) { transform: rotate(12deg); border-color: var(--blue); background-image: repeating-linear-gradient(0deg, rgba(127,166,255,.6) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(127,166,255,.6) 0 1px, transparent 1px 1em); }
+  .mind .g.q i:nth-child(3) { transform: rotate(27deg) scale(.92); border-color: var(--rose); background-image: repeating-linear-gradient(0deg, rgba(255,143,143,.55) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(255,143,143,.55) 0 1px, transparent 1px 1em); }
+  .mind .g.q i:nth-child(4) { transform: rotate(45deg) scale(.82); border-color: var(--green); background-image: repeating-linear-gradient(0deg, rgba(143,220,180,.5) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(143,220,180,.5) 0 1px, transparent 1px 1em); }
+  .mind h3 { font-family: var(--serif); font-weight: 500; font-size: 2.2em; }
+  .mind p { color: var(--muted); font-size: 1.35em; }
+  .minds .arrow { color: var(--gold); font-size: 3.4em; }
+
+  /* Diagramme du trouble */
+  .venn { width: 54em; }
+  .venn svg { width: 100%; height: auto; overflow: visible; display: block; }
+  .venn text { paint-order: stroke; stroke: #0c0f1d; stroke-width: 5px; stroke-linejoin: round; }
+  .venn .v-title { font-family: var(--serif); font-size: 42px; }
+  .venn .v-sub { font-family: var(--sans); font-size: 21px; fill: #ecebe4; }
+  .venn .v-mid { font-family: var(--serif); font-size: 30px; fill: #f3d28e; }
+
+  /* Étapes numérotées */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1em; width: 74em; text-align: left; }
+  .steps li { padding: 1.3em 1.2em 1.5em; border: 1px solid rgba(236,235,228,.22); border-radius: .9em; background: rgba(20,25,54,.8);
+    display: flex; flex-direction: column; gap: .7em; }
+  .steps b { font-family: var(--serif); font-weight: 500; font-size: 2.4em; color: var(--gold); line-height: 1; }
+  .steps strong { font-family: var(--serif); font-weight: 500; font-size: 1.65em; line-height: 1.2; }
+  .steps span { font-size: 1.15em; color: var(--muted); line-height: 1.4; }
+  .steps li.end { border-color: var(--gold); }
+  .steps li.end strong { color: var(--gold); }
+
+  /* Échelle et courbes */
+  .chart { width: 68em; }
+  .chart svg { width: 100%; height: auto; overflow: visible; display: block; }
+  .chart text { font-family: var(--sans); fill: var(--ink); }
+
+  /* Deux colonnes */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5em; width: 70em; text-align: left; }
+  .col { border-top: 2px solid; padding-top: 1.1em; }
+  .col h3 { font-family: var(--serif); font-weight: 500; font-size: 2.2em; margin-bottom: .6em; line-height: 1.15; }
+  .col ul { list-style: none; display: flex; flex-direction: column; gap: .5em; }
+  .col li { font-size: 1.6em; line-height: 1.35; }
+  .col.blue { border-color: var(--blue); } .col.blue h3 { color: var(--blue); }
+  .col.gold { border-color: var(--gold); } .col.gold h3 { color: var(--gold); }
+
+  .badge { display: inline-block; margin-top: 2em; padding: .4em 1em; border: 1px solid var(--gold); color: var(--gold); border-radius: 999px;
+    font-size: 1.05em; letter-spacing: .15em; text-transform: uppercase; }
+
+  /* Écran en hauteur (téléphone tenu droit) */
+  body.portrait .slide { padding: 2em 2.4em; }
+  body.portrait h1 { font-size: 3em; }
+  body.portrait h2 { font-size: 2.7em; }
+  body.portrait h2.long { font-size: 2.4em; }
+  body.portrait .big { font-size: 4.6em; }
+  body.portrait .words li { font-size: 2.2em; }
+  body.portrait .video, body.portrait .venn, body.portrait .chart { width: 100%; }
+  body.portrait .steps { grid-template-columns: 1fr 1fr; width: 100%; }
+  body.portrait .cols { grid-template-columns: 1fr; width: 100%; gap: 2em; }
+  body.portrait .minds { flex-direction: column; gap: 1em; }
+  body.portrait .minds .arrow { transform: rotate(90deg); font-size: 2.4em; }
+  body.portrait .mind .g { width: 10em; }
+
+  /* Écran d'entrée : un clic est nécessaire pour que le navigateur autorise le son. */
+  #entree { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem;
+    background: rgba(8,10,22,.72); backdrop-filter: blur(3px); text-align: center; padding: 1.5rem; transition: opacity .7s ease, visibility 0s linear .7s; }
+  #entree.parti { opacity: 0; visibility: hidden; }
+  #entree h1 { font-size: clamp(30px, 5.2vw, 64px); }
+  #entree button { font: inherit; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: .12em; text-transform: uppercase; color: var(--gold);
+    background: rgba(217,181,106,.08); border: 1px solid var(--gold); border-radius: 999px; padding: .85em 2.2em; cursor: pointer; }
+  #entree button:hover { background: rgba(217,181,106,.18); }
+  #entree p { color: var(--muted); font-size: 15px; }
+  body.apercu #entree { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, [data-step] { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="grilles" aria-hidden="true"></canvas>
+
+<main id="scene"><div id="monde">
+
+  <!-- A. Le point de départ -->
+  <section class="slide video-slide" data-id="video" data-titre="La vidéo de Macron" data-plan="A" data-u="0" data-v="0">
+    <h1>Une transcendance qui vous dépasse</h1>
+    <div class="video">
+      <video id="video" src="media/macron-transcendance.mp4" poster="media/macron-transcendance.jpg" playsinline preload="metadata"></video>
+    </div>
+    <p class="source">Emmanuel Macron, 2016</p>
+  </section>
+
+  <!-- B. Ma pensée -->
+  <section class="slide" data-id="pensee" data-titre="Comment ma pensée a changé" data-plan="B" data-u="-1" data-v="0">
+    <p class="kicker">Ce que j'ai expliqué la semaine dernière</p>
+    <h2>Comment ma pensée a changé</h2>
+    <ul class="words">
+      <li data-step="1">Chaque nouvelle information<span>je la rangeais dans mes différentes grilles de théorie</span></li>
+      <li data-step="2">À force, c'est devenu instinctif<span>presque automatique</span></li>
+      <li data-step="3" class="gold">Je superposais les grilles de lecture sans même y penser</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="quantique" data-titre="Pensée macroscopique, pensée quantique" data-plan="B" data-u="0" data-v="0">
+    <p class="kicker">Une image</p>
+    <h2 class="long">D'une pensée macroscopique à une pensée quantique</h2>
+    <div class="minds">
+      <div class="mind">
+        <div class="g"><i></i></div>
+        <h3>Pensée macroscopique</h3>
+        <p>Une grille de lecture à la fois</p>
+      </div>
+      <div class="arrow" data-step="1">→</div>
+      <div class="mind" data-step="1">
+        <div class="g q"><i></i><i></i><i></i><i></i></div>
+        <h3 class="gold">Pensée quantique</h3>
+        <p>Plusieurs grilles de lecture en même temps</p>
+      </div>
+    </div>
+    <p class="lead" data-step="2">Dans ma façon de voir le monde, et dans ma façon de créer.</p>
+  </section>
+
+  <section class="slide" data-id="musiques" data-titre="Mes musiques de l'époque" data-plan="B" data-u="1" data-v="0">
+    <p class="kicker">Dans ma façon de créer</p>
+    <h2>Mes musiques de l'époque</h2>
+    <ul class="words">
+      <li data-step="1">En créant, je superposais les grilles de lecture</li>
+      <li data-step="2">En peaufinant les paroles, j'étais encore dans cet état</li>
+      <li data-step="3">Je superposais donc des superpositions, à la chaîne</li>
+      <li data-step="4" class="gold">Mes musiques sont remplies de superpositions de grilles de lecture</li>
+    </ul>
+  </section>
+
+  <!-- C. Mon trouble -->
+  <section class="slide" data-id="trouble" data-titre="Mon trouble schizo-affectif" data-plan="C" data-u="-0.52" data-v="-0.5">
+    <p class="kicker">Mon trouble</p>
+    <div class="venn">
+      <svg viewBox="0 0 900 560" role="img" aria-label="Schizophrénie et bipolarité se recouvrent : le trouble schizo-affectif">
+        <defs>
+          <clipPath id="clipA"><circle cx="350" cy="300" r="215"/></clipPath>
+          <radialGradient id="gA" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#7fa6ff" stop-opacity=".30"/><stop offset="1" stop-color="#7fa6ff" stop-opacity=".06"/></radialGradient>
+          <radialGradient id="gB" cx=".65" cy=".4" r=".75"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".30"/><stop offset="1" stop-color="#ff8f8f" stop-opacity=".06"/></radialGradient>
+        </defs>
+        <g>
+          <circle cx="350" cy="300" r="215" fill="url(#gA)" stroke="#7fa6ff" stroke-width="2.5"/>
+          <text x="215" y="48" text-anchor="middle" class="v-title" fill="#9dbbff">Schizophrénie</text>
+          <text x="232" y="292" text-anchor="middle" class="v-sub">Rapport</text>
+          <text x="232" y="320" text-anchor="middle" class="v-sub">à la réalité</text>
+        </g>
+        <g data-step="1">
+          <circle cx="550" cy="300" r="215" fill="url(#gB)" stroke="#ff8f8f" stroke-width="2.5"/>
+          <text x="685" y="48" text-anchor="middle" class="v-title" fill="#ffa8a8">Bipolarité</text>
+          <text x="668" y="292" text-anchor="middle" class="v-sub">Phases hautes</text>
+          <text x="668" y="320" text-anchor="middle" class="v-sub">et phases basses</text>
+        </g>
+        <g data-step="2">
+          <circle cx="550" cy="300" r="215" clip-path="url(#clipA)" fill="#d9b56a" fill-opacity=".22" stroke="#d9b56a" stroke-width="3"/>
+          <text x="450" y="282" text-anchor="middle" class="v-mid">Trouble</text>
+          <text x="450" y="318" text-anchor="middle" class="v-mid">schizo-affectif</text>
+          <text x="450" y="352" text-anchor="middle" class="v-sub">le mélange des deux</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="slide" data-id="controle" data-titre="Contrôler son trouble" data-plan="C" data-u="0.52" data-v="-0.5">
+    <p class="kicker">Selon moi</p>
+    <h2>On peut apprendre à contrôler son trouble</h2>
+    <ol class="steps">
+      <li data-step="1"><b>1</b><strong>Comprendre comment le trouble fonctionne</strong><span>Ce qui se passe pendant les phases hautes, les phases basses et le délire</span></li>
+      <li data-step="2"><b>2</b><strong>Repérer ce qui fait apparaître les symptômes</strong><span>Ceux qui apportent du négatif dans la vie</span></li>
+      <li data-step="3"><b>3</b><strong>Limiter les aspects négatifs</strong><span>Jusqu'à ce qu'ils n'existent même plus</span></li>
+      <li data-step="4" class="end"><b>4</b><strong>Ne garder que les côtés positifs</strong><span>L'hypomanie, les patterns, la cohérence interne, la superposition des grilles de lecture</span></li>
+    </ol>
+  </section>
+
+  <section class="slide" data-id="negatif" data-titre="Les côtés négatifs" data-plan="C" data-u="-0.52" data-v="0.5">
+    <p class="kicker">Les côtés négatifs</p>
+    <h2 class="long">Ce qu'on peut limiter, jusqu'à le faire disparaître</h2>
+    <ul class="words neg" data-efface="5">
+      <li data-step="1">Le délire</li>
+      <li data-step="2">Les interprétations</li>
+      <li data-step="3">La désorganisation de la pensée</li>
+      <li data-step="4">Les phases basses</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="positif" data-titre="Les côtés positifs" data-plan="C" data-u="0.52" data-v="0.5">
+    <p class="kicker">Les côtés positifs</p>
+    <h2>Ce qu'on peut utiliser</h2>
+    <ul class="words">
+      <li data-step="1">L'hypomanie<span>pour être créatif</span></li>
+      <li data-step="2">Les patterns<span>repris une fois redevenu « normal »</span></li>
+      <li data-step="3" class="gold">Une cohérence interne très forte<span>qui peut partir dans un délire, ou permettre de beaucoup mieux voir la réalité</span></li>
+    </ul>
+  </section>
+
+  <!-- D. La ligne -->
+  <section class="slide" data-id="ligne" data-titre="Une ligne de 0 à 100" data-plan="D" data-u="-1" data-v="0">
+    <p class="kicker">Une image</p>
+    <h2>Une ligne de 0 à 100</h2>
+    <div class="chart" data-chart="axis"></div>
+    <p class="lead">Où se situe chaque être humain, par rapport à tous les autres, dans sa capacité à voir la réalité telle qu'elle est.</p>
+  </section>
+
+  <section class="slide" data-id="complot" data-titre="Première grille : le complotisme" data-plan="D" data-u="0" data-v="0">
+    <p class="kicker">Première grille</p>
+    <h2>Le complotisme sur cette ligne</h2>
+    <div class="chart" data-chart="complot"></div>
+  </section>
+
+  <section class="slide" data-id="troubles" data-titre="Deuxième grille : les troubles" data-plan="D" data-u="1" data-v="0">
+    <p class="kicker">Deuxième grille</p>
+    <h2>Les troubles sur la même ligne</h2>
+    <div class="chart" data-chart="troubles"></div>
+  </section>
+
+  <!-- Vue d'ensemble : toutes les grilles superposées -->
+  <section class="slide" data-id="procede" data-titre="Le procédé : superposer" data-vue="7">
+    <p class="kicker">Le procédé</p>
+    <ul class="words">
+      <li data-step="1">Superposer des grilles de lecture</li>
+      <li data-step="2">Superposer les superpositions</li>
+      <li data-step="3">Superposer les superpositions de superpositions</li>
+      <li data-step="4" class="gold">Et répéter la boucle</li>
+    </ul>
+  </section>
+
+  <!-- E. La théorie -->
+  <section class="slide" data-id="pattern" data-titre="Le même pattern" data-plan="E" data-u="-1" data-v="0">
+    <p class="kicker">Ma théorie</p>
+    <ul class="words">
+      <li data-step="1">Les francs-maçons utilisent ce procédé</li>
+      <li data-step="2" class="gold">Moi, schizo-affectif, j'ai exactement le même pattern</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="langage" data-titre="Un langage de l'univers" data-plan="E" data-u="0" data-v="0">
+    <p class="kicker">Mon hypothèse</p>
+    <p class="big">Un langage de l'univers</p>
+    <p class="lead" data-step="1">Selon moi, superposer les grilles de lecture est peut-être une façon dont l'univers communique avec nous.</p>
+  </section>
+
+  <section class="slide" data-id="rapports" data-titre="Deux rapports à ce langage" data-plan="E" data-u="1" data-v="0">
+    <p class="kicker">Deux rapports à ce langage</p>
+    <div class="cols">
+      <div class="col blue" data-step="1">
+        <h3>Schizophrènes, bipolaires, schizo-affectifs</h3>
+        <ul>
+          <li>Ont compris que l'univers communique</li>
+          <li>Ne savent pas forcément parler ce langage</li>
+          <li>Passent pour des fous et finissent déconnectés de la réalité</li>
+        </ul>
+      </div>
+      <div class="col gold" data-step="2">
+        <h3>Francs-maçons</h3>
+        <ul>
+          <li>Ont compris ce langage</li>
+          <li>L'utilisent à leur avantage</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Retour sur la première grille -->
+  <section class="slide" data-id="escape" data-titre="Mon escape game" data-plan="A" data-u="1" data-v="0">
+    <p class="kicker">La démonstration</p>
+    <h2>Mon escape game</h2>
+    <ul class="words">
+      <li data-step="1">L'époque où je voyais des signes partout</li>
+      <li data-step="2">Superposer les grilles de lecture avec des passages des textes religieux</li>
+      <li data-step="3" class="gold">Des messages de l'univers dans les coïncidences ?</li>
+    </ul>
+    <span class="badge">À compléter</span>
+  </section>
+
+  <section class="slide" data-id="conclusion" data-titre="Conclusion" data-plan="A" data-u="0" data-v="-1">
+    <p class="kicker">Mon point de vue</p>
+    <ul class="words">
+      <li data-step="1">Je ne suis pas forcément dans le vrai</li>
+      <li data-step="2" class="gold">Mais selon moi, les francs-maçons ont compris ce fonctionnement et s'en servent</li>
+    </ul>
+    <p class="lead" data-step="3" style="margin-top:2.2em">Merci</p>
+  </section>
+
+</div></main>
+
+<div id="entree">
+  <h1 style="font-family:var(--serif);font-weight:500">Une transcendance qui vous dépasse</h1>
+  <button type="button" id="entrer">Entrer</button>
+  <p>La présentation avance toute seule, au rythme de celui qui la présente.</p>
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

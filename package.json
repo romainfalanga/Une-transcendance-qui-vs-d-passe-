@@ -1,0 +1,8 @@
+{
+  "name": "une-transcendance-qui-vous-depasse",
+  "private": true,
+  "description": "Présentation en 3D pilotée à distance par une régie.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.0"
+  }
+}
