@@ -1,0 +1,141 @@
+/* Ce qu'il y a à dire sur chaque diapo, affiché uniquement dans la régie.
+   Uniquement des mots-clés, pas de phrases : une ligne par idée, au format « mot-clé | détail · détail · détail ».
+   Le mot-clé s'affiche en grand, les détails en étiquettes dessous.
+   Une deuxième vue de la même diapo a ses notes sous « identifiant-2 ».
+   Ces notes peuvent être modifiées depuis la régie. */
+export default {
+  video: [
+    "Lancer la vidéo | bouton « Lire la vidéo » · 32 secondes",
+    "Macron · 2016 | « une transcendance » · « quelque chose qui vous dépasse » · mot pour mot",
+    "Semaine dernière | ma théorie de l'époque · je n'y crois plus · bouffée délirante",
+    "Aujourd'hui | la suite · ma nouvelle théorie · selon moi",
+    "Point de départ | cette phrase de Macron"
+  ],
+  anticontrole: [
+    "Un biais que j'ai imaginé | mon idée · selon moi",
+    "Pour qui | surtout · besoin de contrôle",
+    "Quand | la personne découvre · une partie de son fonctionnement",
+    "Quoi | biais cognitif · mécanisme psychologique · schéma répétitif · syndrome",
+    "Réaction | automatique · faire l'inverse · reprendre le contrôle"
+  ],
+  portenez: [
+    "La porte-au-nez | un biais connu · je l'ai découvert",
+    "Situation | prix en réduction · face au prix",
+    "Avant | impacté par le biais · sans le savoir",
+    "Après | plus impacté · une couche se superpose par-dessus",
+    "Lien automatique | prix réduit → « porte-au-nez » · le lien se crée tout seul",
+    "Résultat | l'inverse · contrôle repris",
+    "Transition | pareil pour moi · avec toutes mes grilles de lecture"
+  ],
+  pensee: [
+    "Chaque info | chaque nouvelle information · rangée dans mes grilles de théorie · à plusieurs endroits dans ma tête",
+    "Superposer | une grille par-dessus l'autre · à chaque fois · à force",
+    "Connexions | de plus en plus de connexions · lien vers l'autre grille",
+    "De plus en plus vite | temps de connexion de plus en plus court · presque instinctif · automatique",
+    "Simultané | quasiment simultané · de mon point de vue · plusieurs grilles en même temps",
+    "Quantique | pensée macroscopique → pensée quantique · pensée superposée · chaque info passe par tous les champs des possibles",
+    "Partout | ma façon de voir le monde · ma façon de créer"
+  ],
+  trouble: [
+    "Schizo-affectif | mon trouble · un mélange des deux",
+    "Schizophrénie | rapport à la réalité · délire · interprétations · vision du monde à soi",
+    "Bipolarité | phases hautes · hypomanie · phases basses",
+    "Suite | comment je le contrôle"
+  ],
+  controle: [
+    "Selon moi | mon expérience · mon point de vue",
+    "Comprendre | comment le trouble fonctionne · ses mécanismes",
+    "Repérer | ce qui conditionne l'émergence des symptômes · les symptômes négatifs",
+    "Limiter | délire · interprétations · pensée désorganisée · phases basses · au point qu'ils n'existent plus",
+    "Garder | hypomanie → créativité · patterns · cohérence interne · superposition des grilles",
+    "Résultat | uniquement le positif"
+  ],
+  negatif: [
+    "À limiter | jusqu'à disparaître · au point qu'ils n'existent plus",
+    "Délire | déconnexion de la réalité",
+    "Interprétations",
+    "Pensée désorganisée | désorganisation de la pensée",
+    "Phases basses | côté bipolaire",
+    "Comment | comprendre le trouble · repérer ce qui fait émerger les symptômes"
+  ],
+  positif: [
+    "Hypomanie | phases hautes · côté bipolaire · créativité",
+    "Patterns | repris une fois redevenu « normal » · même les patterns du délire",
+    "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait beaucoup mieux voir la réalité",
+    "Pas le délire | l'avantage, c'est la cohérence · pas le délire lui-même",
+    "Superposition | grilles de lecture · plusieurs en même temps"
+  ],
+  ligne: [
+    "Une ligne | de 0 à 100 · capacité à voir la réalité telle qu'elle est",
+    "0 | l'humain le plus déconnecté de la réalité · la pire capacité à la percevoir",
+    "100 | l'humain qui voit le mieux la réalité · par rapport à tous les humains",
+    "Chaque être humain | quelque part sur cette ligne",
+    "Suite | deux grilles de lecture · sur cette même ligne"
+  ],
+  complot: [
+    "Grille 1 | le complotisme · une seule vague · trois couches",
+    "À gauche | complotistes · ne vérifient pas leurs variables · croient tout · ne remettent rien en question · totalement déconnectés",
+    "Au milieu | non-complotistes · vague gigantesque · beaucoup plus nombreux",
+    "À droite | complotistes aussi · remettent en question ce qu'ils voient · approfondissent leur réflexion",
+    "Des deux côtés | complotistes aux deux extrémités · petites bosses"
+  ],
+  troubles: [
+    "Grille 2 | schizophrénie · bipolarité · schizo-affectif · même ligne",
+    "À gauche | totalement déconnectés de la réalité · bosse près de 0",
+    "Au milieu | ceux qui n'ont pas ces troubles · la grande vague",
+    "À droite · petite couche | ont le trouble · remettent en question leur délire et leur perception · peu atteignent ce niveau",
+    "À droite · grande couche | francs-maçons · beaucoup plus nombreux",
+    "Clic suivant | les deux grilles se superposent"
+  ],
+  "troubles-2": [
+    "Les deux grilles superposées | complotisme en pointillés bleus · troubles en trait plein",
+    "Pas parfaite | pas une superposition parfaite · les formes se ressemblent",
+    "À gauche | croient tout sans vérifier · déconnectés de la réalité",
+    "À droite | remettent en question · remettent en cause leur délire · francs-maçons",
+    "Une corrélation ? | potentiellement · une question · pas une preuve"
+  ],
+  procede: [
+    "Francs-maçons | leur procédé · selon moi",
+    "Superposer des grilles | grilles de lecture · l'une sur l'autre",
+    "Des superpositions | superposer les superpositions",
+    "Superpositions de superpositions | encore un niveau",
+    "En boucle | répéter la boucle · sans fin"
+  ],
+  pattern: [
+    "Le même pattern | exactement le même fonctionnement",
+    "Francs-maçons | superposent les grilles · superposent les superpositions · en boucle",
+    "Schizo-affectifs · bipolaires · schizophrènes | même superposition des grilles · mon cas · pensée quantique",
+    "Lien | les deux courbes superposées · corrélation possible"
+  ],
+  langage: [
+    "Mon hypothèse | selon moi · pas forcément vrai",
+    "Un langage de l'univers | superposer les grilles · superposer les superpositions · une façon pour l'univers de communiquer avec nous",
+    "Question | l'univers communique ?"
+  ],
+  rapports: [
+    "L'univers communique | les deux l'ont compris",
+    "Schizophrènes · bipolaires · schizo-affectifs | ont compris que l'univers communique · ne parlent pas forcément ce langage",
+    "Passent pour fous | paraissent déconnectés de la réalité · finissent déconnectés",
+    "Francs-maçons | ont compris le langage · le parlent · s'en servent à leur avantage"
+  ],
+  escape: [
+    "À compléter | partie pas encore prête",
+    "Mon escape game | la démonstration · à l'époque",
+    "Signes partout | je voyais des signes partout",
+    "Textes religieux | grilles superposées · passages de textes religieux",
+    "Coïncidences ? | peut-être des messages de l'univers · mon point de vue"
+  ],
+  musiques: [
+    "Mes musiques | ma façon de créer · mes musiques de l'époque",
+    "Créer | grilles de lecture superposées · en simultané",
+    "Peaufiner | les paroles · encore dans cet état · superposer les superpositions",
+    "À la chaîne | superpositions à la chaîne · énormément de grilles superposées",
+    "Lien | ce qui m'amène à ma théorie · le même pattern"
+  ],
+  conclusion: [
+    "Pas forcément dans le vrai | mon point de vue · une hypothèse",
+    "Selon moi | les francs-maçons ont compris ce fonctionnement · s'en servent à leur avantage",
+    "Rappel | superposer les grilles · un langage de l'univers",
+    "Merci | place aux questions"
+  ]
+};

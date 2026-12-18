@@ -35,29 +35,49 @@
   #chrono.arret { color: var(--muted); }
   #compteur { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); }
 
-  .apercu { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--trait); background: #070913; }
+  /* Les deux aperçus : ce que les spectateurs voient maintenant, et ce qui arrive au prochain clic. */
+  .apercus { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; cursor: pointer; }
+  .apercus.grand { grid-template-columns: 1fr; }
+  .apercu { min-width: 0; }
+  .apercu .ecran { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--trait); background: #070913; }
+  .apercu.suite .ecran { border-color: rgba(217,181,106,.6); }
   .apercu iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-  .apercu span { position: absolute; left: 10px; top: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: rgba(7,9,19,.7); padding: 3px 8px; border-radius: 999px; }
+  .apercu .fin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--muted); font-size: 14px; background: #070913; }
+  .apercu figcaption { margin-top: 6px; font-size: 14px; line-height: 1.3; color: var(--ink); }
+  .apercu figcaption b { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+  .apercu.suite figcaption b { color: var(--gold); }
+  .aide { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .apercus + .aide { margin-top: -6px; }
 
-  .titre h1 { font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.2; }
-  .titre p { margin-top: 4px; color: var(--gold); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  .titre h1 { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
+  .titre p { margin-top: 3px; color: var(--gold); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 
   .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
   .carte > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .carte h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .petit { font-size: 13px; padding: 6px 12px; color: var(--muted); }
-  #notes { list-style: none; display: flex; flex-direction: column; gap: 14px; }
-  #notes li { padding-left: 16px; border-left: 3px solid var(--gold); }
-  #notes b { display: block; font-family: var(--serif); font-weight: 500; font-size: 27px; line-height: 1.15; color: var(--gold); }
-  #notes span { display: block; margin-top: 3px; font-size: 16px; line-height: 1.35; color: var(--muted); }
+  /* Les notes : un mot-clé en grand, ses détails en étiquettes. Jamais de phrases. */
+  #notes { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  #notes li { padding-left: 12px; border-left: 3px solid var(--gold); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; }
+  #notes b { flex: 0 0 100%; font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.15; color: var(--gold); }
+  #notes span { font-size: 15.5px; line-height: 1.25; padding: 4px 10px; border-radius: 10px; background: rgba(236,235,228,.08); border: 1px solid rgba(236,235,228,.14); color: var(--ink); }
   #edition textarea { width: 100%; min-height: 220px; font: inherit; font-size: 17px; line-height: 1.45; padding: 12px; border-radius: 10px; border: 1px solid var(--trait); background: #0e1228; color: var(--ink); resize: vertical; }
   #edition p { color: var(--muted); font-size: 13px; margin: 8px 0; }
   #edition div { display: flex; gap: 8px; flex-wrap: wrap; }
   #edition button { padding: 10px 14px; font-size: 15px; }
   #edition .principal { border-color: var(--gold); color: var(--gold); }
 
-  #ensuite { color: var(--muted); font-size: 16px; line-height: 1.4; }
-  #ensuite b { color: var(--ink); font-weight: 500; }
+  /* Les codes d'accès, masqués tant que la case reste cochée. */
+  .coche { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .coche input { width: 20px; height: 20px; accent-color: var(--gold); }
+  .acces { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--trait); }
+  .acces h3 { font-size: 16px; font-weight: 600; }
+  .acces p { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.3; }
+  .acces output { grid-column: 2; grid-row: 1 / span 2; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .14em; color: var(--gold); }
+  .acces div { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .acces button { padding: 9px 13px; font-size: 14px; }
+  #carte-codes > .aide { margin: 4px 0 10px; }
+  #carte-codes > .aide b { color: var(--ink); font-weight: 500; }
 
   #video-commandes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   #video-commandes button { padding: 12px 16px; font-size: 16px; }
@@ -81,14 +101,30 @@
   #commandes button:disabled { opacity: .35; }
 
   @media (min-width: 900px) {
-    #regie { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 24px; padding: 18px 24px 170px; align-items: start; }
+    #regie { grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; padding: 18px 24px 170px; align-items: start; }
     .barre { grid-column: 1 / -1; }
     .gauche, .droite { display: flex; flex-direction: column; gap: 14px; }
-    #notes b { font-size: 32px; }
-    #notes span { font-size: 18px; }
+    /* Les deux aperçus, l'un sous l'autre, tiennent toujours dans la hauteur de l'écran. */
+    .gauche { width: clamp(300px, calc((100dvh - 330px) * 16 / 18), 46vw); position: sticky; top: 18px; }
+    .apercus { grid-template-columns: 1fr; cursor: default; }
+    .apercus + .aide { display: none; }
+    .titre h1 { font-size: 26px; }
+    #notes b { font-size: 28px; }
+    #notes span { font-size: 17px; }
     #commandes { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 100%); }
   }
-  @media (max-width: 899px) { .gauche, .droite { display: contents; } }
+  /* Sur téléphone, ce qu'il y a à dire passe en premier, les aperçus viennent juste dessous. */
+  @media (max-width: 899px) {
+    .gauche, .droite { display: contents; }
+    .barre { order: 0; } .titre { order: 1; } #video-carte { order: 2; } #carte-notes { order: 3; }
+    .apercus { order: 4; } .apercus + .aide { order: 5; } #carte-codes { order: 6; } #carte-liste { order: 7; }
+    /* Les détails se suivent sur la même ligne, séparés par un point doré : tout tient sur un écran. */
+    #notes { gap: 11px; }
+    #notes li { display: block; }
+    #notes b { display: block; margin-bottom: 2px; }
+    #notes span { display: inline; padding: 0; border: 0; background: none; font-size: 16.5px; line-height: 1.38; }
+    #notes span + span::before { content: " · "; color: var(--gold); font-weight: 700; }
+  }
 </style>
 </head>
 <body>
@@ -111,7 +147,20 @@
   </div>
 
   <div class="gauche">
-    <div class="apercu"><iframe id="cadre" src="/?apercu=1" title="Ce que voient les spectateurs" tabindex="-1"></iframe><span>Ce que voient les spectateurs</span></div>
+    <div class="apercus" id="apercus">
+      <figure class="apercu">
+        <div class="ecran"><iframe id="cadre" title="Ce que voient les spectateurs" tabindex="-1"></iframe></div>
+        <figcaption><b>Maintenant</b><span id="titre-maintenant">…</span></figcaption>
+      </figure>
+      <figure class="apercu suite">
+        <div class="ecran"><iframe id="cadre-suite" title="Ce qui arrive au prochain clic" tabindex="-1"></iframe><p class="fin" id="fin" hidden>Fin de la présentation</p></div>
+        <figcaption><b>Ensuite</b><span id="titre-suite">…</span></figcaption>
+      </figure>
+    </div>
+    <p class="aide">Touche les aperçus pour les agrandir.</p>
+  </div>
+
+  <div class="droite">
     <div class="titre"><h1 id="titre">…</h1><p id="etape"></p></div>
     <div class="carte" id="video-carte" hidden>
       <header><h2>Vidéo</h2><span id="video-temps"></span></header>
@@ -120,16 +169,12 @@
         <button id="video-debut">Revenir au début</button>
       </div>
     </div>
-    <div class="carte"><p id="ensuite"></p></div>
-  </div>
-
-  <div class="droite">
-    <div class="carte">
+    <div class="carte" id="carte-notes">
       <header><h2>À dire</h2><button class="petit" id="modifier">Modifier</button></header>
       <ul id="notes"></ul>
       <div id="edition" hidden>
         <textarea id="zone" aria-label="Notes de cette diapo"></textarea>
-        <p>Une ligne par idée, au format « mot-clé | rappel ». Ces notes ne sont visibles que dans la régie.</p>
+        <p>Une ligne par idée, au format « mot-clé | détail · détail · détail ». Ces notes ne sont visibles que dans la régie.</p>
         <div>
           <button class="principal" id="enregistrer">Enregistrer</button>
           <button id="annuler">Annuler</button>
@@ -137,7 +182,20 @@
         </div>
       </div>
     </div>
-    <details class="carte">
+    <div class="carte" id="carte-codes">
+      <header><h2>Codes d'accès</h2><label class="coche"><input type="checkbox" id="masquer" checked> Masquer les codes</label></header>
+      <p class="aide">À taper sur <b id="adresse"></b>. Le code choisit le mode.</p>
+      <div class="acces">
+        <h3>En direct</h3><p>La page suit ce que je fais.</p><output id="code-direct">••••••</output>
+        <div><button data-copie="direct">Copier le code</button><button data-lien="direct">Copier le lien</button></div>
+      </div>
+      <div class="acces">
+        <h3>Libre</h3><p>Chacun passe les diapos à son rythme.</p><output id="code-libre">••••••</output>
+        <div><button data-copie="libre">Copier le code</button><button data-lien="libre">Copier le lien</button></div>
+      </div>
+      <div class="acces"><div><button id="changer-codes">Changer les deux codes</button></div></div>
+    </div>
+    <details class="carte" id="carte-liste">
       <summary>Toutes les diapos</summary>
       <ol id="liste"></ol>
     </details>
@@ -149,14 +207,12 @@
   <button id="suivant">Suivant</button>
 </nav>
 
-<script src="notes.js"></script>
 <script>
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const NOTES = window.NOTES || {};
 let cle = "", diapos = [], i = 0, etape = 0, video = { lecture: false, depuis: 0 };
-let notesModifiees = {}, pret = false;
+let NOTES = {}, notesModifiees = {}, codes = null, pret = false;
 
 /* ---------- Code de régie ---------- */
 const api = (chemin, options = {}) => fetch(chemin, { ...options, cache: "no-store",
@@ -169,14 +225,17 @@ async function ouvre(code) {
     const r = await api("/api/notes");
     if (r.status === 401) { $("porte-erreur").textContent = "Code incorrect."; return false; }
     if (!r.ok) throw 0;
-    notesModifiees = (await r.json()).notes || {};
+    const recues = await r.json();
+    NOTES = recues.origine || {}; notesModifiees = recues.notes || {};
   } catch {
     $("porte-erreur").textContent = "Le serveur ne répond pas. Vérifie ta connexion et réessaie.";
     return false;
   }
   try { localStorage.setItem("cle-regie", cle); } catch {}
   $("porte").hidden = true; $("regie").hidden = false; $("commandes").hidden = false;
-  demarre();
+  // Les aperçus s'ouvrent avec le code de régie, qui vient d'être enregistré sur cet appareil.
+  cadre.src = "/?apercu=1"; cadreSuite.src = "/?apercu=1&fige=1";
+  gardeEcran(); chargeCodes();
   return true;
 }
 (async () => {
@@ -211,9 +270,14 @@ async function envoie() {
 }
 
 /* ---------- Affichage ---------- */
-const cadre = $("cadre");
+const cadre = $("cadre"), cadreSuite = $("cadre-suite");
+// Ce qui arrive au prochain clic : la vue suivante de la même diapo, sinon la diapo suivante. Rien à la toute fin.
+const prochain = () => etape < diapos[i].max ? { index: i, etape: etape + 1 } : i < diapos.length - 1 ? { index: i + 1, etape: 0 } : null;
 function versApercu(anime = true) {
   cadre.contentWindow?.postMessage({ type: "etat", slide: diapos[i].id, step: etape, video, anime }, location.origin);
+  const p = prochain();
+  // L'aperçu « Ensuite » montre la diapo déjà installée, en image fixe.
+  if (p) cadreSuite.contentWindow?.postMessage({ type: "etat", slide: diapos[p.index].id, step: p.etape, anime: false }, location.origin);
 }
 // La deuxième vue d'une diapo a ses propres notes, rangées sous « identifiant-2 ».
 const cleNotes = () => etape ? `${diapos[i].id}-${etape + 1}` : diapos[i].id;
@@ -229,15 +293,16 @@ function affiche() {
   for (const t of (l.length ? l : ["Pas de note pour cette diapo."])) {
     const li = document.createElement("li"), coupe = t.indexOf("|");
     const mot = document.createElement("b"); mot.textContent = (coupe < 0 ? t : t.slice(0, coupe)).trim(); li.append(mot);
-    if (coupe >= 0 && t.slice(coupe + 1).trim()) { const rappel = document.createElement("span"); rappel.textContent = t.slice(coupe + 1).trim(); li.append(rappel); }
+    // Après la barre, chaque détail (séparé par « · » ou « ; ») devient une étiquette.
+    for (const detail of (coupe < 0 ? "" : t.slice(coupe + 1)).split(/\s+·\s+|\s*;\s*/).map(x => x.trim()).filter(Boolean)) {
+      const etiquette = document.createElement("span"); etiquette.textContent = detail; li.append(etiquette);
+    }
     ul.append(li);
   }
-  const ensuite = $("ensuite"); ensuite.textContent = "";
-  const b = document.createElement("b");
-  if (etape < d.max) { ensuite.append("Au prochain clic : "); b.textContent = d.textes[etape]; }
-  else if (i < diapos.length - 1) { ensuite.append("Au prochain clic, diapo suivante : "); b.textContent = diapos[i + 1].titre; }
-  else b.textContent = "C'est la dernière diapo.";
-  ensuite.append(b);
+  const p = prochain();
+  $("titre-maintenant").textContent = d.titre;
+  $("titre-suite").textContent = !p ? "Fin de la présentation" : p.index === i ? d.textes[etape] : diapos[p.index].titre;
+  $("fin").hidden = !!p;
   $("video-carte").hidden = d.id !== "video";
   $("video-lire").textContent = video.lecture ? "Mettre en pause" : "Lire la vidéo";
   $("precedent").disabled = i === 0 && etape === 0;
@@ -249,7 +314,7 @@ function va(index, n, anime = true) {
   const avant = i;
   i = Math.max(0, Math.min(diapos.length - 1, index));
   etape = Math.max(0, Math.min(diapos[i].max, n));
-  if (i !== avant) { video = { ...video, lecture: false }; fermeEdition(); }
+  if (i !== avant) { video = { ...video, lecture: false }; fermeEdition(); scrollTo({ top: 0, behavior: "smooth" }); } // les notes de la nouvelle diapo se lisent depuis le haut
   affiche(); versApercu(anime); envoie();
 }
 function suivant() {
@@ -276,7 +341,8 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 function suitVideo() {
   // L'aperçu joue la vidéo sans le son, en même temps que les spectateurs : il sert de repère.
   const v = cadre.contentDocument?.getElementById("video");
-  if (!v) return;
+  if (!v || v.dataset.suivie) return;
+  v.dataset.suivie = "1";
   v.addEventListener("timeupdate", () => { $("video-temps").textContent = `${mmss(v.currentTime)} / ${mmss(v.duration || 0)}`; });
   // À la fin, on ne prévient pas le serveur : les spectateurs ont une seconde de retard et la vidéo serait coupée avant sa fin.
   v.addEventListener("ended", () => { video = { ...video, lecture: false }; affiche(); });
@@ -322,17 +388,56 @@ async function gardeEcran() { try { if (!verrou && document.visibilityState === 
 document.addEventListener("visibilitychange", gardeEcran);
 document.addEventListener("click", gardeEcran, { once: true });
 
+/* ---------- Aperçus ---------- */
+// Sur téléphone, un appui agrandit les deux aperçus, un autre les remet côte à côte.
+$("apercus").addEventListener("click", () => $("apercus").classList.toggle("grand"));
+
+/* ---------- Codes d'accès ----------
+   Ils restent masqués tant que la case est cochée, et la case est cochée à chaque ouverture de la régie. */
+const lien = mode => `${location.origin}/#code=${codes[mode]}`;
+function afficheCodes() {
+  const masque = $("masquer").checked;
+  for (const mode of ["direct", "libre"]) $("code-" + mode).textContent = !masque && codes ? codes[mode] : "••••••";
+}
+async function chargeCodes(nouveaux = false) {
+  try {
+    const r = await api("/api/codes", nouveaux ? { method: "POST", body: "{}" } : {});
+    if (!r.ok) throw 0;
+    codes = await r.json();
+  } catch { if (nouveaux) alert("Les codes n'ont pas pu être changés. Vérifie ta connexion et réessaie."); }
+  afficheCodes();
+}
+$("adresse").textContent = location.host;
+$("masquer").checked = true;
+$("masquer").addEventListener("change", afficheCodes);
+$("changer-codes").addEventListener("click", () => {
+  if (confirm("Changer les deux codes ? Les codes actuels ne fonctionneront plus pour ceux qui arrivent ensuite.")) chargeCodes(true);
+});
+async function copie(texte, bouton) {
+  try { await navigator.clipboard.writeText(texte); }
+  catch {
+    const zone = document.createElement("textarea"); zone.value = texte; document.body.append(zone); zone.select();
+    try { document.execCommand("copy"); } catch {} zone.remove();
+  }
+  const avant = bouton.textContent; bouton.textContent = "Copié"; setTimeout(() => { bouton.textContent = avant; }, 1400);
+}
+document.querySelectorAll("[data-copie], [data-lien]").forEach(bouton => bouton.addEventListener("click", () => {
+  if (!codes) return;
+  copie(bouton.dataset.copie ? codes[bouton.dataset.copie] : lien(bouton.dataset.lien), bouton);
+}));
+
 /* ---------- Départ ---------- */
-let ouvert = false, recu = null;
+// Chaque aperçu annonce qu'il est prêt en envoyant la liste des diapos.
+let installation = false;
 addEventListener("message", e => {
   if (e.origin !== location.origin || e.data?.type !== "deck") return;
-  recu = e.data.diapos; if (ouvert) installe();
+  if (e.source !== cadre.contentWindow && e.source !== cadreSuite.contentWindow) return;
+  if (e.source === cadre.contentWindow) suitVideo();
+  if (pret) versApercu(false); else installe(e.data.diapos);
 });
-const lisDeck = () => { const d = cadre.contentWindow?.DECK; if (d && !recu) recu = d.diapos.map(x => ({ id: x.id, titre: x.titre, max: x.max, textes: x.textes })); };
-cadre.addEventListener("load", () => { lisDeck(); if (ouvert) installe(); });
-function demarre() { ouvert = true; gardeEcran(); try { lisDeck(); } catch {} if (recu) installe(); }
-async function installe() {
-  if (pret || !recu) return;
+async function installe(recu) {
+  if (installation) return;
+  installation = true;
   diapos = recu;
   const liste = $("liste"); liste.textContent = "";
   diapos.forEach((d, n) => {
@@ -348,7 +453,6 @@ async function installe() {
     if (n >= 0 && Date.now() - e.rev < 6 * 3600e3) { i = n; etape = Math.min(diapos[n].max, e.step | 0); video = { lecture: false, depuis: e.video?.depuis | 0 }; }
   } catch {}
   pret = true;
-  suitVideo();
   affiche(); versApercu(false); envoie();
 }
 })();

@@ -5,8 +5,13 @@
 (() => {
 "use strict";
 
-const APERCU = new URLSearchParams(location.search).has("apercu"); // affichage dans la régie
-const SANS_MOUVEMENT = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Trois façons de regarder la présentation :
+// direct, elle suit la régie · libre, chacun avance à son rythme · apercu, elle est affichée dans la régie.
+const MODE = window.MODE || "direct";
+const APERCU = MODE === "apercu", LIBRE = MODE === "libre";
+// L'aperçu « Ensuite » de la régie montre la diapo suivante déjà installée, en image fixe.
+const FIGE = APERCU && new URLSearchParams(location.search).has("fige");
+const SANS_MOUVEMENT = FIGE || matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (APERCU) document.body.classList.add("apercu");
 
 const NS = "http://www.w3.org/2000/svg";
@@ -94,33 +99,87 @@ function sceneCourbe(el, nom, superposee) {
 }
 
 /* ---------- Les schémas de chaque diapo ---------- */
+// Ma pensée : cinq grilles reliées entre elles, une source à gauche, le motif superposé à droite.
+const PENSEE = (() => {
+  const C = [BLEU, ROSE, VERT, VIOLET, OR];
+  const N = C.map((c, k) => { const a = (-90 + k * 72) * Math.PI / 180; return [500 + 106 * Math.cos(a), 148 + 106 * Math.sin(a)]; });
+  return { C, N, source: [234, 150], motif: [742, 150] };
+})();
+
 const VISUELS = {
-  // Ma pensée : chaque info part dans une de mes grilles, puis tout se superpose tout seul.
-  flux() {
-    const G = [[BLEU, 62], [ROSE, 150], [VERT, 238]];
-    let s = `<svg viewBox="0 0 1000 392">`;
-    G.forEach(([c, y], j) => {
-      s += `<path d="M150,150 C290,150 360,${y} 458,${y}" fill="none" stroke="${ENCRE}" stroke-opacity=".2" stroke-width="1.5" pathLength="1" data-a="trace" style="--t:${.5 + j * .1}"/>` +
-           `<path d="M542,${y} C640,${y} 690,150 780,150" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.5" pathLength="1" data-a="trace" style="--t:${1.3 + j * .1}"/>` +
-           grille(500, y, 72, 4, c, .4 + j * .15, [`class="g-flux"`]);
-    });
-    s += `<circle cx="130" cy="150" r="76" fill="none" stroke="${ENCRE}" stroke-opacity=".3" stroke-dasharray="3 8" data-a="zoom" style="--t:.25"/>`;
-    G.forEach(([c], j) => { s += grille(860, 150, 132, 4, c, 1.7 + j * .14, [`class="tourne" style="--r0:${j * 30}deg;--v:${46 + j * 16}s"`], 1.9); });
-    s += `<g class="points"></g>` +
-      mot(130, 338, .3, 44, "Chaque info") +
-      mot(500, 338, .8, 44, "Mes grilles") + sous(500, 372, .95, "je la range") +
-      mot(860, 338, 1.9, 44, "Automatique", "or") + sous(860, 372, 2.05, "instinctif · sans y penser");
+  // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
+  anticontrole() {
+    const X = [175, 500, 825], y = 88, R = 60;
+    const anneau = (x, t, or, dedans) => `<g transform="translate(${x} ${y})"><g data-a="zoom" style="--t:${t}"><circle r="${R}" fill="#141936" stroke="${or ? OR : ENCRE}" stroke-opacity="${or ? 1 : .6}" stroke-width="2.5"/>` +
+      `<g fill="none" stroke="${or ? OR : ENCRE}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${dedans}</g></g></g>`;
+    const fleche = (x1, x2, t) => `<path d="M${x1},${y} H${x2}" stroke="${ENCRE}" stroke-opacity=".5" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:${t};--duree:.6s"/>` +
+      `<path d="M${x2 - 14},${y - 11} L${x2},${y} L${x2 - 14},${y + 11}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .5};--duree:.25s"/>`;
+    let s = `<svg viewBox="0 0 1000 290">` + fleche(X[0] + R + 16, X[1] - R - 16, .9) + fleche(X[1] + R + 16, X[2] - R - 16, 2.6);
+    // Des curseurs que l'on règle, une loupe, un demi-tour.
+    s += anneau(X[0], .35, false, `<path d="M-28,-20 H28 M-28,0 H28 M-28,20 H28"/><circle cx="-10" cy="-20" r="6.5" fill="#141936"/><circle cx="14" cy="0" r="6.5" fill="#141936"/><circle cx="-2" cy="20" r="6.5" fill="#141936"/>`) +
+         anneau(X[1], 1.4, false, `<circle cx="-6" cy="-6" r="21"/><path d="M10,10 L28,28"/>`) +
+         anneau(X[2], 3.1, true, `<path d="M-24,20 H8 a19,19 0 0 0 0,-38 H-22"/><path d="M-10,-31 L-24,-18 L-10,-5"/>`);
+    s += mot(X[0], 205, .5, 40, "Besoin de contrôle") + sous(X[0], 240, .65, "le point de départ") +
+         mot(X[1], 205, 1.55, 40, "Découverte") + sous(X[1], 240, 1.7, "d'une partie") + sous(X[1], 268, 1.75, "de son fonctionnement") +
+         mot(X[2], 205, 3.25, 40, "L'inverse", "or") + sous(X[2], 240, 3.4, "automatiquement,") + sous(X[2], 268, 3.45, "pour reprendre le contrôle");
     return s + `</svg>`;
   },
-  // Une seule grille à la fois, puis plusieurs grilles en même temps.
-  quantique() {
-    const C = [OR, BLEU, ROSE, VERT], R = [0, 13, 28, 45], E = [1, 1, .93, .84];
-    let s = `<svg viewBox="0 0 1000 410">` + grille(235, 165, 220, 8, OR, .25, [], 1.5);
-    s += `<path d="M410,165 H582" stroke="${OR}" stroke-width="3" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:1.1;--duree:.6s"/>` +
-         `<path d="M566,149 L586,165 L566,181" stroke="${OR}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:1.55;--duree:.3s"/>`;
-    C.forEach((c, j) => { s += grille(765, 165, 220, 8, c, 1.5, [`data-a="eventail" style="--t:2.1;--r:${R[j]}deg;--e:${E[j]}"`, `class="flotte" style="--v:${5 + j * 1.7}s"`], 1.5); });
-    s += mot(235, 340, .5, 46, "Macroscopique") + sous(235, 376, .65, "une grille à la fois") +
-         mot(765, 340, 2.3, 46, "Quantique", "or") + sous(765, 376, 2.45, "plusieurs grilles en même temps");
+  // L'exemple : un prix en réduction fait son effet, jusqu'à ce qu'une couche se superpose et crée un lien automatique.
+  portenez() {
+    const A = "M238,165 C400,165 520,78 712,78", B = "M238,165 C330,165 400,165 470,165 C560,165 600,262 712,262";
+    let s = `<svg viewBox="0 0 1000 350">`;
+    s += `<g data-a="eteint" style="--t:3.1"><path class="chemin-a" d="${A}" fill="none" stroke="${ROSE}" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:.9;--duree:.8s"/>` +
+         mot(735, 90, 1.5, 42, "Impacté", "rose", "start") + sous(735, 122, 1.65, "par le biais", "start") + `</g>` +
+         `<path d="M729,77 H900" fill="none" stroke="${ROSE}" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:3.1;--duree:.4s"/>` +
+         `<path class="chemin-b" d="${B}" fill="none" stroke="${OR}" stroke-width="3.5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:3.3;--duree:.9s"/>`;
+    // L'étiquette de prix.
+    s += `<g transform="translate(150 165)"><g data-a="zoom" style="--t:.3"><path d="M-84,-52 H40 L88,0 L40,52 H-84 a10,10 0 0 1 -10,-10 V-42 a10,10 0 0 1 10,-10 Z" fill="#141936" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5"/>` +
+         `<circle cx="52" cy="0" r="7" fill="none" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5"/>` +
+         `<text x="-30" y="-10" text-anchor="middle" font-size="26" class="t-sous">100 €</text><path d="M-68,-19 H8" stroke="${ROSE}" stroke-width="3" stroke-linecap="round"/>` +
+         `<text x="-30" y="34" text-anchor="middle" font-size="44" class="t-mc">60 €</text></g></g>`;
+    // La couche qui vient se superposer.
+    let trame = "";
+    for (let i = 1; i < 3; i++) trame += `<path d="M${-48 + i * 32},-108 V108"/>`;
+    for (let i = 1; i < 7; i++) trame += `<path d="M-48,${(-108 + i * 30.86).toFixed(1)} H48"/>`;
+    s += `<g transform="translate(470 165)"><g data-a="tombe" style="--t:2.4;--h:-260px"><g class="couche" transform="skewY(-14)">` +
+         `<rect x="-48" y="-108" width="96" height="216" rx="4" fill="${OR}" fill-opacity=".14" stroke="${OR}" stroke-width="2.5"/><g stroke="${OR}" stroke-opacity=".45" stroke-width="1.2" fill="none">${trame}</g></g></g></g>`;
+    s += `<g class="points"></g>` +
+         mot(150, 268, .5, 34, "Prix en réduction") +
+         mot(470, 30, 2.7, 34, "Une couche se superpose", "or") +
+         mot(470, 336, 3.7, 34, "Lien automatique") +
+         mot(735, 274, 4.1, 46, "L'inverse", "or", "start") + sous(735, 306, 4.25, "contrôle repris", "start");
+    return s + `</svg>`;
+  },
+  // Ma pensée : l'info passe d'une grille à l'autre, de plus en plus vite, puis par toutes en même temps.
+  flux() {
+    const { C, N, source, motif } = PENSEE, f = v => v.toFixed(1), alea = graine(5);
+    let s = `<svg viewBox="0 0 1000 430"><g class="liens" fill="none" stroke-linecap="round">`;
+    N.forEach((p, j) => { s += `<line class="lien" data-l="e${j}" x1="${source[0]}" y1="${source[1]}" x2="${f(p[0])}" y2="${f(p[1])}"/>`; });
+    for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) s += `<line class="lien" data-l="${a}-${b}" x1="${f(N[a][0])}" y1="${f(N[a][1])}" x2="${f(N[b][0])}" y2="${f(N[b][1])}"/>`;
+    N.forEach((p, j) => { s += `<line class="lien" data-l="s${j}" x1="${f(p[0])}" y1="${f(p[1])}" x2="${motif[0]}" y2="${motif[1]}"/>`; });
+    // À gauche, les infos qui arrivent.
+    s += `</g><g transform="translate(160 150)"><circle r="72" fill="none" stroke="${ENCRE}" stroke-opacity=".35" stroke-dasharray="3 8" data-a="zoom" style="--t:.25"/>`;
+    [[-30, -30], [6, -42], [36, -14], [-10, -6], [24, 24], [-38, 16], [-4, 40], [44, -40], [-44, -4]].forEach(([x, y], k) => {
+      s += `<g data-a="zoom" style="--t:${(.3 + k * .05).toFixed(2)}"><circle cx="${x}" cy="${y}" r="${f(3.2 + alea() * 2.4)}" fill="${ENCRE}" fill-opacity="${f(.55 + alea() * .45)}"/></g>`;
+    });
+    s += `</g>`;
+    // Au centre, mes grilles. Un fond sombre sous chacune, pour que les liens passent derrière.
+    N.forEach((p, j) => {
+      s += `<rect x="${f(p[0] - 31)}" y="${f(p[1] - 31)}" width="62" height="62" fill="#0c0f1d" data-a="fondu" style="--t:${.3 + j * .12}"/>` + grille(f(p[0]), f(p[1]), 60, 4, C[j], .35 + j * .12, [`class="g-flux"`], 1.5);
+    });
+    // À droite, toutes les grilles superposées.
+    s += `<g class="motif" style="transform-box:view-box;transform-origin:826px 150px">`;
+    C.forEach((c, j) => { s += grille(826, 150, 124, 4, c, 1 + j * .12, [`class="tourne" style="--r0:${j * 18}deg;--v:${46 + j * 12}s"`], 1.7); });
+    const fleche = (x1, x2, t) => `<path d="M${x1},340 H${x2}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.4s"/>` +
+      `<path d="M${x2 - 12},330 L${x2},340 L${x2 - 12},350" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .3};--duree:.2s"/>`;
+    s += `</g><g class="points"></g>` +
+      sous(160, 256, .45, "chaque info", "middle", 24) + sous(500, 294, .9, "mes grilles", "middle", 24) +
+      // Les trois temps : la connexion se fait de plus en plus vite, elle devient automatique, puis tout est simultané.
+      mot(160, 355, 2.3, 44, "Plus vite") + sous(160, 389, 2.45, "temps de connexion") + sous(160, 416, 2.5, "de plus en plus court") +
+      fleche(272, 352, 3.6) +
+      mot(500, 355, 4, 44, "Automatique") + sous(500, 389, 4.15, "presque instinctif") +
+      fleche(646, 700, 4.7) +
+      mot(826, 355, 5, 44, "Quantique", "or") + sous(826, 389, 5.15, "simultané") + sous(826, 416, 5.2, "tous les champs des possibles");
     return s + `</svg>`;
   },
   // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
@@ -192,14 +251,15 @@ const VISUELS = {
   // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre.
   motifs() {
     const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
-    let s = `<svg viewBox="0 0 1000 372">`;
+    let s = `<svg viewBox="0 0 1000 410">`;
     for (const cx of [230, 770]) {
       s += `<g transform="translate(${cx} 150)"><g class="tourne" style="--v:70s">`;
       C.forEach((c, i) => { s += `<g transform="rotate(${i * 15}) scale(${(1 - i * .05).toFixed(2)})">${grille(0, 0, 200, 3, c, .35 + i * .2, [], 1.8)}</g>`; });
       s += `</g></g>`;
     }
     s += `<g data-a="zoom" style="--t:1.7"><text x="500" y="186" text-anchor="middle" font-size="120" class="t-mc or">=</text></g>` +
-      mot(230, 322, 1.2, 44, "Francs-maçons") + mot(770, 322, 1.4, 44, "Moi") + sous(770, 356, 1.55, "schizo-affectif");
+      mot(230, 352, 1.2, 44, "Francs-maçons") +
+      mot(770, 308, 1.4, 36, "Schizo-affectifs") + mot(770, 352, 1.5, 36, "Bipolaires") + mot(770, 396, 1.6, 36, "Schizophrènes");
     return s + `</svg>`;
   },
   // Des signes partout, que l'on relie entre eux.
@@ -245,35 +305,96 @@ document.querySelectorAll("[data-lettres]").forEach(el => {
    Chaque scène reçoit le temps écoulé depuis l'arrivée sur la diapo (t), l'étape (n)
    et le temps écoulé depuis le dernier clic (tn). Elle renvoie true tant qu'elle bouge. */
 const SCENES = {
-  pensee(el) {
-    const calque = el.querySelector(".points"), grilles = [...el.querySelectorAll(".g-flux > g")];
-    const Y = [62, 150, 238], C = [BLEU, ROSE, VERT];
-    const ronds = Array.from({ length: 30 }, () => { const c = document.createElementNS(NS, "circle"); c.style.display = "none"; calque.append(c); return c; });
-    const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
-    let actifs = [], prochain = .9, avant = -1, alea = graine(7), eclat = [0, 0, 0];
+  // Le lien automatique : le prix fait son effet à chaque fois, puis c'est la couche qui répond à sa place.
+  portenez(el) {
+    const a = el.querySelector(".chemin-a"), b = el.querySelector(".chemin-b"), couche = el.querySelector(".couche rect"), calque = el.querySelector(".points");
+    const la = a.getTotalLength(), lb = b.getTotalLength();
+    const rond = document.createElementNS(NS, "circle"); rond.setAttribute("r", 6.5); rond.style.display = "none"; calque.append(rond);
+    let avant = -1, eclat = 0;
     return t => {
-      if (t > 1e5) { ronds.forEach(r => { r.style.display = "none"; }); avant = t; return false; }
-      if (t < avant) { actifs = []; prochain = .9; alea = graine(7); eclat = [0, 0, 0]; } // la scène recommence
+      if (t > 1e5) { rond.style.display = "none"; couche.style.fillOpacity = ""; avant = t; return false; }
       const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
-      // De plus en plus vite : à force, ça devient automatique.
-      while (t >= prochain) {
-        actifs.push({ t0: prochain, duree: Math.max(1.15, 2.5 - .2 * prochain), j: Math.floor(alea() * 3), x: 130 + (alea() - .5) * 90, y: 150 + (alea() - .5) * 100 });
-        prochain += Math.max(.14, .62 - .07 * prochain);
+      eclat *= Math.exp(-dt * 5);
+      let p = null, couleur = ROSE;
+      if (t > 1.7 && t < 3.05) { const u = ((t - 1.7) % .68) / .68; p = a.getPointAtLength(la * adoucir(u)); }
+      else if (t > 4.3) {
+        const u = ((t - 4.3) % 1.05) / .6;
+        if (u < 1) { const v = adoucir(u); p = b.getPointAtLength(lb * v); couleur = OR; if (Math.abs(v - .47) < .07) eclat = 1; }
       }
-      actifs = actifs.filter(p => t - p.t0 < p.duree);
-      eclat = eclat.map(e => e * Math.exp(-dt * 5));
-      ronds.forEach((r, k) => {
-        const p = actifs[k];
-        if (!p) { r.style.display = "none"; return; }
-        const u = (t - p.t0) / p.duree, y = Y[p.j];
-        let x, yy;
-        if (u < .5) { const v = adoucir(u / .5); x = bez(p.x, p.x + 150, 380, 500, v); yy = bez(p.y, p.y, y, y, v); }
-        else { const v = adoucir((u - .5) / .5); x = bez(500, 610, 700, 800, v); yy = bez(y, y, 150, 150, v); if (!p.passe) { p.passe = true; eclat[p.j] = 1; } }
-        r.style.display = ""; r.setAttribute("cx", x.toFixed(1)); r.setAttribute("cy", yy.toFixed(1));
-        r.setAttribute("r", u < .5 ? 5.5 : 4.2); r.setAttribute("fill", u < .5 ? ENCRE : C[p.j]);
-        r.setAttribute("opacity", Math.min(1, u * 10, (1 - u) * 7).toFixed(2));
+      if (p) { rond.style.display = ""; rond.setAttribute("cx", p.x.toFixed(1)); rond.setAttribute("cy", p.y.toFixed(1)); rond.setAttribute("fill", couleur); }
+      else rond.style.display = "none";
+      couche.style.fillOpacity = (.14 + .34 * eclat).toFixed(3);
+      return true;
+    };
+  },
+  // Une info passe d'une grille à l'autre. À chaque nouvelle info, la connexion est plus rapide :
+  // elle devient automatique, puis l'info traverse toutes les grilles en même temps.
+  pensee(el) {
+    const { C, N, source, motif } = PENSEE;
+    const calque = el.querySelector(".points"), grilles = [...el.querySelectorAll(".g-flux > g")], figure = el.querySelector(".motif");
+    const L = {}; el.querySelectorAll(".lien").forEach(l => { L[l.dataset.l] = { el: l, vu: 0, lum: 0 }; });
+    const liens = Object.values(L), entre2 = (a, b) => (a < b ? a + "-" + b : b + "-" + a);
+    const ronds = Array.from({ length: 12 }, () => { const c = document.createElementNS(NS, "circle"); c.style.display = "none"; calque.append(c); return c; });
+    // Chaque info : [son départ, la durée d'une connexion, les grilles qu'elle traverse dans l'ordre].
+    const INFOS = [[.8, .42, [0, 2, 4, 1, 3]], [2.3, .26, [3, 0, 1, 2, 4]], [3.3, .15, [2, 3, 4, 0, 1]], [4, .08, [1, 0, 4, 2, 3]], [4.5, .04, [4, 3, 1, 2, 0]]];
+    const SIMULTANE = 5, PERIODE = 1.25;
+    let avant = -1, eclat, eclatFigure, fait, arrivees, tour, tourFigure;
+    const zero = () => { eclat = [0, 0, 0, 0, 0]; eclatFigure = 0; fait = INFOS.map(() => -1); arrivees = 0; tour = tourFigure = -1; liens.forEach(l => { l.vu = l.lum = 0; }); };
+    zero();
+    const entreDeux = (a, b, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
+    return t => {
+      if (t > 1e5) { // image fixe : tout est relié
+        ronds.forEach(r => { r.style.display = "none"; });
+        liens.forEach(l => { l.el.style.stroke = OR; l.el.style.strokeOpacity = .3; l.el.style.strokeWidth = 1.3; });
+        grilles.forEach(g => { g.style.strokeWidth = ""; }); figure.style.opacity = ""; figure.style.transform = "";
+        avant = t; return false;
+      }
+      if (t < avant) zero(); // la scène recommence
+      const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
+      liens.forEach(l => { l.lum *= Math.exp(-dt * 6); });
+      eclat = eclat.map(e => e * Math.exp(-dt * 5)); eclatFigure *= Math.exp(-dt * 4);
+      const points = [];
+      // 1. Une connexion après l'autre, de plus en plus vite.
+      INFOS.forEach(([depart, saut, route], k) => {
+        let u = t - depart;
+        if (u < 0) return;
+        const etapes = [["e" + route[0], source, N[route[0]], Math.max(.12, saut)]];
+        for (let i = 0; i < 4; i++) etapes.push([entre2(route[i], route[i + 1]), N[route[i]], N[route[i + 1]], saut]);
+        etapes.push(["s" + route[4], N[route[4]], motif, Math.max(.12, saut * .85)]);
+        for (let i = 0; i < etapes.length; i++) {
+          const [cle, a, b, duree] = etapes[i];
+          if (u < duree) {
+            const q = entreDeux(a, b, adoucir(u / duree));
+            points.push([q[0], q[1], i === 0 ? ENCRE : C[route[i - 1]], 5.5]);
+            L[cle].vu = 1; L[cle].lum = 1;
+            break;
+          }
+          if (fait[k] < i) { // l'info vient d'arriver au bout de cette connexion
+            fait[k] = i; L[cle].vu = 1; L[cle].lum = 1;
+            if (i < 5) eclat[route[i]] = 1; else { eclatFigure = 1; arrivees++; }
+          }
+          u -= duree;
+        }
       });
-      grilles.forEach((g, j) => { g.style.strokeWidth = (1.6 + 2.6 * eclat[j]).toFixed(2); });
+      // 2. Tout en même temps : l'info passe par toutes les grilles à la fois.
+      if (t >= SIMULTANE) {
+        const n = Math.floor((t - SIMULTANE) / PERIODE), u = t - SIMULTANE - n * PERIODE;
+        liens.forEach(l => { l.vu = 1; });
+        if (u < .32) { const v = adoucir(u / .32); N.forEach((q, j) => { const r = entreDeux(source, q, v); points.push([r[0], r[1], ENCRE, 5]); L["e" + j].lum = 1; }); }
+        else if (u < .52) { if (tour !== n) { tour = n; eclat = [1, 1, 1, 1, 1]; } liens.forEach(l => { if (/^\d/.test(l.el.dataset.l)) l.lum = 1; }); }
+        else if (u < .86) { const v = adoucir((u - .52) / .34); N.forEach((q, j) => { const r = entreDeux(q, motif, v); points.push([r[0], r[1], C[j], 4.5]); L["s" + j].lum = 1; }); }
+        else if (tourFigure !== n) { tourFigure = n; eclatFigure = 1; arrivees = 5; }
+      }
+      ronds.forEach((r, i) => {
+        const q = points[i];
+        if (!q) { r.style.display = "none"; return; }
+        r.style.display = ""; r.setAttribute("cx", q[0].toFixed(1)); r.setAttribute("cy", q[1].toFixed(1)); r.setAttribute("r", q[3]); r.setAttribute("fill", q[2]);
+      });
+      const couleur = t >= SIMULTANE ? OR : ENCRE;
+      liens.forEach(l => { l.el.style.stroke = couleur; l.el.style.strokeOpacity = (l.vu * .17 + l.lum * .78).toFixed(3); l.el.style.strokeWidth = (1.2 + 2.3 * l.lum).toFixed(2); });
+      grilles.forEach((g, j) => { g.style.strokeWidth = (1.5 + 2.8 * eclat[j]).toFixed(2); });
+      figure.style.opacity = Math.min(1, .4 + .12 * arrivees + .3 * eclatFigure).toFixed(3);
+      figure.style.transform = `scale(${(1 + .07 * eclatFigure).toFixed(4)})`;
       return true;
     };
   },
@@ -663,6 +784,8 @@ function va(index, n = 0, anime = true) {
     }
     if (entre) joue(d, retard); else d.el.classList.remove("joue", "pose"); // avant « Entrer », la diapo attend
   } else if (scene && scene.d === d) scene.tn0 = performance.now();
+  else if (SANS_MOUVEMENT) d.scene?.(1e6, n, 1e6);
+  majNavigation();
   boucle();
 }
 const suivant = () => (etape < diapos[courant].max ? va(courant, etape + 1) : courant < diapos.length - 1 && va(courant + 1, 0));
@@ -670,7 +793,7 @@ const precedent = () => (etape > 0 ? va(courant, etape - 1) : courant > 0 && va(
 
 /* ---------- Vidéo ---------- */
 let videoVoulue = { lecture: false, depuis: 0 }, entre = APERCU;
-function commandeVideo(v) {
+let commandeVideo = function (v) {
   if (!video || !v) return;
   if (v.depuis !== videoVoulue.depuis) { try { video.currentTime = 0; } catch {} }
   videoVoulue = { lecture: !!v.lecture, depuis: v.depuis | 0 };
@@ -678,10 +801,12 @@ function commandeVideo(v) {
     if (video.ended) video.currentTime = 0;
     if (entre) video.play().catch(() => {});
   } else video.pause();
-}
+};
 if (video) {
   if (APERCU) video.muted = true; else video.controls = true;
 }
+// Dans l'aperçu « Ensuite », la vidéo ne joue jamais.
+if (FIGE) commandeVideo = () => {};
 
 /* ---------- Entrée ---------- */
 const entree = document.getElementById("entree"), boutonEntrer = document.getElementById("entrer");
@@ -689,6 +814,7 @@ function entrer() {
   if (entre) return;
   entre = true;
   entree.classList.add("parti");
+  if (LIBRE && nav) nav.hidden = false;
   joue(diapos[courant], 250); // la diapo en cours se met en scène quand le rideau se lève
   if (!video) return;
   if (videoVoulue.lecture && diapos[courant].id === "video") video.play().catch(() => {});
@@ -700,17 +826,31 @@ function entrer() {
 }
 boutonEntrer?.addEventListener("click", entrer);
 
-/* ---------- Commandes locales ---------- */
+/* ---------- Commandes locales ----------
+   En direct, c'est la régie qui décide : la page ne répond qu'à la touche F (plein écran).
+   En mode libre, chacun avance avec le clavier, les boutons du bas ou en balayant l'écran. */
+const nav = document.getElementById("nav");
+function majNavigation() {
+  if (!LIBRE || !nav) return;
+  nav.querySelector("#nav-compte").textContent = `${courant + 1} / ${diapos.length}`;
+  nav.querySelector("#nav-prec").disabled = courant === 0 && etape === 0;
+  nav.querySelector("#nav-suiv").disabled = courant === diapos.length - 1 && etape === diapos[courant].max;
+}
 if (!APERCU) {
   document.addEventListener("keydown", e => {
     if (e.target.closest?.("input, textarea")) return;
     if (!entre) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); entrer(); } return; }
+    if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : racine.requestFullscreen?.(); return; }
+    if (!LIBRE) return;
     if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); suivant(); }
     else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); precedent(); }
     else if (e.key === "Home") va(0, 0);
     else if (e.key === "End") va(diapos.length - 1, 0);
-    else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : racine.requestFullscreen?.();
   });
+}
+if (LIBRE) {
+  nav?.querySelector("#nav-prec").addEventListener("click", e => { precedent(); e.currentTarget.blur(); });
+  nav?.querySelector("#nav-suiv").addEventListener("click", e => { suivant(); e.currentTarget.blur(); });
   let tx = null, ty = 0;
   addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchend", e => {
@@ -735,8 +875,8 @@ if (APERCU) {
     if (e.origin !== location.origin || !e.data || e.data.type !== "etat") return;
     applique(e.data, e.data.anime !== false);
   });
-} else {
-  // La page publique demande régulièrement au serveur où en est la présentation.
+} else if (MODE === "direct") {
+  // En direct, la page demande régulièrement au serveur où en est la présentation.
   let rev = 0, premier = true, enCours = false;
   const sonde = async () => {
     if (enCours || document.hidden) return;

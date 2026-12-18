@@ -1,14 +1,15 @@
 import { getStore } from "@netlify/blobs";
 import { cleValide, json } from "../lib/cle.mts";
+import { NOTES } from "../lib/contenu.mjs";
 
-// Les notes de la régie (ce qu'il y a à dire sur chaque diapo), quand elles ont été modifiées.
-// Elles ne sont lisibles et modifiables qu'avec le code de régie.
+// Les notes de la régie (ce qu'il y a à dire sur chaque diapo) : le texte d'origine, et les notes modifiées
+// depuis la régie. Elles ne sont lisibles et modifiables qu'avec le code de régie.
 export default async (req: Request) => {
   if (!cleValide(req)) return json({ erreur: "Code de régie incorrect" }, 401);
   const magasin = getStore({ name: "presentation", consistency: "strong" });
   const notes: Record<string, string> = (await magasin.get("notes", { type: "json" })) ?? {};
 
-  if (req.method === "GET") return json({ notes });
+  if (req.method === "GET") return json({ notes, origine: NOTES });
 
   if (req.method === "POST") {
     let recu: any;

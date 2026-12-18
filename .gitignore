@@ -1,2 +1,4 @@
 .netlify/
 node_modules/
+# Produit par outils/assemble.mjs à chaque mise en ligne.
+netlify/lib/contenu.mjs

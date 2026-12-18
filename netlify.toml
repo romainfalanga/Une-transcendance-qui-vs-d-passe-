@@ -1,6 +1,7 @@
 [build]
   publish = "public"
-  command = ""
+  # Rassemble les diapos, le moteur et les notes pour les fonctions du serveur.
+  command = "node outils/assemble.mjs"
 
 [functions]
   directory = "netlify/functions"
