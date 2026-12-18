@@ -46,9 +46,10 @@
   .carte > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .carte h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .petit { font-size: 13px; padding: 6px 12px; color: var(--muted); }
-  #notes { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-  #notes li { font-size: 19px; line-height: 1.4; padding-left: 18px; position: relative; }
-  #notes li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  #notes { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  #notes li { padding-left: 16px; border-left: 3px solid var(--gold); }
+  #notes b { display: block; font-family: var(--serif); font-weight: 500; font-size: 27px; line-height: 1.15; color: var(--gold); }
+  #notes span { display: block; margin-top: 3px; font-size: 16px; line-height: 1.35; color: var(--muted); }
   #edition textarea { width: 100%; min-height: 220px; font: inherit; font-size: 17px; line-height: 1.45; padding: 12px; border-radius: 10px; border: 1px solid var(--trait); background: #0e1228; color: var(--ink); resize: vertical; }
   #edition p { color: var(--muted); font-size: 13px; margin: 8px 0; }
   #edition div { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -83,7 +84,8 @@
     #regie { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 24px; padding: 18px 24px 170px; align-items: start; }
     .barre { grid-column: 1 / -1; }
     .gauche, .droite { display: flex; flex-direction: column; gap: 14px; }
-    #notes li { font-size: 22px; }
+    #notes b { font-size: 32px; }
+    #notes span { font-size: 18px; }
     #commandes { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 100%); }
   }
   @media (max-width: 899px) { .gauche, .droite { display: contents; } }
@@ -127,7 +129,7 @@
       <ul id="notes"></ul>
       <div id="edition" hidden>
         <textarea id="zone" aria-label="Notes de cette diapo"></textarea>
-        <p>Une ligne par idée. Ces notes ne sont visibles que dans la régie.</p>
+        <p>Une ligne par idée, au format « mot-clé | rappel ». Ces notes ne sont visibles que dans la régie.</p>
         <div>
           <button class="principal" id="enregistrer">Enregistrer</button>
           <button id="annuler">Annuler</button>
@@ -213,16 +215,23 @@ const cadre = $("cadre");
 function versApercu(anime = true) {
   cadre.contentWindow?.postMessage({ type: "etat", slide: diapos[i].id, step: etape, video, anime }, location.origin);
 }
+// La deuxième vue d'une diapo a ses propres notes, rangées sous « identifiant-2 ».
+const cleNotes = () => etape ? `${diapos[i].id}-${etape + 1}` : diapos[i].id;
 const lignes = id => (notesModifiees[id] ?? (NOTES[id] || []).join("\n")).split("\n").map(l => l.trim()).filter(Boolean);
 
 function affiche() {
   const d = diapos[i];
   $("titre").textContent = d.titre;
-  $("etape").textContent = d.max ? `Étape ${etape} sur ${d.max}` : "Diapo complète";
+  $("etape").textContent = d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "Tout s'anime tout seul";
   $("compteur").textContent = `${i + 1} / ${diapos.length}`;
   const ul = $("notes"); ul.textContent = "";
-  const l = lignes(d.id);
-  for (const t of (l.length ? l : ["Pas de note pour cette diapo."])) { const li = document.createElement("li"); li.textContent = t; ul.append(li); }
+  const l = lignes(cleNotes());
+  for (const t of (l.length ? l : ["Pas de note pour cette diapo."])) {
+    const li = document.createElement("li"), coupe = t.indexOf("|");
+    const mot = document.createElement("b"); mot.textContent = (coupe < 0 ? t : t.slice(0, coupe)).trim(); li.append(mot);
+    if (coupe >= 0 && t.slice(coupe + 1).trim()) { const rappel = document.createElement("span"); rappel.textContent = t.slice(coupe + 1).trim(); li.append(rappel); }
+    ul.append(li);
+  }
   const ensuite = $("ensuite"); ensuite.textContent = "";
   const b = document.createElement("b");
   if (etape < d.max) { ensuite.append("Au prochain clic : "); b.textContent = d.textes[etape]; }
@@ -276,12 +285,12 @@ function suitVideo() {
 /* ---------- Notes ---------- */
 function fermeEdition() { $("edition").hidden = true; $("notes").hidden = false; $("modifier").hidden = false; }
 $("modifier").addEventListener("click", () => {
-  $("zone").value = lignes(diapos[i].id).join("\n");
+  $("zone").value = lignes(cleNotes()).join("\n");
   $("edition").hidden = false; $("notes").hidden = true; $("modifier").hidden = true; $("zone").focus();
 });
 $("annuler").addEventListener("click", fermeEdition);
 async function enregistre(texte) {
-  const id = diapos[i].id;
+  const id = cleNotes();
   try {
     const r = await api("/api/notes", { method: "POST", body: JSON.stringify({ id, texte }) });
     if (!r.ok) throw 0;

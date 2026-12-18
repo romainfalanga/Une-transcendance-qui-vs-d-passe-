@@ -1,7 +1,7 @@
 /* Une transcendance qui vous dépasse
    Moteur de la présentation : un espace en 3D fait de grilles de lecture superposées.
    Chaque chapitre a sa grille, chaque diapo est posée devant une grille,
-   et la caméra voyage de l'une à l'autre. */
+   et la caméra voyage de l'une à l'autre. À l'arrivée, la diapo se met en scène toute seule. */
 (() => {
 "use strict";
 
@@ -9,87 +9,299 @@ const APERCU = new URLSearchParams(location.search).has("apercu"); // affichage 
 const SANS_MOUVEMENT = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (APERCU) document.body.classList.add("apercu");
 
+const NS = "http://www.w3.org/2000/svg";
+const GRIS = "#a8abbf", BLEU = "#7fa6ff", ROSE = "#ff8f8f", OR = "#d9b56a", VERT = "#8fdcb4", VIOLET = "#b89cff", ENCRE = "#ecebe4";
+const borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const adoucir = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const sortie = t => 1 - Math.pow(1 - t, 3);
+const rebond = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+// Hasard reproductible : le décor est le même pour tout le monde.
+const graine = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* ---------- Briques de dessin ---------- */
+// Une petite grille carrée centrée en (x, y), dont les lignes se tracent une à une à partir du moment t.
+// enveloppes : attributs de groupes emboîtés autour de la grille, pour l'animer (rotation, éventail…).
+function grille(x, y, cote, n, couleur, t = 0, enveloppes = [], epaisseur = 1.6) {
+  const pas = cote / n, h = cote / 2;
+  let s = "";
+  for (let i = 0; i <= n; i++) {
+    const p = (-h + i * pas).toFixed(1), t1 = (t + i * .04).toFixed(2), t2 = (t + .15 + i * .04).toFixed(2);
+    s += `<line x1="${p}" y1="${-h}" x2="${p}" y2="${h}" pathLength="1" data-a="trace" style="--t:${t1}"/>` +
+         `<line x1="${-h}" y1="${p}" x2="${h}" y2="${p}" pathLength="1" data-a="trace" style="--t:${t2}"/>`;
+  }
+  s = `<g stroke="${couleur}" stroke-width="${epaisseur}" fill="none">${s}</g>`;
+  for (const e of [...enveloppes].reverse()) s = `<g ${e}>${s}</g>`;
+  return `<g transform="translate(${x} ${y})">${s}</g>`;
+}
+const mot = (x, y, t, taille, txt, classe = "", ancre = "middle") =>
+  `<text x="${x}" y="${y}" text-anchor="${ancre}" font-size="${taille}" class="t-mc ${classe}" data-a="monte" style="--t:${t}">${txt}</text>`;
+const sous = (x, y, t, txt, ancre = "middle", taille = 22, classe = "") =>
+  `<text x="${x}" y="${y}" text-anchor="${ancre}" font-size="${taille}" class="t-sous ${classe}" data-a="monte" style="--t:${t}">${txt}</text>`;
+
 /* ---------- Courbes ---------- */
 const W = 1000, BASE = 300, X0 = 40, X1 = 960;
-const GRIS = "#a8abbf", BLEU = "#7fa6ff", ROSE = "#ff8f8f", OR = "#d9b56a", ENCRE = "#ecebe4";
 const px = v => X0 + (X1 - X0) * v / 100;
 const gauss = (x, mu, s, h) => h * Math.exp(-((x - mu) ** 2) / (2 * s * s));
-const attr = (etape, fin) => (etape ? ` data-step="${etape}"` : "") + (fin !== undefined ? ` data-fin="${fin}"` : "");
-
-function axe(dy = 0) {
-  let s = `<line x1="${X0}" y1="${BASE + dy}" x2="${X1}" y2="${BASE + dy}" stroke="${ENCRE}" stroke-opacity=".5" stroke-width="2"/>`;
-  for (let v = 0; v <= 100; v += 10) {
-    s += `<line x1="${px(v)}" y1="${BASE + dy - 5}" x2="${px(v)}" y2="${BASE + dy + 5}" stroke="${ENCRE}" stroke-opacity=".5"/>`;
-    if (v % 50 === 0) s += `<text x="${px(v)}" y="${BASE + dy + 32}" text-anchor="middle" font-size="22" fill-opacity=".8">${v}</text>`;
-  }
-  return s;
-}
-function texte(t, x, y, taille, couleur, ancre = "middle", maxi = 22, etape = 0) {
-  const lignes = [""];
-  for (const mot of t.split(" ")) {
-    const essai = (lignes[lignes.length - 1] + " " + mot).trim();
-    if (essai.length > maxi) lignes.push(mot); else lignes[lignes.length - 1] = essai;
-  }
-  return `<text x="${x}" y="${y}" text-anchor="${ancre}" font-size="${taille}" style="fill:${couleur}"${attr(etape)}>` +
-    lignes.map((l, i) => `<tspan x="${x}" dy="${i ? taille * 1.2 : 0}">${l}</tspan>`).join("") + `</text>`;
-}
 const cloche = x => gauss(x, 50, 17, 200);
 const gauche = h => x => gauss(x, 7, 3.6, h);
 const droite = h => x => gauss(x, 93, 3.6, h);
-function aire(bas, haut) {
-  let dessus = "", dessous = [];
-  for (let x = 0; x <= 100; x += 0.5) {
-    dessus += `${dessus ? " L" : "M"}${px(x).toFixed(1)},${(BASE - haut(x)).toFixed(1)}`;
-    dessous.push(`${px(x).toFixed(1)},${(BASE - bas(x)).toFixed(1)}`);
+const XS = []; for (let x = 0; x <= 100; x += 0.5) XS.push(x);
+const trait = (ys, jusqua = XS.length) => { let d = ""; for (let i = 0; i < jusqua; i++) d += `${i ? "L" : "M"}${px(XS[i]).toFixed(1)},${(BASE - ys[i]).toFixed(1)}`; return d; };
+const surface = (bas, haut) => { let d = trait(haut); for (let i = XS.length - 1; i >= 0; i--) d += `L${px(XS[i]).toFixed(1)},${(BASE - bas[i]).toFixed(1)}`; return d + "Z"; };
+function axe() {
+  let s = `<g data-a="fondu" style="--t:.1"><line x1="${X0}" y1="${BASE}" x2="${X1}" y2="${BASE}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2"/>`;
+  for (let v = 0; v <= 100; v += 10) {
+    s += `<line x1="${px(v)}" y1="${BASE - 5}" x2="${px(v)}" y2="${BASE + 5}" stroke="${ENCRE}" stroke-opacity=".55"/>`;
+    if (v % 50 === 0) s += `<text x="${px(v)}" y="${BASE + 34}" text-anchor="middle" font-size="24" fill-opacity=".8">${v}</text>`;
   }
-  return dessus + " L" + dessous.reverse().join(" L") + " Z";
+  return s + `</g>`;
 }
-function ligne(f) {
-  let d = "";
-  for (let x = 0; x <= 100; x += 0.5) d += `${d ? " L" : "M"}${px(x).toFixed(1)},${(BASE - f(x)).toFixed(1)}`;
-  return d;
-}
-// Une grille est une seule vague faite de couches empilées. couches : [fonction, couleur, opacité, étape].
-function pile(couches) {
-  let dessous = () => 0, out = "";
-  for (const [f, couleur, op, etape] of couches) {
-    const bas = dessous, haut = x => bas(x) + f(x);
-    out += `<path d="${aire(bas, haut)}" fill="${couleur}" fill-opacity="${op}"${attr(etape)}/>`;
-    dessous = haut;
-  }
-  // Le contour suit la vague telle qu'elle est à chaque étape.
-  const etapes = [...new Set(couches.map(c => c[3]))].sort((a, b) => a - b);
-  etapes.forEach((etape, i) => {
-    const fs = couches.filter(c => c[3] <= etape).map(c => c[0]);
-    const total = x => fs.reduce((somme, f) => somme + f(x), 0);
-    const fin = i + 1 < etapes.length ? etapes[i + 1] - 1 : undefined;
-    out += `<path d="${ligne(total)}" fill="none" stroke="${ENCRE}" stroke-width="2.5" data-step="${etape}"${fin !== undefined ? ` data-fin="${fin}"` : ""}/>`;
-  });
-  return out;
-}
-const courbes = {
-  axis: () => `<svg viewBox="0 170 ${W} 210">
-    ${axe(-80)}
-    <defs><linearGradient id="degrade" x1="0" x2="1"><stop offset="0" stop-color="${ROSE}"/><stop offset="1" stop-color="${OR}"/></linearGradient></defs>
-    <rect x="${X0}" y="${BASE - 86}" width="${X1 - X0}" height="12" rx="6" fill="url(#degrade)" opacity=".85"/>
-    ${texte("Le plus déconnecté de la réalité", X0, 300, 24, ROSE, "start", 20, 1)}
-    ${texte("Voit le mieux la réalité telle qu'elle est", X1, 300, 24, OR, "end", 20, 2)}
-  </svg>`,
-  complot: () => `<svg viewBox="0 40 ${W} 430">
-    ${pile([[cloche, GRIS, .22, 0], [gauche(38), BLEU, .7, 1], [droite(38), BLEU, .7, 2]])}${axe()}
-    ${texte("Non complotistes", px(50), 215, 26, ENCRE)}
-    ${texte("Complotistes qui croient tout sans vérifier", px(3), 380, 20, BLEU, "start", 20, 1)}
-    ${texte("Complotistes qui remettent en question et approfondissent", px(97), 380, 20, BLEU, "end", 20, 2)}
-  </svg>`,
-  troubles: () => `<svg viewBox="0 40 ${W} 430">
-    ${pile([[cloche, GRIS, .22, 0], [gauche(85), ROSE, .6, 1], [droite(20), ROSE, .75, 2], [droite(74), OR, .6, 3]])}${axe()}
-    ${texte("Personnes sans ces troubles", px(50), 215, 26, ENCRE, "middle", 30)}
-    ${texte("Schizophrènes, bipolaires, schizo-affectifs déconnectés de la réalité", px(3), 380, 20, ROSE, "start", 22, 1)}
-    ${texte("Personnes avec ces troubles qui savent remettre en cause leur délire", px(97), 380, 20, ROSE, "end", 22, 2)}
-    ${texte("Francs-maçons", px(100), 172, 22, OR, "end", 22, 3)}
-  </svg>`
+// Les couches d'une grille : [fonction, couleur, opacité, départ en secondes, durée, rebond].
+const COUCHES = {
+  complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]],
+  troubles: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(8), ROSE, .8, 1.6, 1, 1], [droite(20), ROSE, .78, 2, 1, 1], [droite(74), OR, .62, 2.5, 1.1, 1]]
 };
-document.querySelectorAll("[data-chart]").forEach(el => { el.innerHTML = courbes[el.dataset.chart](); });
+const corpsCourbe = nom => COUCHES[nom].map((c, k) => `<path data-couche="${k}" fill="${c[1]}" fill-opacity="${c[2]}"/>`).join("") +
+  `<path class="contour" fill="none" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
+// La vague gonfle depuis la ligne, couche après couche. La scène renvoie true tant qu'elle bouge.
+function sceneCourbe(el, nom, superposee) {
+  const couches = COUCHES[nom], aires = couches.map((c, k) => el.querySelector(`[data-couche="${k}"]`)), contour = el.querySelector(".contour");
+  const sur = superposee && { ligne: el.querySelector(".sur-ligne"), g: el.querySelector(".sur-g"), d: el.querySelector(".sur-d") };
+  const base = XS.map(cloche), bosseG = XS.map(gauche(38)), bosseD = XS.map(droite(38));
+  let derniere = "";
+  return (t, n, tn) => {
+    const f = couches.map(c => { const u = borne((t - c[3]) / c[4]); return c[5] ? rebond(u) : sortie(u); });
+    // Au clic suivant, la grille du complotisme vient se poser par-dessus.
+    const avance = sur && n >= 1 ? adoucir(borne((tn - .2) / 1.7)) : 0, pousse = sur && n >= 1 ? rebond(borne((tn - .9) / 1.1)) : 0;
+    const cle = f.join() + "|" + avance + "|" + pousse;
+    if (cle === derniere) return false;
+    derniere = cle;
+    let bas = XS.map(() => 0);
+    couches.forEach((c, k) => {
+      const haut = XS.map((x, i) => bas[i] + c[0](x) * f[k]);
+      aires[k].setAttribute("d", surface(bas, haut));
+      bas = haut;
+    });
+    contour.setAttribute("d", trait(bas));
+    if (sur) {
+      sur.g.setAttribute("d", surface(base, XS.map((x, i) => base[i] + bosseG[i] * pousse)));
+      sur.d.setAttribute("d", surface(base, XS.map((x, i) => base[i] + bosseD[i] * pousse)));
+      sur.ligne.setAttribute("d", avance > 0 ? trait(XS.map((x, i) => base[i] + (bosseG[i] + bosseD[i]) * pousse), Math.max(2, Math.round(XS.length * avance))) : "");
+      sur.ligne.style.opacity = sur.g.style.opacity = sur.d.style.opacity = avance > 0 ? 1 : 0;
+    }
+    return true;
+  };
+}
+
+/* ---------- Les schémas de chaque diapo ---------- */
+const VISUELS = {
+  // Ma pensée : chaque info part dans une de mes grilles, puis tout se superpose tout seul.
+  flux() {
+    const G = [[BLEU, 62], [ROSE, 150], [VERT, 238]];
+    let s = `<svg viewBox="0 0 1000 392">`;
+    G.forEach(([c, y], j) => {
+      s += `<path d="M150,150 C290,150 360,${y} 458,${y}" fill="none" stroke="${ENCRE}" stroke-opacity=".2" stroke-width="1.5" pathLength="1" data-a="trace" style="--t:${.5 + j * .1}"/>` +
+           `<path d="M542,${y} C640,${y} 690,150 780,150" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.5" pathLength="1" data-a="trace" style="--t:${1.3 + j * .1}"/>` +
+           grille(500, y, 72, 4, c, .4 + j * .15, [`class="g-flux"`]);
+    });
+    s += `<circle cx="130" cy="150" r="76" fill="none" stroke="${ENCRE}" stroke-opacity=".3" stroke-dasharray="3 8" data-a="zoom" style="--t:.25"/>`;
+    G.forEach(([c], j) => { s += grille(860, 150, 132, 4, c, 1.7 + j * .14, [`class="tourne" style="--r0:${j * 30}deg;--v:${46 + j * 16}s"`], 1.9); });
+    s += `<g class="points"></g>` +
+      mot(130, 338, .3, 44, "Chaque info") +
+      mot(500, 338, .8, 44, "Mes grilles") + sous(500, 372, .95, "je la range") +
+      mot(860, 338, 1.9, 44, "Automatique", "or") + sous(860, 372, 2.05, "instinctif · sans y penser");
+    return s + `</svg>`;
+  },
+  // Une seule grille à la fois, puis plusieurs grilles en même temps.
+  quantique() {
+    const C = [OR, BLEU, ROSE, VERT], R = [0, 13, 28, 45], E = [1, 1, .93, .84];
+    let s = `<svg viewBox="0 0 1000 410">` + grille(235, 165, 220, 8, OR, .25, [], 1.5);
+    s += `<path d="M410,165 H582" stroke="${OR}" stroke-width="3" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:1.1;--duree:.6s"/>` +
+         `<path d="M566,149 L586,165 L566,181" stroke="${OR}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:1.55;--duree:.3s"/>`;
+    C.forEach((c, j) => { s += grille(765, 165, 220, 8, c, 1.5, [`data-a="eventail" style="--t:2.1;--r:${R[j]}deg;--e:${E[j]}"`, `class="flotte" style="--v:${5 + j * 1.7}s"`], 1.5); });
+    s += mot(235, 340, .5, 46, "Macroscopique") + sous(235, 376, .65, "une grille à la fois") +
+         mot(765, 340, 2.3, 46, "Quantique", "or") + sous(765, 376, 2.45, "plusieurs grilles en même temps");
+    return s + `</svg>`;
+  },
+  // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
+  ondes() {
+    const alea = graine(11), C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
+    const onde = (amp, f1, f2, ph) => { let d = ""; for (let x = 0; x <= 2000; x += 8) d += `${x ? "L" : "M"}${x},${(110 + amp * Math.sin(2 * Math.PI * f1 * x / 1000 + ph) + amp * .4 * Math.sin(2 * Math.PI * f2 * x / 1000 + ph * 2)).toFixed(1)}`; return d; };
+    let s = `<svg viewBox="0 0 1000 220">`;
+    const lot = (nombre, t, epaisseur, opacite, ampMin, ampMax) => {
+      for (let k = 0; k < nombre; k++) {
+        const c = C[Math.floor(alea() * C.length)], amp = ampMin + alea() * (ampMax - ampMin), f1 = 1 + Math.floor(alea() * 3), f2 = 3 + Math.floor(alea() * 4);
+        s += `<g class="defile" style="--v:${(26 + alea() * 34).toFixed(0)}s"><path d="${onde(amp, f1, f2, alea() * 6.28)}" fill="none" stroke="${c}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" pathLength="1" data-a="trace" style="--t:${(t + k * .09).toFixed(2)};--duree:2.2s"/></g>`;
+      }
+    };
+    lot(2, .4, 3.2, 1, 46, 62); lot(4, 1.2, 2.2, .85, 30, 74); lot(9, 2, 1.3, .6, 20, 88);
+    return s + `</svg>`;
+  },
+  // Contrôler son trouble : quatre étapes reliées par une ligne.
+  etapes() {
+    const E = [["Comprendre", "le fonctionnement"], ["Repérer", "ce qui déclenche"], ["Limiter", "le négatif"], ["Garder", "le positif"]];
+    let s = `<svg viewBox="0 0 1000 300"><path d="M125,84 H875" stroke="${ENCRE}" stroke-opacity=".35" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:.45;--duree:2s"/>`;
+    E.forEach(([m, d], i) => {
+      const x = 125 + i * 250, t = .5 + i * .6, fin = i === 3;
+      s += `<g transform="translate(${x} 84)"><g data-a="zoom" style="--t:${t}"><circle r="50" fill="${fin ? OR : "#141936"}" stroke="${fin ? OR : ENCRE}" stroke-opacity="${fin ? 1 : .6}" stroke-width="2.5"/>` +
+           `<text y="18" text-anchor="middle" font-size="52" class="t-mc" style="fill:${fin ? "#1a1405" : OR}">${i + 1}</text></g></g>` +
+           mot(x, 210, t + .15, 46, m, fin ? "or" : "") + sous(x, 246, t + .3, d);
+    });
+    return s + `</svg>`;
+  },
+  // La ligne de 0 à 100, et chaque être humain qui vient s'y placer.
+  ligne() {
+    const y = 262, alea = graine(3);
+    let s = `<svg viewBox="0 96 1000 284"><defs><linearGradient id="degrade" x1="0" x2="1"><stop offset="0" stop-color="${ROSE}"/><stop offset="1" stop-color="${OR}"/></linearGradient>` +
+      `<clipPath id="ligne-clip"><rect class="ligne-masque" x="${X0 - 8}" y="${y - 12}" width="0" height="24"/></clipPath></defs>` +
+      `<rect x="${X0}" y="${y - 6}" width="${X1 - X0}" height="12" rx="6" fill="${ENCRE}" opacity=".12" data-a="fondu" style="--t:.1"/>` +
+      `<rect x="${X0}" y="${y - 6}" width="${X1 - X0}" height="12" rx="6" fill="url(#degrade)" clip-path="url(#ligne-clip)"/>`;
+    for (let x = X0 + 8; x <= X1 - 8; x += 11.3) {
+      const v = (x - X0) / (X1 - X0) * 100, nombre = Math.max(1, Math.round(gauss(v, 50, 17, 11.5)));
+      const k = v / 100, couleur = `rgb(${Math.round(255 + (217 - 255) * k)},${Math.round(143 + (181 - 143) * k)},${Math.round(143 + (106 - 143) * k)})`;
+      for (let i = 0; i < nombre; i++)
+        s += `<circle cx="${x.toFixed(1)}" cy="${y - 20 - i * 11.3}" r="4.3" fill="${couleur}" data-a="tombe" style="--t:${(1.9 + alea() * 1.3 + i * .06).toFixed(2)};--h:${-(150 + alea() * 120).toFixed(0)}px"/>`;
+    }
+    s += `<circle class="ligne-curseur" cx="${X0}" cy="${y}" r="11" fill="${ENCRE}"/><text class="ligne-compteur t-mc" x="${X0}" y="${y - 24}" text-anchor="middle" font-size="38">0</text>` +
+      mot(X0, 356, .3, 84, "0", "rose", "start") + mot(X0 + 62, 330, .55, 34, "Déconnecté", "rose", "start") + sous(X0 + 62, 360, .7, "de la réalité", "start") +
+      `<g data-a="zoom" style="--t:1.85">` + `<text x="${X1}" y="356" text-anchor="end" font-size="84" class="t-mc or">100</text></g>` +
+      mot(X1 - 168, 330, 2.1, 34, "Voit la réalité", "or", "end") + sous(X1 - 168, 360, 2.25, "telle qu'elle est", "end");
+    return s + `</svg>`;
+  },
+  complot() {
+    return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("complot")}${axe()}` +
+      mot(px(50), 226, 1.1, 36, "Non-complotistes") +
+      mot(px(0), 380, 1.9, 34, "Croient tout", "bleu", "start") + sous(px(0), 410, 2.05, "sans vérifier", "start") +
+      mot(px(100), 380, 2.3, 34, "Remettent en question", "bleu", "end") + sous(px(100), 410, 2.45, "et approfondissent", "end") + `</svg>`;
+  },
+  troubles() {
+    return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("troubles")}` +
+      `<path class="sur-g" fill="${BLEU}" fill-opacity=".5"/><path class="sur-d" fill="${BLEU}" fill-opacity=".42"/>` +
+      `<path class="sur-ligne" fill="none" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7" stroke-linejoin="round"/>` + axe() +
+      mot(px(50), 232, 1.1, 36, "Sans ces troubles") +
+      mot(px(0), 380, 1.9, 34, "Déconnectés", "rose", "start") + sous(px(0), 410, 2.05, "de la réalité", "start") +
+      mot(px(100), 380, 2.3, 34, "Remettent en cause", "rose", "end") + sous(px(100), 410, 2.45, "leur délire", "end") +
+      mot(px(100), 170, 2.9, 36, "Francs-maçons", "or halo", "end") +
+      // Ce qui s'ajoute quand les deux grilles sont superposées.
+      `<g data-step="1"><text x="${px(50)}" y="194" text-anchor="middle" font-size="27" class="t-mc bleu">Non-complotistes</text>` +
+      `<text x="${px(0)}" y="222" font-size="27" class="t-mc bleu halo">Croient tout</text>` +
+      `<text x="${px(100)}" y="130" text-anchor="end" font-size="27" class="t-mc bleu halo">Remettent en question</text>` +
+      `<g font-size="21"><line x1="${X0}" y1="62" x2="${X0 + 44}" y2="62" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7"/><text x="${X0 + 56}" y="69" class="bleu">Complotisme</text>` +
+      `<line x1="${X0}" y1="94" x2="${X0 + 44}" y2="94" stroke="${ENCRE}" stroke-width="3"/><text x="${X0 + 56}" y="101">Troubles</text></g></g></svg>`;
+  },
+  // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre.
+  motifs() {
+    const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
+    let s = `<svg viewBox="0 0 1000 372">`;
+    for (const cx of [230, 770]) {
+      s += `<g transform="translate(${cx} 150)"><g class="tourne" style="--v:70s">`;
+      C.forEach((c, i) => { s += `<g transform="rotate(${i * 15}) scale(${(1 - i * .05).toFixed(2)})">${grille(0, 0, 200, 3, c, .35 + i * .2, [], 1.8)}</g>`; });
+      s += `</g></g>`;
+    }
+    s += `<g data-a="zoom" style="--t:1.7"><text x="500" y="186" text-anchor="middle" font-size="120" class="t-mc or">=</text></g>` +
+      mot(230, 322, 1.2, 44, "Francs-maçons") + mot(770, 322, 1.4, 44, "Moi") + sous(770, 356, 1.55, "schizo-affectif");
+    return s + `</svg>`;
+  },
+  // Des signes partout, que l'on relie entre eux.
+  constellation() {
+    const alea = graine(29), P = [];
+    while (P.length < 34) { const x = 40 + alea() * 1200, y = 30 + alea() * 660; if (x > 70 && x < 1210 && y > 225 && y < 495) continue; if (P.every(p => Math.hypot(p[0] - x, p[1] - y) > 85)) P.push([x, y]); }
+    let liens = "", points = "";
+    const faits = new Set();
+    P.forEach((p, i) => {
+      const proches = P.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(v => v[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 2);
+      const t = 1 + Math.hypot(p[0] - 640, p[1] - 360) / 420;
+      for (const [, j] of proches) {
+        const cle = Math.min(i, j) + "-" + Math.max(i, j);
+        if (faits.has(cle)) continue;
+        faits.add(cle);
+        liens += `<line x1="${p[0].toFixed(0)}" y1="${p[1].toFixed(0)}" x2="${P[j][0].toFixed(0)}" y2="${P[j][1].toFixed(0)}" stroke="${OR}" stroke-opacity=".3" stroke-width="1.2" pathLength="1" data-a="trace" style="--t:${(t + .5).toFixed(2)};--duree:1.3s"/>`;
+      }
+      points += `<g data-a="zoom" class="centre" style="--t:${(t - .7).toFixed(2)}"><circle class="etoile" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${(2.2 + alea() * 2.6).toFixed(1)}" fill="${alea() < .35 ? OR : ENCRE}" style="--v:${(1.6 + alea() * 2.6).toFixed(1)}s"/></g>`;
+    });
+    return liens + points;
+  },
+  // Pour finir : toutes les grilles réunies en une seule figure.
+  embleme() {
+    const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
+    return `<g class="tourne" style="--v:90s">` + C.map((c, i) => `<g transform="rotate(${i * 15})">${grille(0, 0, 250, 4, c, .3 + i * .25, [], 1.2)}</g>`).join("") + `</g>`;
+  }
+};
+document.querySelectorAll("[data-visuel]").forEach(el => { el.innerHTML = VISUELS[el.dataset.visuel](); });
+
+// Les titres qui arrivent lettre par lettre.
+document.querySelectorAll("[data-lettres]").forEach(el => {
+  const texte = el.textContent.trim();
+  el.setAttribute("aria-label", texte); el.textContent = "";
+  let i = 0;
+  texte.split(" ").forEach((m, n, tous) => {
+    const boite = document.createElement("span"); boite.className = "m"; boite.setAttribute("aria-hidden", "true");
+    for (const c of m) { const l = document.createElement("span"); l.className = "l"; l.style.setProperty("--i", i++); l.textContent = c; boite.append(l); }
+    el.append(boite); if (n < tous.length - 1) el.append(" ");
+  });
+});
+
+/* ---------- Scènes animées image par image ----------
+   Chaque scène reçoit le temps écoulé depuis l'arrivée sur la diapo (t), l'étape (n)
+   et le temps écoulé depuis le dernier clic (tn). Elle renvoie true tant qu'elle bouge. */
+const SCENES = {
+  pensee(el) {
+    const calque = el.querySelector(".points"), grilles = [...el.querySelectorAll(".g-flux > g")];
+    const Y = [62, 150, 238], C = [BLEU, ROSE, VERT];
+    const ronds = Array.from({ length: 30 }, () => { const c = document.createElementNS(NS, "circle"); c.style.display = "none"; calque.append(c); return c; });
+    const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
+    let actifs = [], prochain = .9, avant = -1, alea = graine(7), eclat = [0, 0, 0];
+    return t => {
+      if (t > 1e5) { ronds.forEach(r => { r.style.display = "none"; }); avant = t; return false; }
+      if (t < avant) { actifs = []; prochain = .9; alea = graine(7); eclat = [0, 0, 0]; } // la scène recommence
+      const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
+      // De plus en plus vite : à force, ça devient automatique.
+      while (t >= prochain) {
+        actifs.push({ t0: prochain, duree: Math.max(1.15, 2.5 - .2 * prochain), j: Math.floor(alea() * 3), x: 130 + (alea() - .5) * 90, y: 150 + (alea() - .5) * 100 });
+        prochain += Math.max(.14, .62 - .07 * prochain);
+      }
+      actifs = actifs.filter(p => t - p.t0 < p.duree);
+      eclat = eclat.map(e => e * Math.exp(-dt * 5));
+      ronds.forEach((r, k) => {
+        const p = actifs[k];
+        if (!p) { r.style.display = "none"; return; }
+        const u = (t - p.t0) / p.duree, y = Y[p.j];
+        let x, yy;
+        if (u < .5) { const v = adoucir(u / .5); x = bez(p.x, p.x + 150, 380, 500, v); yy = bez(p.y, p.y, y, y, v); }
+        else { const v = adoucir((u - .5) / .5); x = bez(500, 610, 700, 800, v); yy = bez(y, y, 150, 150, v); if (!p.passe) { p.passe = true; eclat[p.j] = 1; } }
+        r.style.display = ""; r.setAttribute("cx", x.toFixed(1)); r.setAttribute("cy", yy.toFixed(1));
+        r.setAttribute("r", u < .5 ? 5.5 : 4.2); r.setAttribute("fill", u < .5 ? ENCRE : C[p.j]);
+        r.setAttribute("opacity", Math.min(1, u * 10, (1 - u) * 7).toFixed(2));
+      });
+      grilles.forEach((g, j) => { g.style.strokeWidth = (1.6 + 2.6 * eclat[j]).toFixed(2); });
+      return true;
+    };
+  },
+  ligne(el) {
+    const masque = el.querySelector(".ligne-masque"), curseur = el.querySelector(".ligne-curseur"), compteur = el.querySelector(".ligne-compteur");
+    let fini = false;
+    return t => {
+      const p = adoucir(borne((t - .4) / 1.45)), x = X0 + (X1 - X0) * p, visible = t < .3 ? 0 : borne(1 - (t - 1.85) / .35);
+      if (fini && p === 1 && visible === 0) return false;
+      masque.setAttribute("width", ((X1 - X0) * p + 16).toFixed(1));
+      curseur.setAttribute("cx", x.toFixed(1)); compteur.setAttribute("x", x.toFixed(1));
+      compteur.textContent = Math.round(p * 100);
+      curseur.style.opacity = compteur.style.opacity = visible.toFixed(2);
+      fini = p === 1 && visible === 0;
+      return true;
+    };
+  },
+  complot: el => sceneCourbe(el, "complot", false),
+  troubles: el => sceneCourbe(el, "troubles", true),
+  // Pendant « Le procédé », de nouvelles grilles viennent se superposer dans l'espace, au rythme des mots.
+  procede() {
+    return t => {
+      const niveau = t > 3.5 ? 4 : t > 2.7 ? 3 : t > 2 ? 2 : 1;
+      if (niveau !== niveauProcede) { niveauProcede = niveau; regleSuperpositions(); }
+      return t < 4;
+    };
+  }
+};
 
 /* ---------- Un peu de géométrie ---------- */
 // Quaternions [x, y, z, w] et matrices 3×3 rangées par lignes.
@@ -118,7 +330,6 @@ const mvec = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m
 const f6 = v => (Math.abs(v) < 5e-7 ? 0 : +v.toFixed(6));
 const css = m => `matrix3d(${f6(m[0])},${f6(m[3])},${f6(m[6])},0,${f6(m[1])},${f6(m[4])},${f6(m[7])},0,${f6(m[2])},${f6(m[5])},${f6(m[8])},0,0,0,0,1)`;
 const cssInverse = m => `matrix3d(${f6(m[0])},${f6(m[1])},${f6(m[2])},0,${f6(m[3])},${f6(m[4])},${f6(m[5])},0,${f6(m[6])},${f6(m[7])},${f6(m[8])},0,0,0,0,1)`;
-const adoucir = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /* ---------- Les grilles de lecture ---------- */
 // o : centre de la grille dans l'espace, r : son orientation en degrés, c : sa couleur.
@@ -143,59 +354,70 @@ for (const [nom, P] of Object.entries(PLANS)) {
   P.nom = nom; P.q = qeuler(P.r); P.m = qmat(P.q); P.alpha = 0; P.cible = 0;
   // Les points de la grille, calculés une fois pour toutes.
   const pas = P.leger ? 400 : 200, N = P.leger ? 7 : 15, SEG = 16, L = N * pas;
-  P.lignes = 2 * (2 * N + 1); P.seg = SEG;
+  P.lignes = 2 * (2 * N + 1); P.seg = SEG; P.paire = [];
   P.pts = new Float32Array(P.lignes * (SEG + 1) * 3);
+  P.uv = new Float32Array(P.lignes * (SEG + 1) * 2);
   P.fondu = new Float32Array(P.lignes * (SEG + 1));
-  P.paire = [];
   let k = 0;
-  for (let sens = 0; sens < 2; sens++) for (let i = -N; i <= N; i++) { P.paire.push(i % 2 === 0); for (let j = 0; j <= SEG; j++) {
-    const t = -L + 2 * L * j / SEG, u = sens ? i * pas : t, v = sens ? t : i * pas;
-    const w = mvec(P.m, [u, v, 0]);
-    P.pts[k * 3] = P.o[0] + w[0]; P.pts[k * 3 + 1] = P.o[1] + w[1]; P.pts[k * 3 + 2] = P.o[2] + w[2];
-    const r = Math.hypot(u, v) / L;
-    P.fondu[k++] = Math.max(0, 1 - r * r); // la grille s'estompe vers ses bords
-  } }
+  for (let sens = 0; sens < 2; sens++) for (let i = -N; i <= N; i++) {
+    P.paire.push(i % 2 === 0);
+    for (let j = 0; j <= SEG; j++) {
+      const t = -L + 2 * L * j / SEG, u = sens ? i * pas : t, v = sens ? t : i * pas;
+      const w = mvec(P.m, [u, v, 0]);
+      P.pts[k * 3] = P.o[0] + w[0]; P.pts[k * 3 + 1] = P.o[1] + w[1]; P.pts[k * 3 + 2] = P.o[2] + w[2];
+      P.uv[k * 2] = u; P.uv[k * 2 + 1] = v;
+      const r = Math.hypot(u, v) / L;
+      P.fondu[k++] = Math.max(0, 1 - r * r); // la grille s'estompe vers ses bords
+    }
+  }
 }
+// De la poussière en suspension : elle donne la profondeur quand la caméra se déplace.
+const POUSSIERE = (() => {
+  const alea = graine(42), n = 460, p = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { p[i * 4] = (alea() - .5) * 11000; p[i * 4 + 1] = (alea() - .5) * 8600; p[i * 4 + 2] = 2200 - alea() * 7400; p[i * 4 + 3] = .35 + alea() * .65; }
+  return p;
+})();
 
 /* ---------- Les diapos ---------- */
-const racine = document.documentElement, scene = document.getElementById("scene"), monde = document.getElementById("monde");
+const racine = document.documentElement, monde = document.getElementById("monde");
 const toile = document.getElementById("grilles"), ctx = toile.getContext("2d");
 const video = document.getElementById("video");
 const DEVANT = 250;   // distance entre une grille et les diapos posées devant elle
 const FOCALE = 1500;  // perspective, en unités de scène
 
 const diapos = [...document.querySelectorAll(".slide")].map((el, index) => {
-  const etapes = [...el.querySelectorAll("[data-step]")].map(e => +e.dataset.step)
-    .concat([...el.querySelectorAll("[data-efface]")].map(e => +e.dataset.efface));
+  const etapes = [...el.querySelectorAll("[data-step]")].map(e => +e.dataset.step);
   const max = Math.max(0, ...etapes);
-  // Ce que chaque étape fait apparaître, pour l'afficher dans la régie.
-  const propre = t => t.replace(/\s+/g, " ").trim();
-  const libelle = e => {
-    const fort = e.querySelector("h3, strong");
-    if (fort) return propre(fort.textContent);
-    if (e.matches("g")) return propre(e.querySelector("text")?.textContent || "");
-    if (e.querySelector("tspan")) return [...e.querySelectorAll("tspan")].map(t => propre(t.textContent)).join(" ");
-    return [...e.childNodes].map(n => propre(n.textContent)).filter(Boolean).join(", ");
-  };
-  const textes = [];
-  for (let n = 1; n <= max; n++) {
-    const libelles = [...el.querySelectorAll(`[data-step="${n}"]`)].map(libelle).sort((x, y) => y.length - x.length);
-    textes.push(libelles[0] || (el.querySelector(`[data-efface="${n}"]`) ? "Les côtés négatifs s'effacent" : "Suite du schéma"));
-  }
+  // Ce que chaque clic supplémentaire fait apparaître, pour l'afficher dans la régie.
+  const textes = (el.dataset.etapes || "").split("|").filter(Boolean);
+  while (textes.length < max) textes.push("Suite de la diapo");
   return { el, index, id: el.dataset.id, titre: el.dataset.titre, plan: el.dataset.plan, u: +el.dataset.u || 0, v: +el.dataset.v || 0,
     vue: +el.dataset.vue || 0, max, textes };
 });
-diapos.forEach(d => { if (d.plan) PLANS[d.plan].debut = Math.min(PLANS[d.plan].debut ?? 1e9, d.index); });
+diapos.forEach(d => {
+  if (d.plan) PLANS[d.plan].debut = Math.min(PLANS[d.plan].debut ?? 1e9, d.index);
+  d.scene = SCENES[d.id]?.(d.el);
+});
 const iProcede = diapos.findIndex(d => d.vue);
+let niveauProcede = 1;
 
 let SW = 1280, SH = 720, ech = 1, cx = 0, cy = 0, dpr = 1;
 let courant = 0, etape = 0;
 let cam = { p: [0, 0, 0], q: [0, 0, 0, 1], k: 1 }, vol = null, enBoucle = false, dernier = 0;
+let arrivee = 0;        // moment où la caméra s'est posée devant la diapo en cours
+let onde = null;        // l'onde de lumière qui parcourt la grille à l'arrivée
+let scene = null;       // la scène animée de la diapo en cours
+const BALANCE = !APERCU && !SANS_MOUVEMENT; // au repos, la caméra se balance doucement
 
 function pose(d) {
   if (d.vue) return { p: [0, 0, 1500], q: [0, 0, 0, 1], k: d.vue };
   const P = PLANS[d.plan], w = mvec(P.m, [d.u * SW * 1.35, d.v * SH * 1.45, DEVANT]);
   return { p: [P.o[0] + w[0], P.o[1] + w[1], P.o[2] + w[2]], q: P.q, k: 1 };
+}
+// Place une diapo dans l'espace, à la pose donnée.
+function installe(d, p) {
+  const [x, y, z] = p.p.map(v => (v * ech).toFixed(2));
+  d.el.style.transform = `translate3d(${x}px,${y}px,${z}px) ${css(qmat(p.q))}${p.k !== 1 ? ` scale(${p.k})` : ""}`;
 }
 
 function mesure() {
@@ -212,11 +434,7 @@ function mesure() {
   monde.style.left = cx + "px"; monde.style.top = cy + "px";
   dpr = Math.min(devicePixelRatio || 1, 2);
   toile.width = Math.round(vw * dpr); toile.height = Math.round(vh * dpr);
-  for (const d of diapos) {
-    d.pose = pose(d); d.m = qmat(d.pose.q);
-    const [x, y, z] = d.pose.p.map(v => (v * ech).toFixed(2));
-    d.el.style.transform = `translate3d(${x}px,${y}px,${z}px) ${css(d.m)}${d.pose.k !== 1 ? ` scale(${d.pose.k})` : ""}`;
-  }
+  for (const d of diapos) { d.pose = pose(d); d.m = qmat(d.pose.q); installe(d, d.pose); }
   if (vol) vol.a = diapos[courant].pose; else cam = { ...diapos[courant].pose };
   boucle();
 }
@@ -227,13 +445,13 @@ function placeCamera() {
   monde.style.transform = `${cam.k !== 1 ? `scale(${(1 / cam.k).toFixed(6)}) ` : ""}${cssInverse(m)} translate3d(${x}px,${y}px,${z}px)`;
 }
 
-function dessine() {
+function dessine(maintenant, elan) {
   const m = qmat(cam.q), [px0, py0, pz0] = cam.p, ik = 1 / cam.k;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, toile.width, toile.height);
   ctx.lineWidth = 1.2;
+  const NIVEAUX = 8, proche = FOCALE * 0.85;
   const deLoin = cam.k > 2.5; // vue d'ensemble : une ligne sur deux, pour que les grilles restent lisibles
-  const NIVEAUX = 6, proche = FOCALE * 0.85;
   // Passe un point de l'espace à l'écran. Renvoie false s'il est derrière la caméra.
   let X = 0, Y = 0, Z = 0;
   const projette = (wx, wy, wz) => {
@@ -247,28 +465,48 @@ function dessine() {
   };
   const brume = z => (z > 0 ? Math.max(0, 1 - z / proche) : Math.exp(z / 5200));
 
+  // La poussière.
+  ctx.fillStyle = "rgb(236,235,228)";
+  for (let i = 0; i < POUSSIERE.length; i += 4) {
+    if (!projette(POUSSIERE[i], POUSSIERE[i + 1], POUSSIERE[i + 2])) continue;
+    const a = brume(Z) * POUSSIERE[i + 3] * .5;
+    if (a < .03) continue;
+    const t = Math.max(.8, Math.min(3.2, 2 * FOCALE / (FOCALE - Z) * ech * ik * (deLoin ? 5 : 1)));
+    ctx.globalAlpha = a; ctx.fillRect(X - t / 2, Y - t / 2, t, t);
+  }
+  ctx.globalAlpha = 1;
+
+  // L'onde de lumière part de la diapo et parcourt sa grille.
+  const tOnde = onde ? (maintenant - onde.t0) / 2400 : 1;
+  if (tOnde >= 1) onde = null;
+  const rOnde = onde ? 4300 * sortie(tOnde) : 0, fOnde = onde ? 1 - tOnde : 0;
+
   for (const P of Object.values(PLANS)) {
     if (P.alpha < 0.01) continue;
     const lots = Array.from({ length: NIVEAUX }, () => []);
-    const parLigne = P.seg + 1;
+    const parLigne = P.seg + 1, eclaire = onde && onde.plan === P.nom;
     for (let l = 0; l < P.lignes; l++) {
       if (deLoin && !P.leger && !P.paire[l]) continue;
       let ok0 = false, x0 = 0, y0 = 0, a0 = 0;
       for (let j = 0; j < parLigne; j++) {
         const k = l * parLigne + j;
         const ok = projette(P.pts[k * 3], P.pts[k * 3 + 1], P.pts[k * 3 + 2]);
-        const a = ok ? P.fondu[k] * brume(Z) : 0;
+        let a = ok ? P.fondu[k] * brume(Z) : 0;
+        if (eclaire && a > 0) {
+          const ecart = (Math.hypot(P.uv[k * 2] - onde.u, P.uv[k * 2 + 1] - onde.v) - rOnde) / 300;
+          a *= 1 + 2.4 * fOnde * Math.exp(-ecart * ecart);
+        }
         if (ok && ok0) {
-          const niveau = Math.min(NIVEAUX - 1, Math.floor((a + a0) / 2 * NIVEAUX));
-          if ((a + a0) > 0.06) lots[niveau].push(x0, y0, X, Y);
+          const moyenne = (a + a0) / 2;
+          if (moyenne > 0.03) lots[Math.min(NIVEAUX - 1, Math.floor(moyenne / 1.6 * NIVEAUX))].push(x0, y0, X, Y);
         }
         ok0 = ok; x0 = X; y0 = Y; a0 = a;
       }
     }
-    const force = (P.leger ? .45 : (P.actif || deLoin ? .85 : .6)) * P.alpha;
+    const force = (P.leger ? .45 : (P.actif || deLoin ? .85 : .6)) * P.alpha * (1 + .5 * elan);
     lots.forEach((lot, n) => {
       if (!lot.length) return;
-      ctx.strokeStyle = `rgba(${P.c},${((n + .5) / NIVEAUX * force).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${P.c},${Math.min(1, (n + .5) / NIVEAUX * 1.6 * force).toFixed(3)})`;
       ctx.beginPath();
       for (let i = 0; i < lot.length; i += 4) { ctx.moveTo(lot[i], lot[i + 1]); ctx.lineTo(lot[i + 2], lot[i + 3]); }
       ctx.stroke();
@@ -298,17 +536,29 @@ function dessine() {
 
 function image(maintenant) {
   const dt = Math.min(64, maintenant - dernier || 16); dernier = maintenant;
+  const d = diapos[courant];
+  let elan = 0;
   if (vol) {
     const t = Math.min(1, (maintenant - vol.t0) / vol.duree), e = adoucir(t);
-    if (t >= 1) { cam = { ...vol.a }; vol = null; }
+    if (t >= 1) { cam = { ...vol.a }; vol = null; arrive(maintenant); }
     else {
       const q = qslerp(vol.de.q, vol.a.q, e), k = Math.exp(Math.log(vol.de.k) + (Math.log(vol.a.k) - Math.log(vol.de.k)) * e);
       // La caméra recule un peu au milieu du trajet, pour voir les grilles défiler.
       const recul = mvec(qmat(q), [0, 0, vol.recul * Math.sin(Math.PI * e) * k]);
       cam = { p: vol.de.p.map((v, i) => v + (vol.a.p[i] - v) * e + recul[i]), q, k };
+      elan = Math.sin(Math.PI * e);
     }
   }
-  let bouge = !!vol;
+  if (!vol && BALANCE) {
+    // Au repos, la caméra tourne très lentement autour d'un point situé derrière la diapo.
+    // La diapo suit la caméra : elle reste nette et immobile à l'écran, ce sont les grilles qui bougent derrière.
+    const s = (maintenant - arrivee) / 1000, montee = Math.min(1, s / 4), ampli = d.vue ? 6.5 : 1.5, fond = (d.vue ? 3000 : 1500);
+    const q = qmul(d.pose.q, qeuler([ampli * .6 * montee * Math.sin(s * 2 * Math.PI / 31), ampli * montee * Math.sin(s * 2 * Math.PI / 23), 0]));
+    const pivot = mvec(d.m, [0, 0, -fond]), bras = mvec(qmat(q), [0, 0, fond]);
+    cam = { p: d.pose.p.map((v, i) => v + pivot[i] + bras[i]), q, k: d.pose.k };
+    installe(d, cam);
+  }
+  let bouge = !!vol || BALANCE || !!onde;
   for (const P of Object.values(PLANS)) {
     if (P.alpha !== P.cible) {
       const pas = dt / 1100;
@@ -316,35 +566,71 @@ function image(maintenant) {
       bouge = true;
     }
   }
-  placeCamera(); dessine();
+  if (scene && scene.d.scene((maintenant - scene.t0) / 1000, etape, (maintenant - scene.tn0) / 1000)) bouge = true;
+  placeCamera(); dessine(maintenant, elan);
   if (bouge) requestAnimationFrame(image); else enBoucle = false;
 }
 function boucle() { if (!enBoucle) { enBoucle = true; dernier = 0; requestAnimationFrame(image); } }
 
-/* ---------- Navigation ---------- */
+// La caméra vient de se poser : une onde de lumière parcourt la grille de la diapo.
+function arrive(maintenant) {
+  arrivee = maintenant;
+  const d = diapos[courant];
+  onde = d.plan ? { plan: d.plan, u: d.u * SW * 1.35, v: d.v * SH * 1.45, t0: maintenant } : null;
+}
+
+/* ---------- Mise en scène des diapos ---------- */
 function montreEtapes(d, n, sansTransition) {
   if (sansTransition) d.el.classList.add("fixe");
   d.el.querySelectorAll("[data-step]").forEach(e => {
     const fin = e.dataset.fin;
     e.classList.toggle("on", n >= +e.dataset.step && (fin === undefined || n <= +fin));
   });
-  d.el.querySelectorAll("[data-efface]").forEach(e => e.classList.toggle("efface", n >= +e.dataset.efface));
   if (sansTransition) { void d.el.offsetWidth; d.el.classList.remove("fixe"); }
+}
+// Lance les apparitions de la diapo, après un retard qui laisse à la caméra le temps d'approcher.
+function joue(d, retard) {
+  clearTimeout(d.minuteur);
+  d.el.classList.remove("joue", "pose");
+  d.scene?.(0, etape, 0);
+  scene = null;
+  const depart = () => {
+    if (diapos[courant] !== d) return;
+    void d.el.offsetWidth;
+    d.el.classList.add(SANS_MOUVEMENT ? "pose" : "joue");
+    const t = performance.now();
+    if (SANS_MOUVEMENT) d.scene?.(1e6, etape, 1e6);
+    else if (d.scene) scene = { d, t0: t, tn0: t };
+    boucle();
+  };
+  if (retard > 0) d.minuteur = setTimeout(depart, retard); else depart();
+}
+// Montre une diapo déjà installée, sans animation (vue d'ensemble).
+function fige(d, n) {
+  clearTimeout(d.minuteur);
+  d.el.classList.remove("joue"); d.el.classList.add("pose");
+  d.scene?.(1e6, n, 1e6);
+}
+function regleSuperpositions() {
+  for (const [e, noms] of Object.entries(SUPERPOSITIONS))
+    for (const nom of noms) PLANS[nom].cible = courant > iProcede || (courant === iProcede && niveauProcede >= +e) ? 1 : 0;
+  boucle();
 }
 
 function va(index, n = 0, anime = true) {
   index = Math.max(0, Math.min(diapos.length - 1, index));
-  const d = diapos[index];
+  const d = diapos[index], ancienne = diapos[courant];
   n = Math.max(0, Math.min(d.max, n));
   const change = index !== courant || !d.el.classList.contains("active");
+  courant = index; etape = n;
   if (change) {
-    diapos[courant].el.classList.remove("active");
+    ancienne.el.classList.remove("active");
     d.el.classList.add("active");
+    installe(d, d.pose);
     if (video && d.id !== "video") video.pause();
   }
-  courant = index; etape = n;
   document.body.classList.toggle("ensemble", !!d.vue);
-  // Les diapos déjà passées restent complètes, celles à venir attendent leur première étape.
+  // Les diapos déjà passées restent complètes, celles à venir attendent.
   for (const x of diapos) montreEtapes(x, x.index < index ? x.max : x.index > index ? 0 : n, x.index !== index || change);
 
   // Les grilles se superposent au fil de la présentation.
@@ -352,21 +638,31 @@ function va(index, n = 0, anime = true) {
     P.actif = P.nom === d.plan;
     if (P.debut !== undefined) P.cible = index >= P.debut ? 1 : 0;
   }
-  for (const [e, noms] of Object.entries(SUPERPOSITIONS))
-    for (const nom of noms) PLANS[nom].cible = index > iProcede || (index === iProcede && n >= +e) ? 1 : 0;
+  if (change) niveauProcede = 1;
+  regleSuperpositions();
 
   if (change) {
     const a = d.pose;
+    let retard = 0;
     if (!anime || SANS_MOUVEMENT) {
       cam = { ...a }; vol = null;
       for (const P of Object.values(PLANS)) P.alpha = P.cible;
+      arrive(performance.now());
     } else {
       const de = { p: [...cam.p], q: [...cam.q], k: cam.k };
       const dist = Math.hypot(a.p[0] - de.p[0], a.p[1] - de.p[1], a.p[2] - de.p[2]);
       const zoom = Math.abs(Math.log(a.k / de.k));
       vol = { de, a, t0: performance.now(), duree: Math.min(2600, 1150 + dist * 0.22 + zoom * 500), recul: zoom ? 0 : Math.min(750, dist * 0.2) };
+      retard = vol.duree * .62;
     }
-  }
+    // Dans la vue d'ensemble, toutes les autres diapos sont montrées installées. Ailleurs, elles se rangent.
+    for (const x of diapos) if (x !== d) {
+      clearTimeout(x.minuteur);
+      if (d.vue) fige(x, x.index < index ? x.max : 0);
+      else x.minuteur = setTimeout(() => { x.el.classList.remove("joue", "pose"); installe(x, x.pose); }, 1300);
+    }
+    if (entre) joue(d, retard); else d.el.classList.remove("joue", "pose"); // avant « Entrer », la diapo attend
+  } else if (scene && scene.d === d) scene.tn0 = performance.now();
   boucle();
 }
 const suivant = () => (etape < diapos[courant].max ? va(courant, etape + 1) : courant < diapos.length - 1 && va(courant + 1, 0));
@@ -393,6 +689,7 @@ function entrer() {
   if (entre) return;
   entre = true;
   entree.classList.add("parti");
+  joue(diapos[courant], 250); // la diapo en cours se met en scène quand le rideau se lève
   if (!video) return;
   if (videoVoulue.lecture && diapos[courant].id === "video") video.play().catch(() => {});
   else {

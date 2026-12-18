@@ -6,7 +6,11 @@
 <title>Une transcendance qui vous dépasse</title>
 <meta name="description" content="Ma théorie sur la superposition des grilles de lecture, à partir d'une phrase d'Emmanuel Macron en 2016.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0f1d'/%3E%3Cg stroke='%23d9b56a' stroke-width='1.4' fill='none'%3E%3Crect x='7' y='7' width='18' height='18'/%3E%3Crect x='7' y='7' width='18' height='18' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: "DM Serif Display"; src: url(fonts/dm-serif-display.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
     --bg: #0c0f1d;
     --ink: #ecebe4;
@@ -15,8 +19,9 @@
     --blue: #7fa6ff;
     --rose: #ff8f8f;
     --green: #8fdcb4;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --violet: #b89cff;
+    --titre: "DM Serif Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     /* Fixées par deck.js selon la taille de l'écran. */
     --w: 1280px; --h: 720px; --fs: 16px; --persp: 1500px;
   }
@@ -32,122 +37,200 @@
   #monde { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0; }
   .slide { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2); width: var(--w); height: var(--h);
     font-size: var(--fs); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 2.2em 4em 2.6em; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity .9s ease, visibility 0s linear .9s; }
+    padding: 2em 4em 2.4em; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .8s ease, visibility 0s linear .8s; }
   .slide::before { content: ""; position: absolute; inset: -8%; z-index: -1;
     background: radial-gradient(closest-side, rgba(10,13,27,.86), rgba(10,13,27,.6) 68%, rgba(10,13,27,0)); }
-  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .9s ease .25s; }
+  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s ease .1s; }
   /* Vue d'ensemble : toutes les diapos flottent dans l'espace. */
   body.ensemble .slide:not(.active) { opacity: .8; visibility: visible; transition: opacity 1.2s ease .4s; }
   body.ensemble .slide:not(.active)::before { display: none; }
-  .slide[data-vue]::before { inset: 14% 8%; background: radial-gradient(closest-side, rgba(10,13,27,.9), rgba(10,13,27,.7) 60%, rgba(10,13,27,0)); }
+  .slide[data-vue]::before { inset: 10% 6%; background: radial-gradient(closest-side, rgba(10,13,27,.92), rgba(10,13,27,.72) 60%, rgba(10,13,27,0)); }
 
-  /* Éléments qui apparaissent étape par étape. */
-  [data-step] { opacity: 0; transform: translateY(.5em); transition: opacity .6s ease, transform .6s ease; }
-  [data-step].on { opacity: 1; transform: none; }
-  svg [data-step] { transform: none; }
-  .fixe [data-step], .fixe .words li { transition: none !important; }
+  /* ---------- Textes ---------- */
+  .kicker { font-size: 1.05em; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); margin-bottom: 1em; }
+  h1, h2, .mc { font-family: var(--titre); font-weight: 400; }
+  h1 { font-size: 3.9em; line-height: 1.06; }
+  h2 { font-size: 3.5em; line-height: 1.1; margin-bottom: .45em; }
+  .sous { font-size: 1.3em; color: var(--muted); line-height: 1.35; }
+  .or { color: var(--gold); } .bleu { color: var(--blue); } .rose { color: var(--rose); } .vert { color: var(--green); }
+  .m { display: inline-block; white-space: nowrap; }
+  .l { display: inline-block; }
 
-  .kicker { font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1em; }
-  h1 { font-family: var(--serif); font-weight: 500; font-size: 3.7em; line-height: 1.08; }
-  h2 { font-family: var(--serif); font-weight: 500; font-size: 3.3em; line-height: 1.12; margin-bottom: .7em; }
-  h2.long { font-size: 2.9em; }
-  .big { font-family: var(--serif); font-size: 6em; line-height: 1.05; color: var(--gold); }
-  .lead { font-size: 1.7em; color: var(--muted); margin-top: 1em; line-height: 1.4; max-width: 30em; }
-  .gold { color: var(--gold); }
+  /* Les schémas dessinés par deck.js */
+  .vis { width: 70em; max-width: 100%; }
+  .vis svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .vis text { font-family: var(--sans); fill: var(--ink); }
+  .vis .t-mc { font-family: var(--titre); }
+  .vis .t-sous { fill: var(--muted); }
+  .vis text.or { fill: var(--gold); } .vis text.bleu { fill: var(--blue); } .vis text.rose { fill: var(--rose); } .vis text.vert { fill: var(--green); }
+  .vis text.halo { paint-order: stroke; stroke: #0c0f1d; stroke-width: 6px; stroke-linejoin: round; }
 
-  /* Vidéo */
-  .video-slide h1 { margin-bottom: .55em; }
-  .video { width: 46em; aspect-ratio: 16 / 9; border-radius: .6em; overflow: hidden;
-    border: 1px solid rgba(217,181,106,.35); box-shadow: 0 1.2em 3.5em rgba(0,0,0,.5); background: #000; }
+  /* ---------- Apparitions ----------
+     Chaque élément qui porte data-a entre en scène tout seul quand la diapo arrive.
+     --t est le moment de son entrée, en secondes. */
+  .slide:not(.joue):not(.pose) :is([data-a], .l) { opacity: 0; }
+  .slide:is(.joue, .pose) [data-a] { animation-fill-mode: both; animation-delay: calc(var(--t, 0) * 1s);
+    animation-duration: .9s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  .slide:is(.joue, .pose) [data-a="monte"] { animation-name: monte; }
+  .slide:is(.joue, .pose) [data-a="fondu"] { animation-name: fondu; animation-duration: 1.1s; }
+  .slide:is(.joue, .pose) [data-a="zoom"] { animation-name: zoom; animation-duration: .8s; animation-timing-function: cubic-bezier(.3, 1.6, .45, 1); }
+  .slide:is(.joue, .pose) [data-a="glisse"] { animation-name: glisse; animation-duration: 1.3s; }
+  .slide:is(.joue, .pose) [data-a="trace"] { animation-name: trace; animation-duration: var(--duree, .9s); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  .slide:is(.joue, .pose) [data-a="cadre"] { animation-name: cadre; animation-duration: 1.2s; }
+  .slide:is(.joue, .pose) [data-a="tombe"] { animation-name: tombe; animation-duration: .75s; animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); }
+  .slide:is(.joue, .pose) [data-a="eventail"] { animation-name: eventail; animation-duration: 1.5s; animation-timing-function: cubic-bezier(.3, 1.5, .4, 1); }
+  .slide:is(.joue, .pose) [data-a="vide"] { animation-name: vide; animation-duration: 3.4s; animation-timing-function: ease-in-out; }
+  .slide:is(.joue, .pose) [data-a="plein"] { animation-name: plein; animation-duration: 1.5s; animation-timing-function: cubic-bezier(.2, .9, .2, 1); }
+  .slide:is(.joue, .pose) [data-a="pali"] { animation-name: pali; animation-duration: 1.6s; animation-timing-function: ease-in-out; }
+  .slide:is(.joue, .pose) [data-a="empile"] { animation-name: empile; animation-duration: 1.3s; animation-timing-function: cubic-bezier(.2, 1.2, .3, 1); }
+  .slide:is(.joue, .pose) [data-lettres]:not(.clic) .l { animation: lettre .75s cubic-bezier(.2, .9, .3, 1.15) both;
+    animation-delay: calc((var(--t, 0) + var(--i) * var(--pas, .03)) * 1s); }
+  /* Vue d'ensemble : les diapos sont montrées déjà installées. */
+  .slide.pose [data-a], .slide.pose .l { animation-delay: -99s !important; }
+
+  @keyframes monte { from { opacity: 0; transform: translateY(.7em); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes zoom { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  @keyframes glisse { from { opacity: 0; transform: translateX(var(--dx, -6em)); } to { opacity: 1; transform: none; } }
+  @keyframes trace { 0% { opacity: 0; stroke-dashoffset: 1; } 2% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+  @keyframes cadre { from { opacity: 0; transform: scale(.88) translateY(1.2em); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes lettre { from { opacity: 0; transform: translateY(.5em) scale(1.35); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes tombe { from { opacity: 0; transform: translateY(var(--h, -200px)); } to { opacity: 1; transform: none; } }
+  @keyframes eventail { from { opacity: 1; transform: rotate(0deg) scale(1); } to { opacity: 1; transform: rotate(var(--r, 0deg)) scale(var(--e, 1)); } }
+  @keyframes vide { 0% { opacity: 1; transform: scaleX(0); } 20% { opacity: 1; transform: scaleX(1); } 46% { opacity: 1; transform: scaleX(1); } 100% { opacity: 1; transform: scaleX(.03); } }
+  @keyframes plein { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+  @keyframes pali { from { opacity: 1; } to { opacity: .8; } }
+  @keyframes empile { from { opacity: 0; transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(1.25); filter: blur(8px); } to { opacity: var(--o, 1); transform: translate(var(--x, 0), var(--y, 0)); filter: none; } }
+  @keyframes flotte { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+  @keyframes tourne { from { transform: rotate(var(--r0, 0deg)); } to { transform: rotate(calc(var(--r0, 0deg) + 360deg)); } }
+  @keyframes onde { from { transform: scale(.25); opacity: .55; } to { transform: scale(7.5); opacity: 0; } }
+  @keyframes scintille { from { opacity: .35; } to { opacity: 1; } }
+  @keyframes defile { from { transform: translateX(0); } to { transform: translateX(-1000px); } }
+  @keyframes lueur { from { filter: drop-shadow(0 0 0 rgba(217,181,106,0)); } to { filter: drop-shadow(0 0 14px rgba(217,181,106,.75)); } }
+
+  svg [data-a="zoom"], svg .centre { transform-box: fill-box; transform-origin: center; }
+  [data-a="trace"] { stroke-dasharray: 1; }
+  .tourne { animation: tourne var(--v, 60s) linear infinite; }
+  .flotte { animation: flotte var(--v, 7s) ease-in-out infinite alternate; }
+
+  /* Éléments qui n'apparaissent qu'au clic suivant (une seule diapo s'en sert). */
+  [data-step] { opacity: 0; transition: opacity .8s ease; }
+  [data-step].on { opacity: 1; }
+  .fixe [data-step] { transition: none !important; }
+  [data-lettres].clic .l { opacity: 0; }
+  [data-step].on [data-lettres].clic .l { animation: lettre .75s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: calc(.35s + var(--i) * .04s); }
+
+  /* ---------- 1. Vidéo ---------- */
+  .s-video h1 { margin-bottom: .5em; }
+  .video { width: 45em; max-width: 100%; aspect-ratio: 16 / 9; border-radius: .6em; overflow: hidden;
+    border: 1px solid rgba(217,181,106,.4); box-shadow: 0 1.2em 3.5em rgba(0,0,0,.55), 0 0 3em rgba(217,181,106,.12); background: #000; }
   .video video { width: 100%; height: 100%; display: block; background: #000; }
-  .source { margin-top: .9em; font-size: 1.05em; color: var(--muted); }
+  .source { margin-top: .9em; font-size: 1.1em; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 
-  /* Mots-clés */
-  .words { display: flex; flex-direction: column; gap: 1em; align-items: center; list-style: none; }
-  .words li { font-size: 2.5em; font-family: var(--serif); line-height: 1.15; transition: opacity .6s ease, transform .6s ease, color .8s ease; }
-  .words li span { color: var(--muted); font-family: var(--sans); font-size: .62em; display: block; margin-top: .3em; }
-  .neg li { color: var(--rose); }
-  /* Dernière étape des côtés négatifs : ils s'effacent. */
-  .neg.efface li.on { opacity: .16; text-decoration: line-through; text-decoration-thickness: 1px; }
+  /* ---------- Mots-clés en colonnes ---------- */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; width: 68em; max-width: 100%; margin-top: 1.2em; }
+  .trio .mc { font-size: 3em; line-height: 1.05; }
+  .trio .sous { margin-top: .35em; }
+  .duo-mots { margin-top: .9em; font-family: var(--titre); font-size: 2.3em; display: flex; gap: .7em; align-items: baseline; justify-content: center; }
+  .duo-mots i { font-style: normal; color: var(--gold); font-size: .9em; }
 
-  /* Pensée macroscopique et quantique */
-  .minds { display: flex; align-items: center; justify-content: center; gap: 4em; }
-  .mind { display: flex; flex-direction: column; align-items: center; gap: .7em; }
-  .mind .g { position: relative; width: 13em; aspect-ratio: 1; margin-bottom: .8em; }
-  .mind .g i { position: absolute; inset: 0; border: 1.5px solid var(--gold);
-    background-image: repeating-linear-gradient(0deg, rgba(217,181,106,.6) 0 1px, transparent 1px 1em),
-                      repeating-linear-gradient(90deg, rgba(217,181,106,.6) 0 1px, transparent 1px 1em); }
-  .mind .g.q i:nth-child(2) { transform: rotate(12deg); border-color: var(--blue); background-image: repeating-linear-gradient(0deg, rgba(127,166,255,.6) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(127,166,255,.6) 0 1px, transparent 1px 1em); }
-  .mind .g.q i:nth-child(3) { transform: rotate(27deg) scale(.92); border-color: var(--rose); background-image: repeating-linear-gradient(0deg, rgba(255,143,143,.55) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(255,143,143,.55) 0 1px, transparent 1px 1em); }
-  .mind .g.q i:nth-child(4) { transform: rotate(45deg) scale(.82); border-color: var(--green); background-image: repeating-linear-gradient(0deg, rgba(143,220,180,.5) 0 1px, transparent 1px 1em), repeating-linear-gradient(90deg, rgba(143,220,180,.5) 0 1px, transparent 1px 1em); }
-  .mind h3 { font-family: var(--serif); font-weight: 500; font-size: 2.2em; }
-  .mind p { color: var(--muted); font-size: 1.35em; }
-  .minds .arrow { color: var(--gold); font-size: 3.4em; }
+  /* ---------- Ondes (musiques) ---------- */
+  .ondes { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .ondes svg { overflow: hidden; }
+  .ondes .defile { animation: defile var(--v, 40s) linear infinite; }
 
-  /* Diagramme du trouble */
-  .venn { width: 54em; }
-  .venn svg { width: 100%; height: auto; overflow: visible; display: block; }
+  /* ---------- Diagramme du trouble ---------- */
+  .venn { width: 54em; max-width: 100%; }
   .venn text { paint-order: stroke; stroke: #0c0f1d; stroke-width: 5px; stroke-linejoin: round; }
-  .venn .v-title { font-family: var(--serif); font-size: 42px; }
-  .venn .v-sub { font-family: var(--sans); font-size: 21px; fill: #ecebe4; }
-  .venn .v-mid { font-family: var(--serif); font-size: 30px; fill: #f3d28e; }
+  .venn .v-title { font-family: var(--titre); font-size: 46px; }
+  .venn .v-sub { font-family: var(--sans); font-size: 24px; fill: #ecebe4; }
+  .venn .v-mid { font-family: var(--titre); font-size: 44px; fill: #f3d28e; }
+  .slide.joue .venn .lentille { animation: zoom .8s cubic-bezier(.3, 1.6, .45, 1) both, lueur 1.6s ease-in-out 2.4s infinite alternate; animation-delay: calc(var(--t) * 1s), 2.6s; }
 
-  /* Étapes numérotées */
-  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1em; width: 74em; text-align: left; }
-  .steps li { padding: 1.3em 1.2em 1.5em; border: 1px solid rgba(236,235,228,.22); border-radius: .9em; background: rgba(20,25,54,.8);
-    display: flex; flex-direction: column; gap: .7em; }
-  .steps b { font-family: var(--serif); font-weight: 500; font-size: 2.4em; color: var(--gold); line-height: 1; }
-  .steps strong { font-family: var(--serif); font-weight: 500; font-size: 1.65em; line-height: 1.2; }
-  .steps span { font-size: 1.15em; color: var(--muted); line-height: 1.4; }
-  .steps li.end { border-color: var(--gold); }
-  .steps li.end strong { color: var(--gold); }
+  /* ---------- Jauges (négatif et positif) ---------- */
+  .jauges { list-style: none; display: grid; grid-template-columns: auto 25em; column-gap: 2.2em; row-gap: 1.25em; align-items: center; margin-top: .4em; }
+  .jauges li { display: contents; }
+  .jauges .mc { font-size: 2.9em; line-height: 1.02; justify-self: end; text-align: right; }
+  .jauges .mc small { display: block; font-family: var(--sans); font-size: .4em; line-height: 1.3; color: var(--muted); margin-top: .35em; }
+  .jauge { display: block; height: .95em; border-radius: 99px; background: rgba(236,235,228,.07); border: 1px solid rgba(236,235,228,.16); overflow: hidden; }
+  .jauge b { display: block; height: 100%; border-radius: 99px; transform-origin: left center; }
+  .neg .mc { color: var(--rose); }
+  .neg .jauge b { background: linear-gradient(90deg, #c96a6a, var(--rose)); }
+  .pos .jauge b { background: linear-gradient(90deg, #a98a45, var(--gold) 70%, #f6dfa6); box-shadow: 0 0 1.2em rgba(217,181,106,.55); }
+  .pos li:last-child .mc { color: var(--gold); }
+  h2 .suite { display: inline-block; color: var(--rose); }
 
-  /* Échelle et courbes */
-  .chart { width: 68em; }
-  .chart svg { width: 100%; height: auto; overflow: visible; display: block; }
-  .chart text { font-family: var(--sans); fill: var(--ink); }
+  /* ---------- Courbes ---------- */
+  .chart { width: 68em; max-width: 100%; }
+  .tetes { display: grid; justify-items: center; }
+  .tete { grid-area: 1 / 1; }
+  .tete .sous { margin-top: -.9em; margin-bottom: .6em; letter-spacing: .04em; }
 
-  /* Deux colonnes */
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5em; width: 70em; text-align: left; }
-  .col { border-top: 2px solid; padding-top: 1.1em; }
-  .col h3 { font-family: var(--serif); font-weight: 500; font-size: 2.2em; margin-bottom: .6em; line-height: 1.15; }
-  .col ul { list-style: none; display: flex; flex-direction: column; gap: .5em; }
-  .col li { font-size: 1.6em; line-height: 1.35; }
-  .col.blue { border-color: var(--blue); } .col.blue h3 { color: var(--blue); }
-  .col.gold { border-color: var(--gold); } .col.gold h3 { color: var(--gold); }
+  /* ---------- Le procédé ---------- */
+  .superposer { position: relative; isolation: isolate; font-family: var(--titre); font-size: 7em; line-height: 1; margin-bottom: .22em; }
+  .superposer span { display: block; }
+  .superposer span + span { position: absolute; inset: 0; z-index: -1; }
+  .chaine { list-style: none; display: flex; flex-direction: column; gap: .38em; font-family: var(--titre); font-size: 2.3em; line-height: 1.1; }
+  .chaine li:nth-child(1) { color: var(--blue); } .chaine li:nth-child(2) { color: var(--rose); } .chaine li:nth-child(3) { color: var(--green); }
+  .boucle { margin-top: .7em; display: flex; align-items: center; gap: .5em; font-family: var(--titre); font-size: 2.6em; color: var(--gold); }
+  .boucle svg { width: 1.1em; height: 1.1em; overflow: visible; animation: tourne 5s linear infinite; }
 
-  .badge { display: inline-block; margin-top: 2em; padding: .4em 1em; border: 1px solid var(--gold); color: var(--gold); border-radius: 999px;
-    font-size: 1.05em; letter-spacing: .15em; text-transform: uppercase; }
+  /* ---------- Un langage de l'univers ---------- */
+  .s-langage .cercles { position: absolute; left: 50%; top: 50%; width: 12em; height: 12em; margin: -6em 0 0 -6em; z-index: -1; overflow: visible; }
+  .s-langage .cercles circle { fill: none; stroke: var(--gold); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .s-langage.joue .cercles circle { animation: onde 7s linear infinite; animation-delay: calc(var(--n) * 1.4s); }
+  .grand { font-family: var(--titre); font-size: 6.4em; line-height: 1.04; color: var(--gold); }
+  .equation { margin-top: 1.1em; display: flex; align-items: center; justify-content: center; gap: .6em; font-family: var(--titre); font-size: 2.3em; }
+  .equation b { font-weight: 400; color: var(--gold); }
 
-  /* Écran en hauteur (téléphone tenu droit) */
-  body.portrait .slide { padding: 2em 2.4em; }
-  body.portrait h1 { font-size: 3em; }
-  body.portrait h2 { font-size: 2.7em; }
-  body.portrait h2.long { font-size: 2.4em; }
-  body.portrait .big { font-size: 4.6em; }
-  body.portrait .words li { font-size: 2.2em; }
-  body.portrait .video, body.portrait .venn, body.portrait .chart { width: 100%; }
-  body.portrait .steps { grid-template-columns: 1fr 1fr; width: 100%; }
-  body.portrait .cols { grid-template-columns: 1fr; width: 100%; gap: 2em; }
-  body.portrait .minds { flex-direction: column; gap: 1em; }
-  body.portrait .minds .arrow { transform: rotate(90deg); font-size: 2.4em; }
-  body.portrait .mind .g { width: 10em; }
+  /* ---------- Deux rapports à ce langage ---------- */
+  .duel { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 2.4em; row-gap: 1.15em; align-items: center; justify-items: center; width: 66em; max-width: 100%; }
+  .duel h3 { font-family: var(--titre); font-weight: 400; font-size: 2.2em; line-height: 1.1; padding-bottom: .45em; border-bottom: 2px solid currentColor; align-self: end; justify-self: stretch; }
+  .duel .quoi { font-family: var(--titre); font-size: 2.1em; white-space: nowrap; }
+  .duel .ico { width: 3.6em; height: 3.6em; justify-self: center; overflow: visible; }
+  .duel .ico * { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .duel .issue { font-family: var(--titre); font-size: 2.5em; line-height: 1.05; }
+  .duel .issue small { display: block; font-family: var(--sans); font-size: .42em; color: var(--muted); margin-top: .4em; }
+  .duel .fl { font-family: var(--sans); font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); justify-self: center; }
 
-  /* Écran d'entrée : un clic est nécessaire pour que le navigateur autorise le son. */
+  /* ---------- Escape game et conclusion ---------- */
+  .fond { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; }
+  .fond .etoile { animation: scintille var(--v, 3s) ease-in-out infinite alternate; }
+  .merci { font-family: var(--titre); font-size: 7.5em; line-height: 1; color: var(--gold); margin-top: .35em; text-shadow: 0 0 .3em #0a0d1a; }
+  .lignes { display: flex; flex-direction: column; gap: .7em; text-shadow: 0 0 .5em #0a0d1a, 0 0 .25em #0a0d1a; font-family: var(--titre); font-size: 2.9em; line-height: 1.1; }
+  .lignes small { font-family: var(--sans); font-size: .42em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3em; }
+  .embleme { position: absolute; left: 50%; top: 50%; width: 34em; height: 34em; margin: -17em 0 0 -17em; z-index: -1; opacity: .2; overflow: visible; }
+
+  /* ---------- Écran en hauteur (téléphone tenu droit) ---------- */
+  body.portrait .slide { padding: 2em 2.2em; }
+  body.portrait h1 { font-size: 3.1em; }
+  body.portrait h2 { font-size: 2.9em; }
+  body.portrait .grand { font-size: 4.6em; }
+  body.portrait .superposer { font-size: 4.6em; }
+  body.portrait .merci { font-size: 5.5em; }
+  body.portrait .trio .mc { font-size: 2em; }
+  body.portrait .trio .sous { font-size: 1em; }
+  body.portrait .jauges { grid-template-columns: auto 13em; column-gap: 1.2em; }
+  body.portrait .jauges .mc { font-size: 2.2em; }
+  body.portrait .duel { column-gap: 1em; }
+  body.portrait .duel h3 { font-size: 1.5em; }
+  body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }
+  body.portrait .duel .issue { font-size: 1.7em; }
+  body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
+  body.portrait .chaine { font-size: 1.8em; }
+  body.portrait .lignes { font-size: 2.2em; }
+
+  /* ---------- Écran d'entrée : un clic est nécessaire pour que le navigateur autorise le son. ---------- */
   #entree { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem;
-    background: rgba(8,10,22,.72); backdrop-filter: blur(3px); text-align: center; padding: 1.5rem; transition: opacity .7s ease, visibility 0s linear .7s; }
+    background: rgba(8,10,22,.78); backdrop-filter: blur(4px); text-align: center; padding: 1.5rem; transition: opacity .7s ease, visibility 0s linear .7s; }
   #entree.parti { opacity: 0; visibility: hidden; }
-  #entree h1 { font-size: clamp(30px, 5.2vw, 64px); }
-  #entree button { font: inherit; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: .12em; text-transform: uppercase; color: var(--gold);
-    background: rgba(217,181,106,.08); border: 1px solid var(--gold); border-radius: 999px; padding: .85em 2.2em; cursor: pointer; }
+  #entree h1 { font-size: clamp(30px, 5.2vw, 66px); }
+  #entree button { font: inherit; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: .14em; text-transform: uppercase; color: var(--gold);
+    background: rgba(217,181,106,.08); border: 1px solid var(--gold); border-radius: 999px; padding: .85em 2.4em; cursor: pointer; }
   #entree button:hover { background: rgba(217,181,106,.18); }
   #entree p { color: var(--muted); font-size: 15px; }
   body.apercu #entree { display: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .slide, [data-step] { transition: none !important; }
-  }
 </style>
 </head>
 <body>
@@ -156,211 +239,213 @@
 <main id="scene"><div id="monde">
 
   <!-- A. Le point de départ -->
-  <section class="slide video-slide" data-id="video" data-titre="La vidéo de Macron" data-plan="A" data-u="0" data-v="0">
-    <h1>Une transcendance qui vous dépasse</h1>
-    <div class="video">
+  <section class="slide s-video" data-id="video" data-titre="La vidéo de Macron" data-plan="A" data-u="0" data-v="0">
+    <h1 data-lettres style="--t:.15">Une transcendance qui vous dépasse</h1>
+    <div class="video" data-a="cadre" style="--t:1.05">
       <video id="video" src="media/macron-transcendance.mp4" poster="media/macron-transcendance.jpg" playsinline preload="metadata"></video>
     </div>
-    <p class="source">Emmanuel Macron, 2016</p>
+    <p class="source" data-a="monte" style="--t:1.7">Emmanuel Macron · 2016</p>
   </section>
 
   <!-- B. Ma pensée -->
-  <section class="slide" data-id="pensee" data-titre="Comment ma pensée a changé" data-plan="B" data-u="-1" data-v="0">
-    <p class="kicker">Ce que j'ai expliqué la semaine dernière</p>
-    <h2>Comment ma pensée a changé</h2>
-    <ul class="words">
-      <li data-step="1">Chaque nouvelle information<span>je la rangeais dans mes différentes grilles de théorie</span></li>
-      <li data-step="2">À force, c'est devenu instinctif<span>presque automatique</span></li>
-      <li data-step="3" class="gold">Je superposais les grilles de lecture sans même y penser</li>
-    </ul>
+  <section class="slide" data-id="pensee" data-titre="Ma pensée a changé" data-plan="B" data-u="-1" data-v="0">
+    <p class="kicker" data-a="monte">La semaine dernière</p>
+    <h2 data-lettres style="--t:.1">Ma pensée a changé</h2>
+    <div class="vis" data-visuel="flux"></div>
   </section>
 
-  <section class="slide" data-id="quantique" data-titre="Pensée macroscopique, pensée quantique" data-plan="B" data-u="0" data-v="0">
-    <p class="kicker">Une image</p>
-    <h2 class="long">D'une pensée macroscopique à une pensée quantique</h2>
-    <div class="minds">
-      <div class="mind">
-        <div class="g"><i></i></div>
-        <h3>Pensée macroscopique</h3>
-        <p>Une grille de lecture à la fois</p>
-      </div>
-      <div class="arrow" data-step="1">→</div>
-      <div class="mind" data-step="1">
-        <div class="g q"><i></i><i></i><i></i><i></i></div>
-        <h3 class="gold">Pensée quantique</h3>
-        <p>Plusieurs grilles de lecture en même temps</p>
-      </div>
+  <section class="slide" data-id="quantique" data-titre="Macroscopique, quantique" data-plan="B" data-u="0" data-v="0">
+    <p class="kicker" data-a="monte">Ma façon de penser</p>
+    <div class="vis" data-visuel="quantique"></div>
+    <p class="duo-mots"><span data-a="monte" style="--t:3">Voir le monde</span><i data-a="zoom" style="--t:3.2">+</i><span data-a="monte" style="--t:3.3">Créer</span></p>
+  </section>
+
+  <section class="slide" data-id="musiques" data-titre="Mes musiques" data-plan="B" data-u="1" data-v="0">
+    <p class="kicker" data-a="monte">Ma façon de créer</p>
+    <h2 data-lettres style="--t:.1">Mes musiques</h2>
+    <div class="vis ondes" data-visuel="ondes"></div>
+    <div class="trio">
+      <div data-a="monte" style="--t:.5"><p class="mc">Créer</p><p class="sous">je superpose les grilles</p></div>
+      <div data-a="monte" style="--t:1.3"><p class="mc">Peaufiner</p><p class="sous">je superpose les superpositions</p></div>
+      <div data-a="monte" style="--t:2.1"><p class="mc or">À la chaîne</p></div>
     </div>
-    <p class="lead" data-step="2">Dans ma façon de voir le monde, et dans ma façon de créer.</p>
-  </section>
-
-  <section class="slide" data-id="musiques" data-titre="Mes musiques de l'époque" data-plan="B" data-u="1" data-v="0">
-    <p class="kicker">Dans ma façon de créer</p>
-    <h2>Mes musiques de l'époque</h2>
-    <ul class="words">
-      <li data-step="1">En créant, je superposais les grilles de lecture</li>
-      <li data-step="2">En peaufinant les paroles, j'étais encore dans cet état</li>
-      <li data-step="3">Je superposais donc des superpositions, à la chaîne</li>
-      <li data-step="4" class="gold">Mes musiques sont remplies de superpositions de grilles de lecture</li>
-    </ul>
   </section>
 
   <!-- C. Mon trouble -->
   <section class="slide" data-id="trouble" data-titre="Mon trouble schizo-affectif" data-plan="C" data-u="-0.52" data-v="-0.5">
-    <p class="kicker">Mon trouble</p>
-    <div class="venn">
+    <p class="kicker" data-a="monte">Mon trouble</p>
+    <div class="vis venn">
       <svg viewBox="0 0 900 560" role="img" aria-label="Schizophrénie et bipolarité se recouvrent : le trouble schizo-affectif">
         <defs>
-          <clipPath id="clipA"><circle cx="350" cy="300" r="215"/></clipPath>
+          <clipPath id="clipA"><circle cx="340" cy="300" r="215"/></clipPath>
           <radialGradient id="gA" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#7fa6ff" stop-opacity=".30"/><stop offset="1" stop-color="#7fa6ff" stop-opacity=".06"/></radialGradient>
           <radialGradient id="gB" cx=".65" cy=".4" r=".75"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".30"/><stop offset="1" stop-color="#ff8f8f" stop-opacity=".06"/></radialGradient>
         </defs>
-        <g>
-          <circle cx="350" cy="300" r="215" fill="url(#gA)" stroke="#7fa6ff" stroke-width="2.5"/>
-          <text x="215" y="48" text-anchor="middle" class="v-title" fill="#9dbbff">Schizophrénie</text>
-          <text x="232" y="292" text-anchor="middle" class="v-sub">Rapport</text>
-          <text x="232" y="320" text-anchor="middle" class="v-sub">à la réalité</text>
+        <g data-a="glisse" style="--dx:-190px;--t:.2">
+          <circle cx="340" cy="300" r="215" fill="url(#gA)"/>
+          <circle cx="340" cy="300" r="215" fill="none" stroke="#7fa6ff" stroke-width="3" pathLength="1" data-a="trace" style="--t:.2;--duree:1.3s"/>
+          <text x="225" y="48" text-anchor="middle" class="v-title" fill="#9dbbff">Schizophrénie</text>
+          <text x="222" y="292" text-anchor="middle" class="v-sub">Rapport</text>
+          <text x="222" y="324" text-anchor="middle" class="v-sub">à la réalité</text>
         </g>
-        <g data-step="1">
-          <circle cx="550" cy="300" r="215" fill="url(#gB)" stroke="#ff8f8f" stroke-width="2.5"/>
-          <text x="685" y="48" text-anchor="middle" class="v-title" fill="#ffa8a8">Bipolarité</text>
-          <text x="668" y="292" text-anchor="middle" class="v-sub">Phases hautes</text>
-          <text x="668" y="320" text-anchor="middle" class="v-sub">et phases basses</text>
+        <g data-a="glisse" style="--dx:190px;--t:.45">
+          <circle cx="560" cy="300" r="215" fill="url(#gB)"/>
+          <circle cx="560" cy="300" r="215" fill="none" stroke="#ff8f8f" stroke-width="3" pathLength="1" data-a="trace" style="--t:.45;--duree:1.3s"/>
+          <text x="675" y="48" text-anchor="middle" class="v-title" fill="#ffa8a8">Bipolarité</text>
+          <text x="664" y="292" text-anchor="middle" class="v-sub">Phases hautes</text>
+          <text x="664" y="324" text-anchor="middle" class="v-sub">et phases basses</text>
         </g>
-        <g data-step="2">
-          <circle cx="550" cy="300" r="215" clip-path="url(#clipA)" fill="#d9b56a" fill-opacity=".22" stroke="#d9b56a" stroke-width="3"/>
-          <text x="450" y="282" text-anchor="middle" class="v-mid">Trouble</text>
-          <text x="450" y="318" text-anchor="middle" class="v-mid">schizo-affectif</text>
-          <text x="450" y="352" text-anchor="middle" class="v-sub">le mélange des deux</text>
+        <g class="lentille" data-a="zoom" style="transform-box:view-box;transform-origin:450px 300px;--t:1.7">
+          <circle cx="560" cy="300" r="215" clip-path="url(#clipA)" fill="#d9b56a" fill-opacity=".24" stroke="#d9b56a" stroke-width="3.5"/>
+        </g>
+        <g data-a="monte" style="--t:2">
+          <text x="450" y="292" text-anchor="middle" class="v-mid">Schizo-</text>
+          <text x="450" y="338" text-anchor="middle" class="v-mid">affectif</text>
         </g>
       </svg>
     </div>
   </section>
 
   <section class="slide" data-id="controle" data-titre="Contrôler son trouble" data-plan="C" data-u="0.52" data-v="-0.5">
-    <p class="kicker">Selon moi</p>
-    <h2>On peut apprendre à contrôler son trouble</h2>
-    <ol class="steps">
-      <li data-step="1"><b>1</b><strong>Comprendre comment le trouble fonctionne</strong><span>Ce qui se passe pendant les phases hautes, les phases basses et le délire</span></li>
-      <li data-step="2"><b>2</b><strong>Repérer ce qui fait apparaître les symptômes</strong><span>Ceux qui apportent du négatif dans la vie</span></li>
-      <li data-step="3"><b>3</b><strong>Limiter les aspects négatifs</strong><span>Jusqu'à ce qu'ils n'existent même plus</span></li>
-      <li data-step="4" class="end"><b>4</b><strong>Ne garder que les côtés positifs</strong><span>L'hypomanie, les patterns, la cohérence interne, la superposition des grilles de lecture</span></li>
-    </ol>
+    <p class="kicker" data-a="monte">Selon moi</p>
+    <h2 data-lettres style="--t:.1">Contrôler son trouble</h2>
+    <div class="vis" data-visuel="etapes"></div>
   </section>
 
-  <section class="slide" data-id="negatif" data-titre="Les côtés négatifs" data-plan="C" data-u="-0.52" data-v="0.5">
-    <p class="kicker">Les côtés négatifs</p>
-    <h2 class="long">Ce qu'on peut limiter, jusqu'à le faire disparaître</h2>
-    <ul class="words neg" data-efface="5">
-      <li data-step="1">Le délire</li>
-      <li data-step="2">Les interprétations</li>
-      <li data-step="3">La désorganisation de la pensée</li>
-      <li data-step="4">Les phases basses</li>
+  <section class="slide" data-id="negatif" data-titre="Le négatif : à limiter" data-plan="C" data-u="-0.52" data-v="0.5">
+    <p class="kicker" data-a="monte">Le négatif</p>
+    <h2><span data-lettres style="--t:.1">À limiter</span> <span class="suite" data-a="monte" style="--t:2.3">jusqu'à disparaître</span></h2>
+    <ul class="jauges neg">
+      <li style="--t:.45"><p class="mc" data-a="monte"><span data-a="pali" style="--t:2.1">Délire</span></p><span class="jauge" data-a="fondu"><b data-a="vide"></b></span></li>
+      <li style="--t:.65"><p class="mc" data-a="monte"><span data-a="pali" style="--t:2.3">Interprétations</span></p><span class="jauge" data-a="fondu"><b data-a="vide"></b></span></li>
+      <li style="--t:.85"><p class="mc" data-a="monte"><span data-a="pali" style="--t:2.5">Pensée désorganisée</span></p><span class="jauge" data-a="fondu"><b data-a="vide"></b></span></li>
+      <li style="--t:1.05"><p class="mc" data-a="monte"><span data-a="pali" style="--t:2.7">Phases basses</span></p><span class="jauge" data-a="fondu"><b data-a="vide"></b></span></li>
     </ul>
   </section>
 
-  <section class="slide" data-id="positif" data-titre="Les côtés positifs" data-plan="C" data-u="0.52" data-v="0.5">
-    <p class="kicker">Les côtés positifs</p>
-    <h2>Ce qu'on peut utiliser</h2>
-    <ul class="words">
-      <li data-step="1">L'hypomanie<span>pour être créatif</span></li>
-      <li data-step="2">Les patterns<span>repris une fois redevenu « normal »</span></li>
-      <li data-step="3" class="gold">Une cohérence interne très forte<span>qui peut partir dans un délire, ou permettre de beaucoup mieux voir la réalité</span></li>
+  <section class="slide" data-id="positif" data-titre="Le positif : à garder" data-plan="C" data-u="0.52" data-v="0.5">
+    <p class="kicker" data-a="monte">Le positif</p>
+    <h2 data-lettres style="--t:.1">À garder</h2>
+    <ul class="jauges pos">
+      <li style="--t:.45"><p class="mc" data-a="monte">Hypomanie<small>créativité</small></p><span class="jauge" data-a="fondu"><b data-a="plein" style="--t:.9"></b></span></li>
+      <li style="--t:.7"><p class="mc" data-a="monte">Patterns<small>repris une fois « normal »</small></p><span class="jauge" data-a="fondu"><b data-a="plein" style="--t:1.15"></b></span></li>
+      <li style="--t:.95"><p class="mc" data-a="monte">Cohérence interne<small>délire, ou réalité mieux vue</small></p><span class="jauge" data-a="fondu"><b data-a="plein" style="--t:1.4"></b></span></li>
+      <li style="--t:1.2"><p class="mc" data-a="monte">Superposition<small>des grilles de lecture</small></p><span class="jauge" data-a="fondu"><b data-a="plein" style="--t:1.65"></b></span></li>
     </ul>
   </section>
 
   <!-- D. La ligne -->
   <section class="slide" data-id="ligne" data-titre="Une ligne de 0 à 100" data-plan="D" data-u="-1" data-v="0">
-    <p class="kicker">Une image</p>
-    <h2>Une ligne de 0 à 100</h2>
-    <div class="chart" data-chart="axis"></div>
-    <p class="lead">Où se situe chaque être humain, par rapport à tous les autres, dans sa capacité à voir la réalité telle qu'elle est.</p>
+    <p class="kicker" data-a="monte">Chaque être humain</p>
+    <h2 data-lettres style="--t:.1">Une ligne de 0 à 100</h2>
+    <div class="vis" data-visuel="ligne"></div>
   </section>
 
-  <section class="slide" data-id="complot" data-titre="Première grille : le complotisme" data-plan="D" data-u="0" data-v="0">
-    <p class="kicker">Première grille</p>
-    <h2>Le complotisme sur cette ligne</h2>
-    <div class="chart" data-chart="complot"></div>
+  <section class="slide" data-id="complot" data-titre="Grille 1 : le complotisme" data-plan="D" data-u="0" data-v="0">
+    <p class="kicker" data-a="monte">Grille 1</p>
+    <h2 data-lettres style="--t:.1">Le complotisme</h2>
+    <div class="vis chart" data-visuel="complot"></div>
   </section>
 
-  <section class="slide" data-id="troubles" data-titre="Deuxième grille : les troubles" data-plan="D" data-u="1" data-v="0">
-    <p class="kicker">Deuxième grille</p>
-    <h2>Les troubles sur la même ligne</h2>
-    <div class="chart" data-chart="troubles"></div>
+  <section class="slide" data-id="troubles" data-titre="Grille 2 : les troubles" data-plan="D" data-u="1" data-v="0"
+           data-etapes="Les deux grilles superposées : une corrélation ?">
+    <div class="tetes">
+      <div class="tete" data-step="0" data-fin="0">
+        <p class="kicker" data-a="monte">Grille 2</p>
+        <h2 data-lettres style="--t:.1">Les troubles</h2>
+        <p class="sous" data-a="monte" style="--t:.5">schizophrénie · bipolarité · schizo-affectif</p>
+      </div>
+      <div class="tete" data-step="1">
+        <p class="kicker">Les deux grilles superposées</p>
+        <h2 class="or clic" data-lettres>Une corrélation ?</h2>
+      </div>
+    </div>
+    <div class="vis chart" data-visuel="troubles"></div>
   </section>
 
   <!-- Vue d'ensemble : toutes les grilles superposées -->
   <section class="slide" data-id="procede" data-titre="Le procédé : superposer" data-vue="7">
-    <p class="kicker">Le procédé</p>
-    <ul class="words">
-      <li data-step="1">Superposer des grilles de lecture</li>
-      <li data-step="2">Superposer les superpositions</li>
-      <li data-step="3">Superposer les superpositions de superpositions</li>
-      <li data-step="4" class="gold">Et répéter la boucle</li>
+    <p class="kicker" data-a="monte">Le procédé</p>
+    <p class="superposer" aria-label="Superposer">
+      <span data-a="empile" style="--t:.5;--y0:-.5em">Superposer</span>
+      <span aria-hidden="true" class="bleu" data-a="empile" style="--t:.2;--x0:-2.4em;--y0:-.9em;--r0:-14deg;--x:.05em;--y:.05em;--o:.85">Superposer</span>
+      <span aria-hidden="true" class="rose" data-a="empile" style="--t:.3;--x0:2.6em;--y0:.6em;--r0:11deg;--x:.1em;--y:.1em;--o:.8">Superposer</span>
+      <span aria-hidden="true" class="vert" data-a="empile" style="--t:.4;--x0:-1.2em;--y0:1.4em;--r0:8deg;--x:.15em;--y:.15em;--o:.75">Superposer</span>
+    </p>
+    <ul class="chaine">
+      <li data-a="monte" style="--t:1.3">des grilles</li>
+      <li data-a="monte" style="--t:2">des superpositions</li>
+      <li data-a="monte" style="--t:2.7">des superpositions de superpositions</li>
     </ul>
+    <p class="boucle" data-a="zoom" style="--t:3.5">
+      <svg viewBox="0 0 40 40"><path d="M33 20a13 13 0 1 1-4.2-9.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M30.5 3.5v8h-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      En boucle
+    </p>
   </section>
 
   <!-- E. La théorie -->
   <section class="slide" data-id="pattern" data-titre="Le même pattern" data-plan="E" data-u="-1" data-v="0">
-    <p class="kicker">Ma théorie</p>
-    <ul class="words">
-      <li data-step="1">Les francs-maçons utilisent ce procédé</li>
-      <li data-step="2" class="gold">Moi, schizo-affectif, j'ai exactement le même pattern</li>
-    </ul>
+    <p class="kicker" data-a="monte">Ma théorie</p>
+    <div class="vis" data-visuel="motifs"></div>
+    <p class="grand" style="font-size:4.4em;--t:2.2" data-lettres>Le même pattern</p>
   </section>
 
-  <section class="slide" data-id="langage" data-titre="Un langage de l'univers" data-plan="E" data-u="0" data-v="0">
-    <p class="kicker">Mon hypothèse</p>
-    <p class="big">Un langage de l'univers</p>
-    <p class="lead" data-step="1">Selon moi, superposer les grilles de lecture est peut-être une façon dont l'univers communique avec nous.</p>
+  <section class="slide s-langage" data-id="langage" data-titre="Un langage de l'univers" data-plan="E" data-u="0" data-v="0">
+    <svg class="cercles" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="50" style="--n:0"/><circle cx="50" cy="50" r="50" style="--n:1"/><circle cx="50" cy="50" r="50" style="--n:2"/><circle cx="50" cy="50" r="50" style="--n:3"/><circle cx="50" cy="50" r="50" style="--n:4"/>
+    </svg>
+    <p class="kicker" data-a="monte">Mon hypothèse</p>
+    <p class="grand" data-lettres style="--t:.3;--pas:.045">Un langage de l'univers</p>
+    <p class="equation"><span data-a="monte" style="--t:1.7">Superposer les grilles</span><b data-a="zoom" style="--t:2.1">=</b><span data-a="monte" style="--t:2.4">l'univers communique ?</span></p>
   </section>
 
   <section class="slide" data-id="rapports" data-titre="Deux rapports à ce langage" data-plan="E" data-u="1" data-v="0">
-    <p class="kicker">Deux rapports à ce langage</p>
-    <div class="cols">
-      <div class="col blue" data-step="1">
-        <h3>Schizophrènes, bipolaires, schizo-affectifs</h3>
-        <ul>
-          <li>Ont compris que l'univers communique</li>
-          <li>Ne savent pas forcément parler ce langage</li>
-          <li>Passent pour des fous et finissent déconnectés de la réalité</li>
-        </ul>
-      </div>
-      <div class="col gold" data-step="2">
-        <h3>Francs-maçons</h3>
-        <ul>
-          <li>Ont compris ce langage</li>
-          <li>L'utilisent à leur avantage</li>
-        </ul>
-      </div>
+    <p class="kicker" data-a="monte">Deux rapports à ce langage</p>
+    <div class="duel">
+      <h3 class="bleu" data-a="glisse" style="--dx:-3em;--t:.2">Schizophrènes<br>Bipolaires<br>Schizo-affectifs</h3>
+      <span></span>
+      <h3 class="or" data-a="glisse" style="--dx:3em;--t:.2">Francs-maçons</h3>
+
+      <svg class="ico" viewBox="0 0 40 40"><path d="M9 21l8 8 15-18" stroke="#8fdcb4" pathLength="1" data-a="trace" style="--t:1.2;--duree:.5s"/></svg>
+      <p class="quoi" data-a="monte" style="--t:.9">L'univers communique</p>
+      <svg class="ico" viewBox="0 0 40 40"><path d="M9 21l8 8 15-18" stroke="#8fdcb4" pathLength="1" data-a="trace" style="--t:1.35;--duree:.5s"/></svg>
+
+      <svg class="ico" viewBox="0 0 40 40"><path d="M11 11l18 18M29 11L11 29" stroke="#ff8f8f" pathLength="1" data-a="trace" style="--t:2;--duree:.5s"/></svg>
+      <p class="quoi" data-a="monte" style="--t:1.7">Parler ce langage</p>
+      <svg class="ico" viewBox="0 0 40 40"><path d="M9 21l8 8 15-18" stroke="#8fdcb4" pathLength="1" data-a="trace" style="--t:2.15;--duree:.5s"/></svg>
+
+      <p class="issue rose" data-a="zoom" style="--t:2.8">Passent pour fous<small>déconnectés de la réalité</small></p>
+      <span class="fl" data-a="fondu" style="--t:2.6">Résultat</span>
+      <p class="issue or" data-a="zoom" style="--t:3.1">S'en servent<small>à leur avantage</small></p>
     </div>
   </section>
 
   <!-- Retour sur la première grille -->
   <section class="slide" data-id="escape" data-titre="Mon escape game" data-plan="A" data-u="1" data-v="0">
-    <p class="kicker">La démonstration</p>
-    <h2>Mon escape game</h2>
-    <ul class="words">
-      <li data-step="1">L'époque où je voyais des signes partout</li>
-      <li data-step="2">Superposer les grilles de lecture avec des passages des textes religieux</li>
-      <li data-step="3" class="gold">Des messages de l'univers dans les coïncidences ?</li>
-    </ul>
-    <span class="badge">À compléter</span>
+    <svg class="fond" data-visuel="constellation" viewBox="0 0 1280 720" aria-hidden="true"></svg>
+    <p class="kicker" data-a="monte">La démonstration</p>
+    <h2 data-lettres style="--t:.1">Mon escape game</h2>
+    <div class="trio">
+      <div data-a="monte" style="--t:.9"><p class="mc">Signes partout</p></div>
+      <div data-a="monte" style="--t:1.5"><p class="mc">Textes religieux</p></div>
+      <div data-a="monte" style="--t:2.1"><p class="mc or">Coïncidences ?</p></div>
+    </div>
   </section>
 
   <section class="slide" data-id="conclusion" data-titre="Conclusion" data-plan="A" data-u="0" data-v="-1">
-    <p class="kicker">Mon point de vue</p>
-    <ul class="words">
-      <li data-step="1">Je ne suis pas forcément dans le vrai</li>
-      <li data-step="2" class="gold">Mais selon moi, les francs-maçons ont compris ce fonctionnement et s'en servent</li>
-    </ul>
-    <p class="lead" data-step="3" style="margin-top:2.2em">Merci</p>
+    <svg class="embleme" data-visuel="embleme" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <p class="kicker" data-a="monte">Mon point de vue</p>
+    <div class="lignes">
+      <p data-a="monte" style="--t:.4">Pas forcément dans le vrai</p>
+      <p class="or" data-a="monte" style="--t:1.2"><small>Selon moi, les francs-maçons</small>Ont compris · S'en servent</p>
+    </div>
+    <p class="merci" data-lettres style="--t:2.2;--pas:.09">Merci</p>
   </section>
 
 </div></main>
 
 <div id="entree">
-  <h1 style="font-family:var(--serif);font-weight:500">Une transcendance qui vous dépasse</h1>
+  <h1 style="font-family:var(--titre);font-weight:400">Une transcendance qui vous dépasse</h1>
   <button type="button" id="entrer">Entrer</button>
   <p>La présentation avance toute seule, au rythme de celui qui la présente.</p>
 </div>
