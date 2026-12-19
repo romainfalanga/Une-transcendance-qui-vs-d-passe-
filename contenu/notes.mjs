@@ -38,6 +38,15 @@ export default {
     "Quantique | pensée macroscopique → pensée quantique · tous les champs des possibles",
     "Partout | ma façon de voir le monde · ma façon de créer"
   ],
+  univers: [
+    "Une autre grille de lecture | la même idée · vue autrement · pour visualiser la superposition",
+    "L'être humain | un univers",
+    "L'inconscient | l'univers entier",
+    "Le subconscient | une galaxie · la conscience est dedans",
+    "La conscience | échelle macroscopique · une étoile · un système stellaire · ou plusieurs systèmes stellaires",
+    "Macroscopique | censée rester à cette échelle · une seule chose à la fois",
+    "Quantique | au lieu du macroscopique · plusieurs grilles de lecture · de la même galaxie · simultanément"
+  ],
   trouble: [
     "Schizo-affectif | mon trouble · un mélange des deux",
     "Schizophrénie | rapport à la réalité · délire · interprétations · vision du monde à soi",

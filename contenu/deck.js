@@ -117,6 +117,9 @@ function lienChaine({ X, y }, k, t, marge, couleur = ENCRE, opacite = .4) {
 const pointChaine = ({ X, y }, k, t, rayon, couleur, forme) =>
   `<g transform="translate(${X[k]} ${y})"><g data-a="zoom" style="--t:${t}"><circle class="lueur" r="${rayon}" fill="${couleur}"/>${forme}</g></g>`;
 
+// L'être humain vu comme un univers : les étoiles où la conscience peut se poser, et les couleurs des grilles de lecture.
+const UNIVERS = { astres: [[15.6, 68.2], [45.5, -94.6], [-126.1, 60.8], [164.9, 5.2], [-170.9, -56.6]], C: [BLEU, ROSE, VERT, VIOLET, OR] };
+
 const VISUELS = {
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
   anticontrole() {
@@ -178,6 +181,52 @@ const VISUELS = {
       mot(500, 345, 6.2, 44, "Automatique") + sous(500, 379, 6.35, "connexion instinctive") +
       fleche(646, 700, 6.7) +
       mot(826, 345, 7.05, 44, "Quantique", "or") + sous(826, 379, 7.2, "tous les points en même temps") + sous(826, 406, 7.25, "chaque info, en instantané");
+    return s + `</svg>`;
+  },
+  // Une autre image de la superposition. L'être humain est un univers : l'univers entier, c'est l'inconscient.
+  // Le subconscient est une galaxie, et la conscience une étoile de cette galaxie : une seule chose à la fois.
+  // La pensée quantique : plusieurs grilles de lecture de la même galaxie, en même temps.
+  univers() {
+    const alea = graine(23), f = v => v.toFixed(1), { astres, C } = UNIVERS;
+    const points = (liste, taille, couleur, opacite, extra = "") => `<path d="${liste.join("")}" fill="none" stroke="${couleur}" stroke-width="${taille}" stroke-linecap="round" stroke-opacity="${opacite}"${extra}/>`;
+    let s = `<svg viewBox="0 0 1000 424"><defs><radialGradient id="coeur-galaxie"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffe6bd" stop-opacity=".5"/><stop offset="1" stop-color="#ffe6bd" stop-opacity="0"/></radialGradient></defs>`;
+    // L'univers : des étoiles partout.
+    const semis = n => Array.from({ length: n }, () => `M${f(-70 + alea() * 1140)},${f(-50 + alea() * 380)}h.01`);
+    s += points(semis(80), 1.7, ENCRE, .45, ` data-a="fondu" style="--t:.2"`) + points(semis(46), 2.6, ENCRE, .6, ` data-a="fondu" style="--t:.5"`) + points(semis(16), 3.8, "#fff", .8, ` data-a="fondu" style="--t:.8"`);
+    // La galaxie, vue en biais : deux bras en spirale, un disque diffus, un cœur lumineux. Elle tourne très lentement.
+    const bras = [[], [], []];
+    for (let b = 0; b < 2; b++) for (let i = 0; i < 170; i++) {
+      const u = i / 170, r = 18 + 180 * Math.pow(u, .85) + (alea() - .5) * 24 * (.4 + u), a = b * Math.PI + r / 52 + (alea() - .5) * .45;
+      bras[i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0].push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`);
+    }
+    for (let i = 0; i < 120; i++) { const r = 205 * Math.sqrt(alea()), a = alea() * 6.283; bras[0].push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`); }
+    s += `<g transform="translate(650 172)"><g data-a="zoom" style="--t:1.5"><g transform="rotate(-16) scale(1 .52)">` +
+      `<g class="tourne" style="--v:240s"><circle r="70" fill="url(#coeur-galaxie)"/>` +
+      points(bras[0], 2.2, ENCRE, .55) + points(bras[1], 3.2, "#cfe0ff", .75) + points(bras[2], 4.6, "#fff", .95);
+    s += `</g>`;
+    // Les grilles de lecture, posées toutes en même temps sur la même galaxie.
+    C.forEach((c, k) => { s += grille(0, 0, 380, 4, c, 6.7, [`class="tourne" style="--r0:${k * 18}deg;--v:${150 + k * 40}s"`], 2.2); });
+    // Les étoiles où la conscience se pose : un point, son anneau, une orbite. Elles tournent avec la galaxie
+    // et restent au-dessus des grilles, pour qu'on les voie toutes en même temps.
+    s += `<g class="tourne" style="--v:240s">`;
+    astres.forEach(([x, y]) => {
+      s += `<g class="astre" transform="translate(${x} ${y})"><circle r="23" fill="#0a0e22" fill-opacity=".72" stroke="none"/>` +
+           `<circle r="34" fill="none" stroke-width="1.4" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>` +
+           `<circle r="20" fill="none" stroke-width="3.2" vector-effect="non-scaling-stroke"/><circle r="6.5" fill="#fff" stroke="none"/></g>`;
+    });
+    s += `</g></g></g></g>`;
+    // La légende : trois échelles.
+    const entree = (y, t, titre, sousTitre, classe, icone) => `<g transform="translate(52 ${y - 13})"><g data-a="zoom" style="--t:${t}">${icone}</g></g>` +
+      mot(94, y, t + .1, 38, titre, classe, "start") + sous(94, y + 31, t + .25, sousTitre, "start", 24);
+    const cercle = c => `<circle r="25" fill="#141936" stroke="${c}" stroke-opacity=".7" stroke-width="2"/>`;
+    s += entree(62, .5, "L'inconscient", "l'univers entier", "", cercle(ENCRE) + [[-11, -8], [6, -12], [12, 4], [-4, 9], [1, -1], [-13, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${ENCRE}"/>`).join("")) +
+      entree(162, 1.9, "Le subconscient", "une galaxie", "", cercle(ENCRE) + `<g fill="none" stroke="${ENCRE}" stroke-width="2.2" stroke-linecap="round"><path d="M0,-3 a8,8 0 0 1 12,8 M0,3 a8,8 0 0 1 -12,-8"/><path d="M-3,-11 a14,14 0 0 1 17,3 M3,11 a14,14 0 0 1 -17,-3" stroke-opacity=".6"/></g><circle r="3" fill="${ENCRE}"/>`) +
+      entree(262, 3.1, "La conscience", "une étoile, un système", "or", cercle(OR) + `<ellipse rx="15" ry="7" fill="none" stroke="${OR}" stroke-width="2"/><circle r="4" fill="#fff"/>`);
+    // Les deux façons de penser.
+    s += mot(300, 372, 3.9, 44, "Macroscopique") + sous(300, 406, 4.05, "une seule chose à la fois", "middle", 22) +
+      `<path d="M478,358 H556" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:6.3;--duree:.4s"/>` +
+      `<path d="M544,348 L556,358 L544,368" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:6.6;--duree:.2s"/>` +
+      mot(740, 372, 6.8, 44, "Quantique", "or") + sous(740, 406, 6.95, "plusieurs grilles de lecture, en même temps", "middle", 22);
     return s + `</svg>`;
   },
   // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
@@ -372,6 +421,23 @@ const SCENES = {
       passes: [[3.4, 1.3, 5], [4.85, .85, 5], [5.8, .5, 5], [6.36, .28, 5], [6.68, .15, 5], [6.86, .08, 5]],
       acquis: 7.05, periode: 1.4, ensemble: true,
     });
+  },
+  // L'être humain, un univers. D'abord la conscience se pose sur une étoile à la fois (pensée macroscopique).
+  // Puis les grilles de lecture arrivent toutes ensemble, et toutes les étoiles sont vues en même temps (pensée quantique).
+  univers(el) {
+    const astres = [...el.querySelectorAll(".astre")], { C } = UNIVERS;
+    const DEBUT = 3, PAS = .8, QUANTIQUE = 6.7;
+    return t => {
+      const fixe = t > 1e5;
+      astres.forEach((a, k) => {
+        let o = 0, couleur = OR;
+        if (fixe) { o = 1; couleur = C[k]; }
+        else if (t >= QUANTIQUE) { o = Math.min(1, (t - QUANTIQUE) / .4) * (.9 + .1 * Math.sin((t - QUANTIQUE) * 2.4)); couleur = C[k]; }
+        else if (t >= DEBUT) { const n = Math.floor((t - DEBUT) / PAS), u = (t - DEBUT) / PAS - n; if (n % astres.length === k) o = Math.min(1, u / .2, (1 - u) / .2); }
+        a.style.opacity = o.toFixed(3); a.style.stroke = couleur;
+      });
+      return !fixe;
+    };
   },
   ligne(el) {
     const masque = el.querySelector(".ligne-masque"), curseur = el.querySelector(".ligne-curseur"), compteur = el.querySelector(".ligne-compteur");
