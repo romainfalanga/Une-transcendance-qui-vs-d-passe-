@@ -65,11 +65,33 @@ Un clic fait passer à la diapo suivante, et tout ce qu'elle contient s'anime to
 
 Une diapo peut avoir une deuxième vue : les éléments marqués `data-step="1"` n'apparaissent qu'au clic suivant. Aucune diapo ne s'en sert pour l'instant.
 
-La dernière diapo présente l'escape game. Le site du jeu refuse d'être affiché à l'intérieur d'un autre site : le bouton « Jouer »
-l'ouvre donc dans une petite fenêtre posée par-dessus le diaporama sur ordinateur, et dans un nouvel onglet sur téléphone.
+La dernière diapo présente l'escape game. Quand le diaporama est ouvert par son enveloppe, `https://diapo.whitecadae.fr` (voir « Le jeu dans le diaporama »),
+le bouton « Jouer » affiche le jeu par-dessus le diaporama. Ouvert par son adresse Netlify, le diaporama ne peut pas afficher le jeu :
+le bouton l'ouvre alors dans une petite fenêtre posée par-dessus sur ordinateur, et dans un nouvel onglet sur téléphone.
 Le code à scanner est dessiné par `VISUELS.qr` dans `contenu/deck.js`.
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
+
+## Le jeu dans le diaporama
+
+Le jeu, `https://whitecadae.fr`, ne garde un membre connecté que si la page affichée dans l'onglet porte le même nom de domaine que lui.
+Le diaporama est hébergé chez Netlify, sous un autre nom.
+
+`enveloppe/worker.mjs` est donc une page à part, servie à l'adresse `https://diapo.whitecadae.fr` par un Worker Cloudflare nommé `whitecadae-diapo`.
+Elle affiche deux cadres : le diaporama et, quand on clique sur « Jouer », le jeu par-dessus. Chacun s'y connecte avec son propre compte.
+Elle ne contient ni diapo, ni code d'accès, ni donnée. Le lien `https://diapo.whitecadae.fr/#code=…` transmet le code au diaporama.
+
+- Le diaporama reconnaît son enveloppe par un échange de messages (`ENVELOPPE` dans `contenu/deck.js`).
+- Les boutons « Copier le lien » de la régie donnent l'adresse de l'enveloppe (`ENVELOPPE` dans `public/regie.html`).
+- Côté jeu, une règle de sécurité autorise cette seule adresse à l'afficher dans un cadre : `frame-ancestors https://diapo.whitecadae.fr`,
+  écrite dans `public/_headers` et dans `src/index.js` du dépôt du jeu.
+- Les liens `…netlify.app/#code=…` marchent toujours, avec le jeu ouvert à part.
+
+Pour remettre l'enveloppe en ligne après une modification, envoyer `enveloppe/worker.mjs` comme module du Worker `whitecadae-diapo`
+(tableau de bord Cloudflare, ou API `PUT /accounts/<compte>/workers/scripts/whitecadae-diapo`). Ce Worker n'a pas d'adresse `workers.dev`, seulement `diapo.whitecadae.fr`.
+
+Pour tout défaire : supprimer le Worker `whitecadae-diapo` et son domaine, remettre `frame-ancestors 'none'` aux deux endroits du jeu,
+et remettre `location.origin` à la place de `ENVELOPPE` dans `lien`, dans la régie.
 
 ## Tester en local
 

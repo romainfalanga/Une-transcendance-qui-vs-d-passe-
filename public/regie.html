@@ -394,7 +394,9 @@ $("apercus").addEventListener("click", () => $("apercus").classList.toggle("gran
 
 /* ---------- Codes d'accès ----------
    Ils restent masqués tant que la case est cochée, et la case est cochée à chaque ouverture de la régie. */
-const lien = mode => `${location.origin}/#code=${codes[mode]}`;
+// Les liens partagés passent par l'enveloppe (dossier enveloppe/) : c'est elle qui permet d'afficher le jeu dans le diaporama.
+const ENVELOPPE = "https://diapo.whitecadae.fr";
+const lien = mode => `${ENVELOPPE}/#code=${codes[mode]}`;
 function afficheCodes() {
   const masque = $("masquer").checked;
   for (const mode of ["direct", "libre"]) $("code-" + mode).textContent = !masque && codes ? codes[mode] : "••••••";

@@ -1062,11 +1062,20 @@ if (LIBRE) {
   });
 }
 
-/* ---------- Le jeu, à côté du diaporama ----------
-   Le site du jeu refuse d'être affiché à l'intérieur d'un autre site (c'est une de ses protections).
-   Sur ordinateur, il s'ouvre donc dans une petite fenêtre posée par-dessus le diaporama, qui reste ouvert derrière.
-   Sur téléphone, le lien s'ouvre dans un nouvel onglet. Chacun y joue avec son propre compte. */
+/* ---------- Le jeu, dans le diaporama ----------
+   Le jeu ne garde un membre connecté que si la page affichée dans l'onglet porte le même nom de domaine que lui.
+   Le diaporama est donc aussi servi par une « enveloppe » (ENVELOPPE, voir le dossier enveloppe/) : une page sous le nom
+   de domaine du jeu, qui affiche le diaporama et, par-dessus, le jeu quand on clique sur « Jouer ».
+   Ouvert par son adresse d'origine, le diaporama n'a pas cette enveloppe : le jeu s'ouvre alors à côté, dans une petite
+   fenêtre posée par-dessus sur ordinateur, dans un nouvel onglet sur téléphone. Dans tous les cas, chacun joue avec son propre compte. */
+const ENVELOPPE = "https://diapo.whitecadae.fr";
+let dansEnveloppe = false;
+if (!APERCU && parent !== window) {
+  addEventListener("message", e => { if (e.origin === ENVELOPPE && e.source === parent && e.data?.type === "enveloppe") dansEnveloppe = true; });
+  parent.postMessage({ type: "diaporama" }, ENVELOPPE); // l'enveloppe répond « enveloppe ». Toute autre page ne reçoit rien.
+}
 document.querySelectorAll("a.jouer").forEach(lien => lien.addEventListener("click", e => {
+  if (dansEnveloppe) { e.preventDefault(); parent.postMessage({ type: "jeu" }, ENVELOPPE); return; }
   if (!matchMedia("(pointer: fine)").matches || screen.availWidth < 900) return;
   const l = Math.min(520, screen.availWidth - 80), h = Math.min(880, screen.availHeight - 80);
   const x = Math.round((screen.availLeft || 0) + screen.availWidth - l - 40), y = Math.round((screen.availTop || 0) + (screen.availHeight - h) / 2);
