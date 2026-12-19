@@ -79,6 +79,13 @@ export default {
     "À droite | complotistes aussi · remettent en question ce qu'ils voient · approfondissent leur réflexion",
     "Des deux côtés | complotistes aux deux extrémités · petites bosses"
   ],
+  troubles: [
+    "Grille 2 | schizophrénie · bipolarité · schizo-affectif · même ligne",
+    "À gauche | totalement déconnectés de la réalité · bosse près de 0 · les plus nombreux parmi ceux qui ont ces troubles",
+    "Au milieu | ceux qui n'ont pas ces troubles · la grande vague",
+    "À droite · petite couche | ont le trouble · remettent en question leur délire et leur perception · peu atteignent ce niveau",
+    "À droite · couche jaune | francs-maçons · plus nombreux que la petite couche"
+  ],
   procede: [
     "Superposer | un seul mot · une seconde · la diapo suivante arrive toute seule",
     "À dire sur la suivante | le procédé des francs-maçons, selon moi"

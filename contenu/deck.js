@@ -63,7 +63,8 @@ function axe() {
 }
 // Les couches d'une grille : [fonction, couleur, opacité, départ en secondes, durée, rebond].
 const COUCHES = {
-  complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]]
+  complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]],
+  troubles: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(58), ROSE, .8, 1.6, 1, 1], [droite(7), ROSE, .78, 2, 1, 1], [droite(19), OR, .75, 2.5, 1.1, 1]]
 };
 const corpsCourbe = nom => COUCHES[nom].map((c, k) => `<path data-couche="${k}" fill="${c[1]}" fill-opacity="${c[2]}"/>`).join("") +
   `<path class="contour" fill="none" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -362,6 +363,16 @@ const VISUELS = {
       mot(px(0), 380, 1.9, 34, "Croient tout", "bleu", "start") + sous(px(0), 410, 2.05, "sans vérifier", "start") +
       mot(px(100), 380, 2.3, 34, "Remettent en question", "bleu", "end") + sous(px(100), 410, 2.45, "et approfondissent", "end") + `</svg>`;
   },
+  // La grille des troubles : à gauche les déconnectés de la réalité, au milieu ceux qui n'ont pas ces troubles,
+  // à droite ceux qui remettent en cause leur délire, et par-dessus la couche des francs-maçons.
+  troubles() {
+    return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("troubles")}${axe()}` +
+      mot(px(50), 232, 1.1, 36, "Sans ces troubles") +
+      mot(px(0), 380, 1.9, 34, "Déconnectés", "rose", "start") + sous(px(0), 410, 2.05, "de la réalité", "start") +
+      mot(px(100), 380, 2.3, 34, "Remettent en cause", "rose", "end") + sous(px(100), 410, 2.45, "leur délire", "end") +
+      mot(px(100), 222, 2.9, 34, "Francs-maçons", "or halo", "end") +
+      `<path d="M${px(93)},231 V259" fill="none" stroke="${OR}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" data-a="fondu" style="--t:3.1"/></svg>`;
+  },
   // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre.
   motifs() {
     const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
@@ -533,6 +544,7 @@ const SCENES = {
     };
   },
   complot: el => sceneCourbe(el, "complot"),
+  troubles: el => sceneCourbe(el, "troubles"),
   // Pendant « Superposer », de nouvelles grilles viennent se superposer dans l'espace, coup sur coup.
   procede() {
     return t => {
