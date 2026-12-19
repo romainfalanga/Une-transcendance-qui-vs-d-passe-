@@ -157,19 +157,6 @@
   .venn .v-mid { font-family: var(--titre); font-size: 42px; fill: #f3d28e; }
   .slide.joue .venn .lentille { animation: zoom .8s cubic-bezier(.3, 1.6, .45, 1) both, lueur 1.6s ease-in-out 2.4s infinite alternate; animation-delay: calc(var(--t) * 1s), 2.6s; }
 
-  /* ---------- Jauges (négatif et positif) ---------- */
-  .jauges { list-style: none; display: grid; grid-template-columns: auto 25em; column-gap: 2.2em; row-gap: 1.25em; align-items: center; margin-top: .4em; }
-  .jauges li { display: contents; }
-  .jauges .mc { font-size: 2.9em; line-height: 1.02; justify-self: end; text-align: right; }
-  .jauges .mc small { display: block; font-family: var(--sans); font-size: .4em; line-height: 1.3; color: var(--muted); margin-top: .35em; }
-  .jauge { display: block; height: .95em; border-radius: 99px; background: rgba(236,235,228,.07); border: 1px solid rgba(236,235,228,.16); overflow: hidden; }
-  .jauge b { display: block; height: 100%; border-radius: 99px; transform-origin: left center; }
-  .neg .mc { color: var(--rose); }
-  .neg .jauge b { background: linear-gradient(90deg, #c96a6a, var(--rose)); }
-  .pos .jauge b { background: linear-gradient(90deg, #a98a45, var(--gold) 70%, #f6dfa6); box-shadow: 0 0 1.2em rgba(217,181,106,.55); }
-  .pos li:last-child .mc { color: var(--gold); }
-  h2 .suite { display: inline-block; color: var(--rose); }
-
   /* ---------- Courbes ---------- */
   .chart { width: 68em; max-width: 100%; }
   .tetes { display: grid; justify-items: center; }
@@ -220,8 +207,6 @@
   body.portrait .merci { font-size: 5.5em; }
   body.portrait .trio .mc { font-size: 2em; }
   body.portrait .trio .sous { font-size: 1em; }
-  body.portrait .jauges { grid-template-columns: auto 13em; column-gap: 1.2em; }
-  body.portrait .jauges .mc { font-size: 2.2em; }
   body.portrait .duel { column-gap: 1em; }
   body.portrait .duel h3 { font-size: 1.5em; }
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }

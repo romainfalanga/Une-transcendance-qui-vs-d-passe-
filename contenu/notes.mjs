@@ -63,20 +63,15 @@ export default {
     "Garder | hypomanie → créativité · patterns · cohérence interne · superposition des grilles",
     "Résultat | uniquement le positif"
   ],
-  negatif: [
-    "À limiter | jusqu'à disparaître · au point qu'ils n'existent plus",
-    "Délire | déconnexion de la réalité",
-    "Interprétations",
-    "Pensée désorganisée | désorganisation de la pensée",
-    "Phases basses | côté bipolaire",
-    "Comment | comprendre le trouble · repérer ce qui fait émerger les symptômes"
-  ],
-  positif: [
-    "Hypomanie | phases hautes · côté bipolaire · créativité",
-    "Patterns | repris une fois redevenu « normal » · même les patterns du délire",
-    "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait beaucoup mieux voir la réalité",
-    "Pas le délire | l'avantage, c'est la cohérence · pas le délire lui-même",
-    "Superposition | grilles de lecture · plusieurs en même temps"
+  fenetre: [
+    "Une fenêtre | comme la fenêtre d'Overton · une ligne · le négatif d'un côté · le positif de l'autre",
+    "Inconscient | pas conscient de son trouble · de son fonctionnement · tout le négatif et tout le positif à la fois",
+    "Le négatif | délire · interprétations · désorganisation de la pensée · phases basses",
+    "Le positif | hypomanie → créativité · patterns repris une fois redevenu « normal », même ceux du délire · cohérence interne · superposition des grilles de lecture",
+    "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait mieux voir la réalité · l'avantage n'est pas le délire lui-même",
+    "Conscient | on comprend le fonctionnement · ce qui conditionne l'émergence des symptômes · on s'en sert",
+    "La fenêtre se referme | du côté du négatif · jusqu'au milieu · au point qu'il n'existe plus",
+    "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience"
   ],
   complot: [
     "La ligne | de 0 à 100 · chaque être humain quelque part dessus",
