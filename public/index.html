@@ -145,16 +145,16 @@
   .puces li { font-size: 1.5em; padding: .32em 1em; border-radius: 99px; border: 1px solid rgba(217,181,106,.55); background: rgba(217,181,106,.09); }
   /* La chaîne de points : le trait doré et les lueurs restent éteints tant que la scène ne les allume pas. */
   .feu, .lueur { opacity: 0; }
-  /* L'univers : les étoiles de la conscience restent éteintes tant que la scène ne les montre pas. */
-  .astre { opacity: 0; }
+  /* L'univers : les impulsions restent éteintes tant que la scène ne les fait pas circuler. */
+  .impulsion { opacity: 0; }
+  .slide.joue .eclat { animation: lueur 1.6s ease-in-out calc(var(--t, 0) * 1s) infinite alternate; }
   [data-visuel="motifs"] { width: 62em; }
 
   /* ---------- Diagramme du trouble ---------- */
   .venn { width: 50em; max-width: 100%; }
   .venn text { paint-order: stroke; stroke: #0c0f1d; stroke-width: 5px; stroke-linejoin: round; }
-  .venn .v-title { font-family: var(--titre); font-size: 44px; }
-  .venn .v-sub { font-family: var(--sans); font-size: 24px; fill: #ecebe4; }
-  .venn .v-mid { font-family: var(--titre); font-size: 66px; fill: #f3d28e; }
+  .venn .v-title { font-family: var(--titre); font-size: 33px; }
+  .venn .v-mid { font-family: var(--titre); font-size: 42px; fill: #f3d28e; }
   .slide.joue .venn .lentille { animation: zoom .8s cubic-bezier(.3, 1.6, .45, 1) both, lueur 1.6s ease-in-out 2.4s infinite alternate; animation-delay: calc(var(--t) * 1s), 2.6s; }
 
   /* ---------- Jauges (négatif et positif) ---------- */

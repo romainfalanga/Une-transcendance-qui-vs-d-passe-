@@ -64,7 +64,7 @@ function axe() {
 // Les couches d'une grille : [fonction, couleur, opacité, départ en secondes, durée, rebond].
 const COUCHES = {
   complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]],
-  troubles: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(8), ROSE, .8, 1.6, 1, 1], [droite(20), ROSE, .78, 2, 1, 1], [droite(74), OR, .62, 2.5, 1.1, 1]]
+  troubles: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(58), ROSE, .8, 1.6, 1, 1], [droite(7), ROSE, .78, 2, 1, 1], [droite(19), OR, .75, 2.5, 1.1, 1]]
 };
 const corpsCourbe = nom => COUCHES[nom].map((c, k) => `<path data-couche="${k}" fill="${c[1]}" fill-opacity="${c[2]}"/>`).join("") +
   `<path class="contour" fill="none" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -117,8 +117,9 @@ function lienChaine({ X, y }, k, t, marge, couleur = ENCRE, opacite = .4) {
 const pointChaine = ({ X, y }, k, t, rayon, couleur, forme) =>
   `<g transform="translate(${X[k]} ${y})"><g data-a="zoom" style="--t:${t}"><circle class="lueur" r="${rayon}" fill="${couleur}"/>${forme}</g></g>`;
 
-// L'être humain vu comme un univers : les étoiles où la conscience peut se poser, et les couleurs des grilles de lecture.
-const UNIVERS = { astres: [[15.6, 68.2], [45.5, -94.6], [-126.1, 60.8], [164.9, 5.2], [-170.9, -56.6]], C: [BLEU, ROSE, VERT, VIOLET, OR] };
+// L'être humain vu comme un univers, lu sur une échelle : quatre repères, du plus grand au plus petit.
+// yA et yB : les deux façons de penser, posées l'une sous l'autre sur la même échelle.
+const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 256, yB: 356, C: [BLEU, ROSE, VERT, VIOLET, OR] };
 
 const VISUELS = {
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
@@ -144,13 +145,13 @@ const VISUELS = {
     const ch = CHAINES.portenez, { X, C } = ch, R = 48;
     const rond = (k, t) => pointChaine(ch, k, t, R + 20, C[k],
       `<circle class="forme" r="${R}" fill="#141936" stroke="${C[k]}" stroke-width="3.5"/><text y="19" text-anchor="middle" font-size="54" class="t-mc" style="fill:${C[k]}">${k + 1}</text>`);
-    return `<svg viewBox="0 0 1000 410">` +
+    return `<svg viewBox="0 0 1000 420">` +
       lienChaine(ch, 0, .9, R + 10) + lienChaine(ch, 1, 3, R + 10, OR, .75) +
       rond(0, .3) + rond(1, 1.3) + rond(2, 3.45) + `<g class="points"></g>` +
       mot(X[0], 244, .45, 36, "L'information") + sous(X[0], 278, .6, "un prix en réduction", "middle", 24) +
       mot(X[1], 244, 1.45, 36, "Le mécanisme") + sous(X[1], 278, 1.6, "la porte-au-nez", "middle", 24) +
-      mot(X[2], 244, 3.6, 36, "Prise de conscience", "or") + sous(X[2], 278, 3.75, "un troisième point apparaît", "middle", 24) +
-      mot(500, 360, 7.1, 50, "Connexion instinctive", "or") + sous(500, 396, 7.25, "à force de répéter le schéma", "middle", 24) +
+      mot(X[2], 244, 3.6, 36, "Prise de conscience", "or") + sous(X[2], 278, 3.75, "rejet de tout ce qui a", "middle", 24) + sous(X[2], 307, 3.8, "un prix en réduction", "middle", 24) +
+      mot(500, 372, 7.1, 50, "Connexion instinctive", "or") + sous(500, 407, 7.25, "à force de répéter le schéma", "middle", 24) +
       `</svg>`;
   },
   // Ma pensée : le même schéma, répété sur cinq ou six points. Chaque point après l'info est une de mes grilles de lecture.
@@ -183,50 +184,72 @@ const VISUELS = {
       mot(826, 345, 7.05, 44, "Quantique", "or") + sous(826, 379, 7.2, "tous les points en même temps") + sous(826, 406, 7.25, "chaque info, en instantané");
     return s + `</svg>`;
   },
-  // Une autre image de la superposition. L'être humain est un univers : l'univers entier, c'est l'inconscient.
-  // Le subconscient est une galaxie, et la conscience une étoile de cette galaxie : une seule chose à la fois.
-  // La pensée quantique : plusieurs grilles de lecture de la même galaxie, en même temps.
+  // Une autre image de la superposition. L'être humain est un univers, lu sur une échelle :
+  // l'univers entier (l'inconscient), une galaxie (le subconscient), une étoile (le macroscopique), puis le quantique.
+  // Les deux façons de penser sont posées sur cette même échelle. La pensée macroscopique, la pensée normale,
+  // va de l'inconscient au conscient, et le conscient est dans le macroscopique. Dans la pensée quantique, le conscient est dans le quantique.
   univers() {
-    const alea = graine(23), f = v => v.toFixed(1), { astres, C } = UNIVERS;
+    const alea = graine(23), f = v => v.toFixed(1), { X, y, R, yA, yB, C } = ECHELLE, T = [.4, 1.2, 2, 2.8];
     const points = (liste, taille, couleur, opacite, extra = "") => `<path d="${liste.join("")}" fill="none" stroke="${couleur}" stroke-width="${taille}" stroke-linecap="round" stroke-opacity="${opacite}"${extra}/>`;
-    let s = `<svg viewBox="0 0 1000 424"><defs><radialGradient id="coeur-galaxie"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffe6bd" stop-opacity=".5"/><stop offset="1" stop-color="#ffe6bd" stop-opacity="0"/></radialGradient></defs>`;
-    // L'univers : des étoiles partout.
-    const semis = n => Array.from({ length: n }, () => `M${f(-70 + alea() * 1140)},${f(-50 + alea() * 380)}h.01`);
-    s += points(semis(80), 1.7, ENCRE, .45, ` data-a="fondu" style="--t:.2"`) + points(semis(46), 2.6, ENCRE, .6, ` data-a="fondu" style="--t:.5"`) + points(semis(16), 3.8, "#fff", .8, ` data-a="fondu" style="--t:.8"`);
-    // La galaxie, vue en biais : deux bras en spirale, un disque diffus, un cœur lumineux. Elle tourne très lentement.
-    const bras = [[], [], []];
-    for (let b = 0; b < 2; b++) for (let i = 0; i < 170; i++) {
-      const u = i / 170, r = 18 + 180 * Math.pow(u, .85) + (alea() - .5) * 24 * (.4 + u), a = b * Math.PI + r / 52 + (alea() - .5) * .45;
-      bras[i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0].push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`);
+    const disque = (n, r) => Array.from({ length: n }, () => { const d = r * Math.sqrt(alea()), a = alea() * 6.283; return `M${f(d * Math.cos(a))},${f(d * Math.sin(a))}h.01`; });
+    let s = `<svg viewBox="0 0 1000 424"><defs>` +
+      `<radialGradient id="coeur-galaxie"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe6bd" stop-opacity=".55"/><stop offset="1" stop-color="#ffe6bd" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="coeur-etoile"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe2b0" stop-opacity=".8"/><stop offset="1" stop-color="#ffc870" stop-opacity="0"/></radialGradient>` +
+      `<linearGradient id="trait-macro" gradientUnits="userSpaceOnUse" x1="${X[0]}" y1="0" x2="${X[2]}" y2="0"><stop offset="0" stop-color="${ENCRE}" stop-opacity=".14"/><stop offset="1" stop-color="${ENCRE}" stop-opacity=".95"/></linearGradient>` +
+      `<linearGradient id="trait-quant" gradientUnits="userSpaceOnUse" x1="${X[0]}" y1="0" x2="${X[3]}" y2="0"><stop offset="0" stop-color="${OR}" stop-opacity=".14"/><stop offset="1" stop-color="${OR}"/></linearGradient>` +
+      `<clipPath id="rond-echelle"><circle r="${R - 2}"/></clipPath></defs>`;
+    // Un fond d'étoiles discret.
+    s += points(Array.from({ length: 70 }, () => `M${f(-60 + alea() * 1120)},${f(-40 + alea() * 500)}h.01`), 1.6, ENCRE, .32, ` data-a="fondu" style="--t:.2"`) +
+         points(Array.from({ length: 16 }, () => `M${f(-60 + alea() * 1120)},${f(-40 + alea() * 500)}h.01`), 2.8, "#fff", .5, ` data-a="fondu" style="--t:.5"`);
+    // Les quatre repères de l'échelle : un médaillon par niveau, et un zoom qui mène de l'un au suivant.
+    const medaillon = (k, or, dedans) => `<g transform="translate(${X[k]} ${y})"><g data-a="zoom" style="transform-box:view-box;transform-origin:0 0;--t:${T[k]}">` +
+      `<circle r="${R}" fill="#0b0f22" stroke="${or ? OR : ENCRE}" stroke-opacity="${or ? 1 : .55}" stroke-width="${or ? 2.8 : 2}"/><g clip-path="url(#rond-echelle)">${dedans}</g></g></g>`;
+    const zoomVers = k => {
+      const sx = X[k] + 25, sy = y - 9, tx = X[k + 1] - R * .34, dy = R * .94, t = (T[k + 1] - .35).toFixed(2);
+      const trait = yy => `<path d="M${sx},${sy} L${f(tx)},${f(yy)}" fill="none" stroke="${ENCRE}" stroke-opacity=".38" stroke-width="1.3" pathLength="1" data-a="trace" style="--t:${t};--duree:.5s"/>`;
+      return `<path d="M${sx},${sy} L${f(tx)},${f(y - dy)} L${f(tx)},${f(y + dy)} Z" fill="${ENCRE}" fill-opacity=".06" data-a="fondu" style="--t:${t}"/>` + trait(y - dy) + trait(y + dy) +
+        `<g transform="translate(${sx} ${sy})"><g data-a="zoom" style="--t:${t}"><circle r="5.5" fill="none" stroke="${OR}" stroke-width="1.8"/></g></g>`;
+    };
+    // 1. L'univers entier : des étoiles partout.
+    const univers = points(disque(60, R), 1.7, ENCRE, .6) + points(disque(16, R), 2.8, "#fff", .9);
+    // 2. Une galaxie, vue en biais, qui tourne très lentement.
+    const bras = [[], []];
+    for (let b = 0; b < 2; b++) for (let i = 0; i < 70; i++) {
+      const u = i / 70, r = 6 + 40 * Math.pow(u, .85) + (alea() - .5) * 7 * (.4 + u), a = b * Math.PI + r / 12.5 + (alea() - .5) * .4;
+      bras[i % 4 === 0 ? 1 : 0].push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`);
     }
-    for (let i = 0; i < 120; i++) { const r = 205 * Math.sqrt(alea()), a = alea() * 6.283; bras[0].push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`); }
-    s += `<g transform="translate(650 172)"><g data-a="zoom" style="--t:1.5"><g transform="rotate(-16) scale(1 .52)">` +
-      `<g class="tourne" style="--v:240s"><circle r="70" fill="url(#coeur-galaxie)"/>` +
-      points(bras[0], 2.2, ENCRE, .55) + points(bras[1], 3.2, "#cfe0ff", .75) + points(bras[2], 4.6, "#fff", .95);
-    s += `</g>`;
-    // Les grilles de lecture, posées toutes en même temps sur la même galaxie.
-    C.forEach((c, k) => { s += grille(0, 0, 380, 4, c, 6.7, [`class="tourne" style="--r0:${k * 18}deg;--v:${150 + k * 40}s"`], 2.2); });
-    // Les étoiles où la conscience se pose : un point, son anneau, une orbite. Elles tournent avec la galaxie
-    // et restent au-dessus des grilles, pour qu'on les voie toutes en même temps.
-    s += `<g class="tourne" style="--v:240s">`;
-    astres.forEach(([x, y]) => {
-      s += `<g class="astre" transform="translate(${x} ${y})"><circle r="23" fill="#0a0e22" fill-opacity=".72" stroke="none"/>` +
-           `<circle r="34" fill="none" stroke-width="1.4" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>` +
-           `<circle r="20" fill="none" stroke-width="3.2" vector-effect="non-scaling-stroke"/><circle r="6.5" fill="#fff" stroke="none"/></g>`;
-    });
-    s += `</g></g></g></g>`;
-    // La légende : trois échelles.
-    const entree = (y, t, titre, sousTitre, classe, icone) => `<g transform="translate(52 ${y - 13})"><g data-a="zoom" style="--t:${t}">${icone}</g></g>` +
-      mot(94, y, t + .1, 38, titre, classe, "start") + sous(94, y + 31, t + .25, sousTitre, "start", 24);
-    const cercle = c => `<circle r="25" fill="#141936" stroke="${c}" stroke-opacity=".7" stroke-width="2"/>`;
-    s += entree(62, .5, "L'inconscient", "l'univers entier", "", cercle(ENCRE) + [[-11, -8], [6, -12], [12, 4], [-4, 9], [1, -1], [-13, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${ENCRE}"/>`).join("")) +
-      entree(162, 1.9, "Le subconscient", "une galaxie", "", cercle(ENCRE) + `<g fill="none" stroke="${ENCRE}" stroke-width="2.2" stroke-linecap="round"><path d="M0,-3 a8,8 0 0 1 12,8 M0,3 a8,8 0 0 1 -12,-8"/><path d="M-3,-11 a14,14 0 0 1 17,3 M3,11 a14,14 0 0 1 -17,-3" stroke-opacity=".6"/></g><circle r="3" fill="${ENCRE}"/>`) +
-      entree(262, 3.1, "La conscience", "une étoile, un système", "or", cercle(OR) + `<ellipse rx="15" ry="7" fill="none" stroke="${OR}" stroke-width="2"/><circle r="4" fill="#fff"/>`);
-    // Les deux façons de penser.
-    s += mot(300, 372, 3.9, 44, "Macroscopique") + sous(300, 406, 4.05, "une seule chose à la fois", "middle", 22) +
-      `<path d="M478,358 H556" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:6.3;--duree:.4s"/>` +
-      `<path d="M544,348 L556,358 L544,368" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:6.6;--duree:.2s"/>` +
-      mot(740, 372, 6.8, 44, "Quantique", "or") + sous(740, 406, 6.95, "plusieurs grilles de lecture, en même temps", "middle", 22);
+    const galaxie = `<g transform="rotate(-18) scale(1 .58)"><g class="tourne" style="--v:160s"><circle r="22" fill="url(#coeur-galaxie)"/>` + points(bras[0], 1.9, "#cfe0ff", .75) + points(bras[1], 3, "#fff", .95) + `</g></g>`;
+    // 3. Une étoile et son système : deux orbites, deux planètes.
+    const orbite = (r, v, r0, couleur) => `<circle r="${r}" fill="none" stroke="${ENCRE}" stroke-opacity=".45" stroke-width="1.2" vector-effect="non-scaling-stroke"/>` +
+      `<g class="tourne" style="--v:${v}s;--r0:${r0}deg"><ellipse cx="${r}" rx="3.6" ry="6" fill="${couleur}"/></g>`;
+    const etoile = `<circle r="30" fill="url(#coeur-etoile)"/><circle r="6" fill="#fff"/><g transform="rotate(-14) scale(1 .5)">${orbite(26, 16, 40, "#cfe0ff")}${orbite(43, 30, 200, "#ffd9a0")}</g>`;
+    // 4. Le quantique : plusieurs grilles de lecture superposées, qui tournent chacune à son rythme.
+    let grilles = "";
+    C.forEach((c, k) => { grilles += grille(0, 0, 68, 3, c, T[3] + .15, [`class="tourne" style="--r0:${k * 18}deg;--v:${46 + k * 16}s"`], 1.6); });
+    grilles += `<circle r="3.6" fill="#fff"/>`;
+    s += medaillon(0, false, univers) + zoomVers(0) + medaillon(1, false, galaxie) + zoomVers(1) + medaillon(2, false, etoile) + zoomVers(2) + medaillon(3, true, grilles);
+    [["L'inconscient", "l'univers entier", ""], ["Le subconscient", "une galaxie", ""], ["Macroscopique", "une étoile, un système", ""], ["Quantique", "la superposition", "or"]]
+      .forEach(([nom, detail, classe], k) => { s += mot(X[k], 153, T[k] + .1, 27, nom, classe) + sous(X[k], 177, T[k] + .25, detail, "middle", 19); });
+    // Une façon de penser : un trait qui part de l'inconscient et s'arrête là où se trouve le conscient.
+    const piste = (yy, k, t, duree, titre, classe, degrade, couleur, plein, legende) => {
+      const x0 = X[0], x1 = X[k], fin = t + .2 + duree;
+      let p = mot(x0 - R, yy - 30, t, 28, titre, classe, "start") +
+        `<path d="M${x1},${y + 124} V${yy - 27}" fill="none" stroke="${couleur}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 6" data-a="fondu" style="--t:${(fin - .3).toFixed(2)}"/>` +
+        `<path d="M${x0},${yy} H${x1}" fill="none" stroke="url(#${degrade})" stroke-width="5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${(t + .2).toFixed(2)};--duree:${duree}s"/>`;
+      for (let j = 0; j < k; j++) {
+        const tj = (t + .2 + duree * (X[j] - x0) / (x1 - x0)).toFixed(2);
+        p += `<g transform="translate(${X[j]} ${yy})"><g data-a="zoom" style="--t:${tj}"><circle r="${j ? 6 : 7}" fill="#0b0f22" stroke="${couleur}" stroke-opacity="${(.35 + .2 * j).toFixed(2)}" stroke-width="2.2"/></g></g>`;
+      }
+      // Le curseur : « Le conscient », posé sur le repère où il se trouve.
+      p += `<g class="${plein ? "eclat" : ""}" style="--t:${(fin + .9).toFixed(2)}"><g transform="translate(${x1} ${yy})"><g data-a="zoom" style="transform-box:view-box;transform-origin:0 0;--t:${fin.toFixed(2)}">` +
+        `<rect x="-90" y="-22" width="180" height="44" rx="22" fill="${plein ? OR : "#141936"}" stroke="${plein ? OR : ENCRE}" stroke-width="2.4"/>` +
+        `<text y="9" text-anchor="middle" font-size="26" class="t-mc" style="fill:${plein ? "#141936" : ENCRE}">Le conscient</text></g></g></g>`;
+      return p + sous(x1, yy + 46, fin + .2, legende, "middle", 19);
+    };
+    s += piste(yA, 2, 3.7, 1.1, `Pensée macroscopique<tspan class="t-sous" dx="14" font-size="19" style="font-family:var(--sans)">la pensée normale</tspan>`, "", "trait-macro", ENCRE, false, "une seule chose à la fois") +
+         piste(yB, 3, 6, 1.4, "Pensée quantique", "or", "trait-quant", OR, true, "plusieurs grilles de lecture à la fois");
+    // Ce qui circule : une seule impulsion pour la pensée macroscopique, cinq en même temps pour la pensée quantique.
+    s += `<circle class="impulsion a" r="6" fill="#fff"/>` + C.map(c => `<circle class="impulsion b" r="4.6" fill="${c}"/>`).join("");
     return s + `</svg>`;
   },
   // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
@@ -255,25 +278,6 @@ const VISUELS = {
     });
     return s + `</svg>`;
   },
-  // La ligne de 0 à 100, et chaque être humain qui vient s'y placer.
-  ligne() {
-    const y = 262, alea = graine(3);
-    let s = `<svg viewBox="0 96 1000 284"><defs><linearGradient id="degrade" x1="0" x2="1"><stop offset="0" stop-color="${ROSE}"/><stop offset="1" stop-color="${OR}"/></linearGradient>` +
-      `<clipPath id="ligne-clip"><rect class="ligne-masque" x="${X0 - 8}" y="${y - 12}" width="0" height="24"/></clipPath></defs>` +
-      `<rect x="${X0}" y="${y - 6}" width="${X1 - X0}" height="12" rx="6" fill="${ENCRE}" opacity=".12" data-a="fondu" style="--t:.1"/>` +
-      `<rect x="${X0}" y="${y - 6}" width="${X1 - X0}" height="12" rx="6" fill="url(#degrade)" clip-path="url(#ligne-clip)"/>`;
-    for (let x = X0 + 8; x <= X1 - 8; x += 11.3) {
-      const v = (x - X0) / (X1 - X0) * 100, nombre = Math.max(1, Math.round(gauss(v, 50, 17, 11.5)));
-      const k = v / 100, couleur = `rgb(${Math.round(255 + (217 - 255) * k)},${Math.round(143 + (181 - 143) * k)},${Math.round(143 + (106 - 143) * k)})`;
-      for (let i = 0; i < nombre; i++)
-        s += `<circle cx="${x.toFixed(1)}" cy="${y - 20 - i * 11.3}" r="4.3" fill="${couleur}" data-a="tombe" style="--t:${(1.9 + alea() * 1.3 + i * .06).toFixed(2)};--h:${-(150 + alea() * 120).toFixed(0)}px"/>`;
-    }
-    s += `<circle class="ligne-curseur" cx="${X0}" cy="${y}" r="11" fill="${ENCRE}"/><text class="ligne-compteur t-mc" x="${X0}" y="${y - 24}" text-anchor="middle" font-size="38">0</text>` +
-      mot(X0, 356, .3, 84, "0", "rose", "start") + mot(X0 + 62, 330, .55, 34, "Déconnecté", "rose", "start") + sous(X0 + 62, 360, .7, "de la réalité", "start") +
-      `<g data-a="zoom" style="--t:1.85">` + `<text x="${X1}" y="356" text-anchor="end" font-size="84" class="t-mc or">100</text></g>` +
-      mot(X1 - 168, 330, 2.1, 34, "Voit la réalité", "or", "end") + sous(X1 - 168, 360, 2.25, "telle qu'elle est", "end");
-    return s + `</svg>`;
-  },
   complot() {
     return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("complot")}${axe()}` +
       mot(px(50), 226, 1.1, 36, "Non-complotistes") +
@@ -282,16 +286,17 @@ const VISUELS = {
   },
   troubles() {
     return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("troubles")}` +
-      `<path class="sur-g" fill="${BLEU}" fill-opacity=".5"/><path class="sur-d" fill="${BLEU}" fill-opacity=".42"/>` +
+      `<path class="sur-g" fill="${BLEU}" fill-opacity=".5"/><path class="sur-d" fill="${BLEU}" fill-opacity=".28"/>` +
       `<path class="sur-ligne" fill="none" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7" stroke-linejoin="round"/>` + axe() +
       mot(px(50), 232, 1.1, 36, "Sans ces troubles") +
       mot(px(0), 380, 1.9, 34, "Déconnectés", "rose", "start") + sous(px(0), 410, 2.05, "de la réalité", "start") +
       mot(px(100), 380, 2.3, 34, "Remettent en cause", "rose", "end") + sous(px(100), 410, 2.45, "leur délire", "end") +
-      mot(px(100), 170, 2.9, 36, "Francs-maçons", "or halo", "end") +
+      mot(px(100), 222, 2.9, 34, "Francs-maçons", "or halo", "end") +
+      `<path d="M${px(93)},231 V259" fill="none" stroke="${OR}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" data-a="fondu" style="--t:3.1"/>` +
       // Ce qui s'ajoute quand les deux grilles sont superposées.
       `<g data-step="1"><text x="${px(50)}" y="194" text-anchor="middle" font-size="27" class="t-mc bleu">Non-complotistes</text>` +
       `<text x="${px(0)}" y="222" font-size="27" class="t-mc bleu halo">Croient tout</text>` +
-      `<text x="${px(100)}" y="130" text-anchor="end" font-size="27" class="t-mc bleu halo">Remettent en question</text>` +
+      `<text x="${px(100)}" y="186" text-anchor="end" font-size="27" class="t-mc bleu halo">Remettent en question</text>` +
       `<g font-size="21"><line x1="${X0}" y1="62" x2="${X0 + 44}" y2="62" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7"/><text x="${X0 + 56}" y="69" class="bleu">Complotisme</text>` +
       `<line x1="${X0}" y1="94" x2="${X0 + 44}" y2="94" stroke="${ENCRE}" stroke-width="3"/><text x="${X0 + 56}" y="101">Troubles</text></g></g></svg>`;
   },
@@ -422,35 +427,19 @@ const SCENES = {
       acquis: 7.05, periode: 1.4, ensemble: true,
     });
   },
-  // L'être humain, un univers. D'abord la conscience se pose sur une étoile à la fois (pensée macroscopique).
-  // Puis les grilles de lecture arrivent toutes ensemble, et toutes les étoiles sont vues en même temps (pensée quantique).
+  // L'être humain, un univers. Une fois les deux curseurs posés, les pensées circulent sur l'échelle :
+  // une seule à la fois vers le conscient macroscopique, plusieurs en même temps vers le conscient quantique.
   univers(el) {
-    const astres = [...el.querySelectorAll(".astre")], { C } = UNIVERS;
-    const DEBUT = 3, PAS = .8, QUANTIQUE = 6.7;
+    const { X, yA, yB } = ECHELLE, a = el.querySelector(".impulsion.a"), b = [...el.querySelectorAll(".impulsion.b")];
+    const DEBUT_A = 5.5, DEBUT_B = 8.1, PERIODE = 2.4, TRAJET = 1.5;
+    const place = (c, x, yy, o) => { c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", yy.toFixed(1)); c.style.opacity = o.toFixed(2); };
+    const avance = (t, debut) => t < debut ? -1 : ((t - debut) % PERIODE) / TRAJET;
+    const voile = u => u < 0 || u > 1 ? 0 : Math.min(1, u / .12, (1 - u) / .12);
     return t => {
-      const fixe = t > 1e5;
-      astres.forEach((a, k) => {
-        let o = 0, couleur = OR;
-        if (fixe) { o = 1; couleur = C[k]; }
-        else if (t >= QUANTIQUE) { o = Math.min(1, (t - QUANTIQUE) / .4) * (.9 + .1 * Math.sin((t - QUANTIQUE) * 2.4)); couleur = C[k]; }
-        else if (t >= DEBUT) { const n = Math.floor((t - DEBUT) / PAS), u = (t - DEBUT) / PAS - n; if (n % astres.length === k) o = Math.min(1, u / .2, (1 - u) / .2); }
-        a.style.opacity = o.toFixed(3); a.style.stroke = couleur;
-      });
+      const fixe = t > 1e5, ua = fixe ? -1 : avance(t, DEBUT_A), ub = fixe ? -1 : avance(t, DEBUT_B);
+      place(a, X[0] + (X[2] - 96 - X[0]) * adoucir(borne(ua)), yA, voile(ua));
+      b.forEach((c, i) => place(c, X[0] + (X[3] - 96 - X[0]) * adoucir(borne(ub)), yB + (i - 2) * 5.5, voile(ub)));
       return !fixe;
-    };
-  },
-  ligne(el) {
-    const masque = el.querySelector(".ligne-masque"), curseur = el.querySelector(".ligne-curseur"), compteur = el.querySelector(".ligne-compteur");
-    let fini = false;
-    return t => {
-      const p = adoucir(borne((t - .4) / 1.45)), x = X0 + (X1 - X0) * p, visible = t < .3 ? 0 : borne(1 - (t - 1.85) / .35);
-      if (fini && p === 1 && visible === 0) return false;
-      masque.setAttribute("width", ((X1 - X0) * p + 16).toFixed(1));
-      curseur.setAttribute("cx", x.toFixed(1)); compteur.setAttribute("x", x.toFixed(1));
-      compteur.textContent = Math.round(p * 100);
-      curseur.style.opacity = compteur.style.opacity = visible.toFixed(2);
-      fini = p === 1 && visible === 0;
-      return true;
     };
   },
   complot: el => sceneCourbe(el, "complot", false),

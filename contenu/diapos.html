@@ -42,32 +42,31 @@
   <section class="slide" data-id="trouble" data-titre="Mon trouble schizo-affectif" data-plan="C" data-u="-0.52" data-v="-0.5">
     <p class="kicker" data-a="monte">Mon trouble</p>
     <div class="vis venn">
-      <svg viewBox="0 0 900 610" role="img" aria-label="Schizophrénie et bipolarité se recouvrent : le trouble schizo-affectif">
+      <svg viewBox="0 0 680 440" role="img" aria-label="Schizophrénie et bipolarité se recouvrent : le trouble schizo-affectif">
         <defs>
-          <clipPath id="clipA"><circle cx="350" cy="270" r="190"/></clipPath>
+          <clipPath id="clipA"><circle cx="224" cy="220" r="200"/></clipPath>
           <radialGradient id="gA" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#7fa6ff" stop-opacity=".30"/><stop offset="1" stop-color="#7fa6ff" stop-opacity=".06"/></radialGradient>
           <radialGradient id="gB" cx=".65" cy=".4" r=".75"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".30"/><stop offset="1" stop-color="#ff8f8f" stop-opacity=".06"/></radialGradient>
         </defs>
         <g data-a="glisse" style="--dx:-190px;--t:.2">
-          <circle cx="350" cy="270" r="190" fill="url(#gA)"/>
-          <circle cx="350" cy="270" r="190" fill="none" stroke="#7fa6ff" stroke-width="3" pathLength="1" data-a="trace" style="--t:.2;--duree:1.3s"/>
-          <text x="245" y="46" text-anchor="middle" class="v-title" fill="#9dbbff">Schizophrénie</text>
-          <text x="255" y="262" text-anchor="middle" class="v-sub">Rapport</text>
-          <text x="255" y="294" text-anchor="middle" class="v-sub">à la réalité</text>
+          <circle cx="224" cy="220" r="200" fill="url(#gA)"/>
+          <circle cx="224" cy="220" r="200" fill="none" stroke="#7fa6ff" stroke-width="3" pathLength="1" data-a="trace" style="--t:.2;--duree:1.3s"/>
+          <text x="140" y="231" text-anchor="middle" class="v-title" fill="#9dbbff">Schizophrénie</text>
         </g>
         <g data-a="glisse" style="--dx:190px;--t:.45">
-          <circle cx="550" cy="270" r="190" fill="url(#gB)"/>
-          <circle cx="550" cy="270" r="190" fill="none" stroke="#ff8f8f" stroke-width="3" pathLength="1" data-a="trace" style="--t:.45;--duree:1.3s"/>
-          <text x="655" y="46" text-anchor="middle" class="v-title" fill="#ffa8a8">Bipolarité</text>
-          <text x="645" y="262" text-anchor="middle" class="v-sub">Phases hautes</text>
-          <text x="645" y="294" text-anchor="middle" class="v-sub">phases basses</text>
+          <circle cx="456" cy="220" r="200" fill="url(#gB)"/>
+          <circle cx="456" cy="220" r="200" fill="none" stroke="#ff8f8f" stroke-width="3" pathLength="1" data-a="trace" style="--t:.45;--duree:1.3s"/>
+          <text x="540" y="231" text-anchor="middle" class="v-title" fill="#ffa8a8">Bipolarité</text>
         </g>
-        <g class="lentille" data-a="zoom" style="transform-box:view-box;transform-origin:450px 270px;--t:1.7">
-          <circle cx="550" cy="270" r="190" clip-path="url(#clipA)" fill="#d9b56a" fill-opacity=".3" stroke="#d9b56a" stroke-width="3.5"/>
+        <g class="lentille" data-a="zoom" style="transform-box:view-box;transform-origin:340px 220px;--t:1.7">
+          <circle cx="456" cy="220" r="200" clip-path="url(#clipA)" fill="#d9b56a" fill-opacity=".3" stroke="#d9b56a" stroke-width="3.5"/>
         </g>
-        <path d="M450,436 V504" fill="none" stroke="#d9b56a" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:2.2;--duree:.5s"/>
-        <g data-a="zoom" style="--t:2.1"><circle cx="450" cy="434" r="7" fill="#d9b56a"/></g>
-        <g data-a="monte" style="--t:2.5"><text x="450" y="574" text-anchor="middle" class="v-mid">Schizo-affectif</text></g>
+        <!-- Le nom du trouble, dans la zone commune : Schizo, le tiret, affectif. -->
+        <g data-a="monte" style="--t:2.2">
+          <text x="340" y="194" text-anchor="middle" class="v-mid">Schizo</text>
+          <path d="M330,217 H350" fill="none" stroke="#f3d28e" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="340" y="264" text-anchor="middle" class="v-mid">affectif</text>
+        </g>
       </svg>
     </div>
   </section>
@@ -100,20 +99,14 @@
     </ul>
   </section>
 
-  <!-- D. La ligne -->
-  <section class="slide" data-id="ligne" data-titre="Une ligne de 0 à 100" data-plan="D" data-u="-1" data-v="0">
-    <p class="kicker" data-a="monte">Chaque être humain</p>
-    <h2 data-lettres style="--t:.1">Une ligne de 0 à 100</h2>
-    <div class="vis" data-visuel="ligne"></div>
-  </section>
-
-  <section class="slide" data-id="complot" data-titre="Grille 1 : le complotisme" data-plan="D" data-u="0" data-v="0">
+  <!-- D. Les deux grilles de lecture, sur une ligne de 0 à 100 -->
+  <section class="slide" data-id="complot" data-titre="Grille 1 : le complotisme" data-plan="D" data-u="-0.52" data-v="0">
     <p class="kicker" data-a="monte">Grille 1</p>
     <h2 data-lettres style="--t:.1">Le complotisme</h2>
     <div class="vis chart" data-visuel="complot"></div>
   </section>
 
-  <section class="slide" data-id="troubles" data-titre="Grille 2 : les troubles" data-plan="D" data-u="1" data-v="0"
+  <section class="slide" data-id="troubles" data-titre="Grille 2 : les troubles" data-plan="D" data-u="0.52" data-v="0"
            data-etapes="Les deux grilles superposées : une corrélation ?">
     <div class="tetes">
       <div class="tete" data-step="0" data-fin="0">

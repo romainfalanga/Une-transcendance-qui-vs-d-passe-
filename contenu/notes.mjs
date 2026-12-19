@@ -24,6 +24,7 @@ export default {
     "Point 1 · l'information | un prix en réduction",
     "Point 2 · le mécanisme | le lien qui fait que la personne a le biais · la porte-au-nez · 1 → 2",
     "Prise de conscience | elle conscientise le point 2 · un troisième point apparaît · plus loin · relié au deuxième",
+    "Rejet | du coup · rejet de tout ce qui a un prix en réduction",
     "Automatique | dès qu'elle voit le mécanisme · 1 → 2 → 3 · sans y penser",
     "À force de répéter | le même schéma · la connexion devient instinctive",
     "Transition | pareil pour moi · avec toutes mes grilles de lecture"
@@ -40,12 +41,13 @@ export default {
   ],
   univers: [
     "Une autre grille de lecture | la même idée · vue autrement · pour visualiser la superposition",
-    "L'être humain | un univers",
+    "L'être humain | un univers · une échelle",
     "L'inconscient | l'univers entier",
     "Le subconscient | une galaxie · la conscience est dedans",
-    "La conscience | échelle macroscopique · une étoile · un système stellaire · ou plusieurs systèmes stellaires",
-    "Macroscopique | censée rester à cette échelle · une seule chose à la fois",
-    "Quantique | au lieu du macroscopique · plusieurs grilles de lecture · de la même galaxie · simultanément"
+    "Pensée macroscopique | la pensée normale · classique · va de l'inconscient au conscient · le conscient est dans le macroscopique · une étoile · un système stellaire · ou plusieurs",
+    "Une seule chose à la fois | la pensée macroscopique",
+    "Pensée quantique | le conscient est dans le quantique · plusieurs grilles de lecture de la même galaxie · simultanément",
+    "Les deux superposées | la même échelle · le conscient n'est pas au même endroit"
   ],
   trouble: [
     "Schizo-affectif | mon trouble · un mélange des deux",
@@ -76,14 +78,10 @@ export default {
     "Pas le délire | l'avantage, c'est la cohérence · pas le délire lui-même",
     "Superposition | grilles de lecture · plusieurs en même temps"
   ],
-  ligne: [
-    "Une ligne | de 0 à 100 · capacité à voir la réalité telle qu'elle est",
-    "0 | l'humain le plus déconnecté de la réalité · la pire capacité à la percevoir",
-    "100 | l'humain qui voit le mieux la réalité · par rapport à tous les humains",
-    "Chaque être humain | quelque part sur cette ligne",
-    "Suite | deux grilles de lecture · sur cette même ligne"
-  ],
   complot: [
+    "La ligne | de 0 à 100 · chaque être humain quelque part dessus",
+    "0 | l'humain le plus déconnecté de la réalité",
+    "100 | l'humain qui voit le mieux la réalité telle qu'elle est",
     "Grille 1 | le complotisme · une seule vague · trois couches",
     "À gauche | complotistes · ne vérifient pas leurs variables · croient tout · ne remettent rien en question · totalement déconnectés",
     "Au milieu | non-complotistes · vague gigantesque · beaucoup plus nombreux",
@@ -92,10 +90,10 @@ export default {
   ],
   troubles: [
     "Grille 2 | schizophrénie · bipolarité · schizo-affectif · même ligne",
-    "À gauche | totalement déconnectés de la réalité · bosse près de 0",
+    "À gauche | totalement déconnectés de la réalité · bosse près de 0 · les plus nombreux parmi ceux qui ont ces troubles",
     "Au milieu | ceux qui n'ont pas ces troubles · la grande vague",
     "À droite · petite couche | ont le trouble · remettent en question leur délire et leur perception · peu atteignent ce niveau",
-    "À droite · grande couche | francs-maçons · beaucoup plus nombreux",
+    "À droite · couche jaune | francs-maçons · plus nombreux que la petite couche",
     "Clic suivant | les deux grilles se superposent"
   ],
   "troubles-2": [
