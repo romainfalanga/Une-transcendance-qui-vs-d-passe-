@@ -31,12 +31,6 @@ export default {
     "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience",
     "Suite | comment ma pensée a glissé · un biais que j'ai imaginé"
   ],
-  hyperconscience: [
-    "Ma dernière hospitalisation | très courte · 2 jours · du 26 au 27 novembre 2025",
-    "Les mots du psychiatre | une sorte d'hyperconscience du trouble · peu habituelle",
-    "Sur la photo | ses observations · le passage surligné · mon nom et le lieu sont masqués",
-    "Lien | plus on est conscient de son trouble · plus on limite le négatif · la diapo d'avant"
-  ],
   anticontrole: [
     "Un biais que j'ai imaginé | mon idée · selon moi",
     "Pour qui | surtout · besoin de contrôle",

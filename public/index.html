@@ -190,20 +190,6 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .lignes small { font-family: var(--sans); font-size: .42em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3em; }
   .embleme { position: absolute; left: 50%; top: 50%; width: 34em; height: 34em; margin: -17em 0 0 -17em; z-index: -1; opacity: .2; overflow: visible; }
 
-  /* ---------- Le document (ma dernière hospitalisation) ----------
-     La photo, puis un cadre doré autour de la phrase clé, puis cette phrase agrandie comme sous une loupe. */
-  .doc { position: relative; width: 56em; max-width: 100%; margin-top: .4em; }
-  .doc img, .loupe img { display: block; width: 100%; height: auto; }
-  .doc img { border-radius: .4em; box-shadow: 0 .8em 2.6em rgba(0,0,0,.6); }
-  .repere { position: absolute; left: 52%; top: 34.8%; width: 35.8%; height: 8.3%; transform: rotate(-.6deg); border: .16em solid var(--gold); border-radius: .35em; box-shadow: 0 0 1em rgba(217,181,106,.7); }
-  .loupe { position: relative; width: 50em; max-width: 94%; margin-top: .8em; border: .18em solid var(--gold); border-radius: .5em; overflow: hidden;
-    box-shadow: 0 .7em 2.4em rgba(0,0,0,.7), 0 0 1.8em rgba(217,181,106,.4); }
-  /* Si la photo n'a pas pu être chargée, la diapo montre la phrase en toutes lettres à la place. */
-  .citation { display: none; font-family: var(--titre); font-size: 3.2em; line-height: 1.15; color: var(--gold); margin-top: .6em; }
-  .citation small { display: block; font-family: var(--sans); font-size: .36em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .9em; }
-  .s-doc:has(img:not([src])) :is(.doc, .loupe) { display: none; }
-  .s-doc:has(img:not([src])) .citation { display: block; }
-
   /* ---------- L'escape game ---------- */
   .s-jeu .precision { font-size: 1.5em; color: var(--ink); }
   .jeu { display: flex; align-items: center; justify-content: center; gap: 5.5em; margin-top: 1em; }
@@ -239,7 +225,6 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait .duel .issue { font-size: 1.7em; }
   body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
   body.portrait .lignes { font-size: 2.2em; }
-  body.portrait .loupe { max-width: 100%; margin-top: 1.2em; }
   body.portrait .jeu { flex-direction: column; gap: 2.2em; }
   body.portrait .jeu-mots { text-align: center; font-size: 2.5em; }
   body.portrait .qr { width: 17em; }

@@ -42,15 +42,15 @@ Un lien de la forme `https://…/#code=XXXXXX` ouvre la page avec le code déjà
 
 ## Les images privées
 
-Ce dépôt est lisible par tout le monde. La photo d'un document personnel n'y est donc pas : elle est gardée dans le
+Ce dépôt est lisible par tout le monde. Une image personnelle n'y a donc pas sa place : elle se garde dans le
 stockage du site, et le serveur la glisse dans les diapos seulement après avoir vérifié le code d'accès.
-Elle n'a aucune adresse publique.
+Elle n'a aucune adresse publique. Aucune diapo ne se sert d'une image privée pour l'instant.
 
 - Dans `contenu/diapos.html`, une image privée s'écrit `<img data-image="nom" alt="…">`.
 - Pour la déposer ou la remplacer : `curl -X PUT -H "x-cle: <code de régie>" -H "content-type: image/jpeg" --data-binary @photo.jpg "https://…/api/image?nom=nom"`.
   `GET /api/image` donne la liste des images déposées, `DELETE /api/image?nom=nom` en retire une.
 - Avant de déposer une photo, masquer ce qui ne doit pas se voir directement dans l'image (les pixels sont remplacés, pas recouverts par la page).
-- Si une image manque, la diapo « Ma dernière hospitalisation » affiche la phrase en toutes lettres à la place.
+- Si une image manque, la balise reste sans image : prévoir dans la diapo de quoi la remplacer.
 
 ## Modifier une diapo
 
