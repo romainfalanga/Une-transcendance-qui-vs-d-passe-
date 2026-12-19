@@ -105,8 +105,6 @@
   @keyframes flotte { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
   @keyframes tourne { from { transform: rotate(var(--r0, 0deg)); } to { transform: rotate(calc(var(--r0, 0deg) + 360deg)); } }
   @keyframes onde { from { transform: scale(.25); opacity: .55; } to { transform: scale(7.5); opacity: 0; } }
-  @keyframes scintille { from { opacity: .35; } to { opacity: 1; } }
-  @keyframes defile { from { transform: translateX(0); } to { transform: translateX(-1000px); } }
   @keyframes lueur { from { filter: drop-shadow(0 0 0 rgba(217,181,106,0)); } to { filter: drop-shadow(0 0 14px rgba(217,181,106,.75)); } }
   @keyframes lueur-verte { from { filter: drop-shadow(0 0 0 rgba(143,220,180,0)); } to { filter: drop-shadow(0 0 14px rgba(143,220,180,.7)); } }
 
@@ -130,16 +128,8 @@
   .source { margin-top: .9em; font-size: 1.1em; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 
   /* ---------- Mots-clés en colonnes ---------- */
-  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; width: 68em; max-width: 100%; margin-top: 1.2em; }
-  .trio .mc { font-size: 3em; line-height: 1.05; }
-  .trio .sous { margin-top: .35em; }
   .duo-mots { margin-top: .9em; font-family: var(--titre); font-size: 2.3em; display: flex; gap: .7em; align-items: baseline; justify-content: center; }
   .duo-mots i { font-style: normal; color: var(--gold); font-size: .9em; }
-
-  /* ---------- Ondes (musiques) ---------- */
-  .ondes { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .ondes svg { overflow: hidden; }
-  .ondes .defile { animation: defile var(--v, 40s) linear infinite; }
 
   /* ---------- Le biais de l'anti-contrôle ---------- */
   .puces { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .55em .7em; margin-top: 1em; }
@@ -161,9 +151,6 @@
 
   /* ---------- Courbes ---------- */
   .chart { width: 68em; max-width: 100%; }
-  .tetes { display: grid; justify-items: center; }
-  .tete { grid-area: 1 / 1; }
-  .tete .sous { margin-top: -.9em; margin-bottom: .6em; letter-spacing: .04em; }
 
   /* ---------- Le procédé ---------- */
   .superposer { position: relative; isolation: isolate; font-family: var(--titre); font-size: 8.5em; line-height: 1; }
@@ -188,9 +175,7 @@
   .duel .issue small { display: block; font-family: var(--sans); font-size: .42em; color: var(--muted); margin-top: .4em; }
   .duel .fl { font-family: var(--sans); font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); justify-self: center; }
 
-  /* ---------- Escape game et conclusion ---------- */
-  .fond { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; }
-  .fond .etoile { animation: scintille var(--v, 3s) ease-in-out infinite alternate; }
+  /* ---------- Conclusion ---------- */
   .merci { font-family: var(--titre); font-size: 7.5em; line-height: 1; color: var(--gold); margin-top: .35em; text-shadow: 0 0 .3em #0a0d1a; }
   .lignes { display: flex; flex-direction: column; gap: .7em; text-shadow: 0 0 .5em #0a0d1a, 0 0 .25em #0a0d1a; font-family: var(--titre); font-size: 2.9em; line-height: 1.1; }
   .lignes small { font-family: var(--sans); font-size: .42em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3em; }
@@ -203,8 +188,6 @@
   body.portrait .grand { font-size: 4.6em; }
   body.portrait .superposer { font-size: 4.6em; }
   body.portrait .merci { font-size: 5.5em; }
-  body.portrait .trio .mc { font-size: 2em; }
-  body.portrait .trio .sous { font-size: 1em; }
   body.portrait .duel { column-gap: 1em; }
   body.portrait .duel h3 { font-size: 1.5em; }
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }

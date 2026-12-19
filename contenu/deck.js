@@ -63,22 +63,17 @@ function axe() {
 }
 // Les couches d'une grille : [fonction, couleur, opacité, départ en secondes, durée, rebond].
 const COUCHES = {
-  complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]],
-  troubles: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(58), ROSE, .8, 1.6, 1, 1], [droite(7), ROSE, .78, 2, 1, 1], [droite(19), OR, .75, 2.5, 1.1, 1]]
+  complot: [[cloche, GRIS, .22, .35, 1.4, 0], [gauche(38), BLEU, .72, 1.6, 1, 1], [droite(38), BLEU, .72, 2, 1, 1]]
 };
 const corpsCourbe = nom => COUCHES[nom].map((c, k) => `<path data-couche="${k}" fill="${c[1]}" fill-opacity="${c[2]}"/>`).join("") +
   `<path class="contour" fill="none" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
 // La vague gonfle depuis la ligne, couche après couche. La scène renvoie true tant qu'elle bouge.
-function sceneCourbe(el, nom, superposee) {
+function sceneCourbe(el, nom) {
   const couches = COUCHES[nom], aires = couches.map((c, k) => el.querySelector(`[data-couche="${k}"]`)), contour = el.querySelector(".contour");
-  const sur = superposee && { ligne: el.querySelector(".sur-ligne"), g: el.querySelector(".sur-g"), d: el.querySelector(".sur-d") };
-  const base = XS.map(cloche), bosseG = XS.map(gauche(38)), bosseD = XS.map(droite(38));
   let derniere = "";
-  return (t, n, tn) => {
+  return t => {
     const f = couches.map(c => { const u = borne((t - c[3]) / c[4]); return c[5] ? rebond(u) : sortie(u); });
-    // Au clic suivant, la grille du complotisme vient se poser par-dessus.
-    const avance = sur && n >= 1 ? adoucir(borne((tn - .2) / 1.7)) : 0, pousse = sur && n >= 1 ? rebond(borne((tn - .9) / 1.1)) : 0;
-    const cle = f.join() + "|" + avance + "|" + pousse;
+    const cle = f.join();
     if (cle === derniere) return false;
     derniere = cle;
     let bas = XS.map(() => 0);
@@ -88,12 +83,6 @@ function sceneCourbe(el, nom, superposee) {
       bas = haut;
     });
     contour.setAttribute("d", trait(bas));
-    if (sur) {
-      sur.g.setAttribute("d", surface(base, XS.map((x, i) => base[i] + bosseG[i] * pousse)));
-      sur.d.setAttribute("d", surface(base, XS.map((x, i) => base[i] + bosseD[i] * pousse)));
-      sur.ligne.setAttribute("d", avance > 0 ? trait(XS.map((x, i) => base[i] + (bosseG[i] + bosseD[i]) * pousse), Math.max(2, Math.round(XS.length * avance))) : "");
-      sur.ligne.style.opacity = sur.g.style.opacity = sur.d.style.opacity = avance > 0 ? 1 : 0;
-    }
     return true;
   };
 }
@@ -259,30 +248,59 @@ const VISUELS = {
     s += `<circle class="impulsion a" r="6" fill="#fff"/>` + C.map(c => `<circle class="impulsion b" r="4.6" fill="${c}"/>`).join("");
     return s + `</svg>`;
   },
-  // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
-  ondes() {
-    const alea = graine(11), C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
-    const onde = (amp, f1, f2, ph) => { let d = ""; for (let x = 0; x <= 2000; x += 8) d += `${x ? "L" : "M"}${x},${(110 + amp * Math.sin(2 * Math.PI * f1 * x / 1000 + ph) + amp * .4 * Math.sin(2 * Math.PI * f2 * x / 1000 + ph * 2)).toFixed(1)}`; return d; };
-    let s = `<svg viewBox="0 0 1000 220">`;
-    const lot = (nombre, t, epaisseur, opacite, ampMin, ampMax) => {
-      for (let k = 0; k < nombre; k++) {
-        const c = C[Math.floor(alea() * C.length)], amp = ampMin + alea() * (ampMax - ampMin), f1 = 1 + Math.floor(alea() * 3), f2 = 3 + Math.floor(alea() * 4);
-        s += `<g class="defile" style="--v:${(26 + alea() * 34).toFixed(0)}s"><path d="${onde(amp, f1, f2, alea() * 6.28)}" fill="none" stroke="${c}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" pathLength="1" data-a="trace" style="--t:${(t + k * .09).toFixed(2)};--duree:2.2s"/></g>`;
+  // Mes équassons : équation + chanson. Une feuille, c'est un texte ou des paroles, et la pile monte en trois temps.
+  // 1. Mes paroles, superposées sur des textes religieux et sur des musiques d'autres artistes.
+  // 2. L'équation : je reprends ces paroles sur la même instrumentale et je réécris par-dessus.
+  // 3. Je superpose les superpositions.
+  // La ligne ondulée sous la pile, c'est l'instrumentale : elle ne change pas.
+  equassons() {
+    const alea = graine(17), f = v => v.toFixed(1);
+    const cx = 240, yBase = 296, PAS = 24, A = 118, B = 72, PENTE = .45, PLAT = .55, bord = B * PLAT;
+    const pt = (x, y) => `${f(x - PENTE * y)},${f(PLAT * y)}`;
+    // Une feuille vue en biais. ecrit : le moment où ses lignes commencent à s'écrire, une à une.
+    const feuille = (k, couleur, t, ecrit) => {
+      let lignes = "";
+      for (let i = 0; i < 4; i++) {
+        const y = -42 + i * 28, fin = -15 + alea() * 105;
+        lignes += `<path d="M${pt(-92, y)} L${pt(fin, y)}"` + (ecrit ? ` pathLength="1" data-a="trace" style="--t:${(ecrit + i * .3).toFixed(2)};--duree:.45s"` : "") + `/>`;
       }
+      return `<g transform="translate(${cx} ${yBase - k * PAS})"><g data-a="tombe" style="--t:${t};--h:-120px">` +
+        `<path d="M${pt(-A, -B)} L${pt(A, -B)} L${pt(A, B)} L${pt(-A, B)} Z" fill="#10142b" fill-opacity=".94" stroke="${couleur}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<g fill="none" stroke="${couleur}" stroke-width="4.5" stroke-linecap="round" stroke-opacity=".85">${lignes}</g></g></g>`;
     };
-    lot(2, .4, 3.2, 1, 46, 62); lot(4, 1.2, 2.2, .85, 30, 74); lot(9, 2, 1.3, .6, 20, 88);
-    return s + `</svg>`;
-  },
-  // Contrôler son trouble : quatre étapes reliées par une ligne.
-  etapes() {
-    const E = [["Comprendre", "le fonctionnement"], ["Repérer", "ce qui déclenche"], ["Limiter", "le négatif"], ["Garder", "le positif"]];
-    let s = `<svg viewBox="0 0 1000 300"><path d="M125,84 H875" stroke="${ENCRE}" stroke-opacity=".35" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:.45;--duree:2s"/>`;
-    E.forEach(([m, d], i) => {
-      const x = 125 + i * 250, t = .5 + i * .6, fin = i === 3;
-      s += `<g transform="translate(${x} 84)"><g data-a="zoom" style="--t:${t}"><circle r="50" fill="${fin ? OR : "#141936"}" stroke="${fin ? OR : ENCRE}" stroke-opacity="${fin ? 1 : .6}" stroke-width="2.5"/>` +
-           `<text y="18" text-anchor="middle" font-size="52" class="t-mc" style="fill:${fin ? "#1a1405" : OR}">${i + 1}</text></g></g>` +
-           mot(x, 210, t + .15, 46, m, fin ? "or" : "") + sous(x, 246, t + .3, d);
-    });
+    // À gauche de la pile, le numéro du temps auquel appartiennent les feuilles k1 à k2.
+    const repere = (k1, k2, haut, n, couleur, t) => {
+      const y1 = yBase - k1 * PAS + bord, y2 = yBase - k2 * PAS + (haut ? -bord : bord - PAS), x = cx - A - PENTE * B - 16;
+      return `<path d="M${f(x)},${f(y1 - 3)} h-9 V${f(y2 + 3)} h9" fill="none" stroke="${couleur}" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.5s"/>` +
+        `<text x="${f(x - 27)}" y="${f((y1 + y2) / 2 + 9)}" text-anchor="middle" font-size="26" class="t-mc" data-a="fondu" style="--t:${t};fill:${couleur}">${n}</text>`;
+    };
+    // À droite, le même numéro dans un rond, devant le mot-clé.
+    const xRond = 500, xMot = 536;
+    const rond = (y, n, couleur, t) => `<g transform="translate(${xRond} ${y - 14})"><g data-a="zoom" style="--t:${t}"><circle r="21" fill="#141936" stroke="${couleur}" stroke-width="2.5"/>` +
+      `<text y="9.5" text-anchor="middle" font-size="27" class="t-mc" style="fill:${couleur}">${n}</text></g></g>`;
+    const teinte = (couleur, txt) => `<tspan style="fill:${couleur}">${txt}</tspan>`;
+    let s = `<svg viewBox="0 0 1000 420">`;
+    // L'instrumentale.
+    let onde = "";
+    for (let x = -150; x <= 150; x += 5) onde += `${x === -150 ? "M" : "L"}${cx + x},${f(yBase + 70 + 10 * Math.sin(x / 150 * Math.PI * 5) * (.55 + .45 * Math.sin(x / 150 * Math.PI * 1.5 + 1)))}`;
+    s += `<path d="${onde}" fill="none" stroke="${ENCRE}" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:.3;--duree:1.2s"/>` +
+      sous(cx, yBase + 106, .6, "l'instrumentale", "middle", 20);
+    // La pile, qui se met à luire une fois complète.
+    s += `<g class="eclat" style="--t:8.6">` +
+      feuille(0, BLEU, 1.5) + feuille(1, VIOLET, 1.9) + feuille(2, OR, 2.5) +
+      feuille(3, ROSE, 4.4, 5) +
+      feuille(4, VERT, 7) + feuille(5, BLEU, 7.2) + feuille(6, VIOLET, 7.4) + feuille(7, OR, 7.6) + `</g>` +
+      repere(0, 2, false, 1, ENCRE, 2.9) + repere(3, 3, false, 2, ROSE, 4.9) + repere(4, 7, true, 3, OR, 8);
+    // Les trois temps.
+    s += rond(56, 1, ENCRE, .7) + mot(xMot, 56, .8, 42, "Superposer", "", "start") +
+      sous(xMot, 90, 1, teinte(OR, "mes paroles"), "start", 23) +
+      sous(xMot, 118, 1.15, "sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
+      sous(xMot, 146, 1.3, "et sur des " + teinte(VIOLET, "musiques d'autres artistes"), "start", 23) +
+      rond(210, 2, ROSE, 3.6) + mot(xMot, 210, 3.7, 42, "L'équation", "", "start") +
+      sous(xMot, 244, 3.9, "je reprends ces paroles", "start", 23) +
+      sous(xMot, 272, 4.05, "sur la même instrumentale", "start", 23) +
+      sous(xMot, 300, 4.2, "et je " + teinte(ROSE, "réécris par-dessus"), "start", 23) +
+      rond(362, 3, OR, 6.6) + mot(xMot, 362, 6.7, 42, "Superposer", "or", "start") + mot(xMot, 406, 6.85, 42, "les superpositions", "or", "start");
     return s + `</svg>`;
   },
   // Comprendre son trouble. Tant qu'on n'en a pas conscience, on a tout le négatif et tout le positif.
@@ -344,22 +362,6 @@ const VISUELS = {
       mot(px(0), 380, 1.9, 34, "Croient tout", "bleu", "start") + sous(px(0), 410, 2.05, "sans vérifier", "start") +
       mot(px(100), 380, 2.3, 34, "Remettent en question", "bleu", "end") + sous(px(100), 410, 2.45, "et approfondissent", "end") + `</svg>`;
   },
-  troubles() {
-    return `<svg viewBox="0 36 ${W} 392">${corpsCourbe("troubles")}` +
-      `<path class="sur-g" fill="${BLEU}" fill-opacity=".5"/><path class="sur-d" fill="${BLEU}" fill-opacity=".28"/>` +
-      `<path class="sur-ligne" fill="none" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7" stroke-linejoin="round"/>` + axe() +
-      mot(px(50), 232, 1.1, 36, "Sans ces troubles") +
-      mot(px(0), 380, 1.9, 34, "Déconnectés", "rose", "start") + sous(px(0), 410, 2.05, "de la réalité", "start") +
-      mot(px(100), 380, 2.3, 34, "Remettent en cause", "rose", "end") + sous(px(100), 410, 2.45, "leur délire", "end") +
-      mot(px(100), 222, 2.9, 34, "Francs-maçons", "or halo", "end") +
-      `<path d="M${px(93)},231 V259" fill="none" stroke="${OR}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" data-a="fondu" style="--t:3.1"/>` +
-      // Ce qui s'ajoute quand les deux grilles sont superposées.
-      `<g data-step="1"><text x="${px(50)}" y="194" text-anchor="middle" font-size="27" class="t-mc bleu">Non-complotistes</text>` +
-      `<text x="${px(0)}" y="222" font-size="27" class="t-mc bleu halo">Croient tout</text>` +
-      `<text x="${px(100)}" y="186" text-anchor="end" font-size="27" class="t-mc bleu halo">Remettent en question</text>` +
-      `<g font-size="21"><line x1="${X0}" y1="62" x2="${X0 + 44}" y2="62" stroke="${BLEU}" stroke-width="3.5" stroke-dasharray="10 7"/><text x="${X0 + 56}" y="69" class="bleu">Complotisme</text>` +
-      `<line x1="${X0}" y1="94" x2="${X0 + 44}" y2="94" stroke="${ENCRE}" stroke-width="3"/><text x="${X0 + 56}" y="101">Troubles</text></g></g></svg>`;
-  },
   // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre.
   motifs() {
     const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
@@ -373,25 +375,6 @@ const VISUELS = {
       mot(230, 352, 1.2, 44, "Francs-maçons") +
       mot(770, 308, 1.4, 36, "Schizo-affectifs") + mot(770, 352, 1.5, 36, "Bipolaires") + mot(770, 396, 1.6, 36, "Schizophrènes");
     return s + `</svg>`;
-  },
-  // Des signes partout, que l'on relie entre eux.
-  constellation() {
-    const alea = graine(29), P = [];
-    while (P.length < 34) { const x = 40 + alea() * 1200, y = 30 + alea() * 660; if (x > 70 && x < 1210 && y > 225 && y < 495) continue; if (P.every(p => Math.hypot(p[0] - x, p[1] - y) > 85)) P.push([x, y]); }
-    let liens = "", points = "";
-    const faits = new Set();
-    P.forEach((p, i) => {
-      const proches = P.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(v => v[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 2);
-      const t = 1 + Math.hypot(p[0] - 640, p[1] - 360) / 420;
-      for (const [, j] of proches) {
-        const cle = Math.min(i, j) + "-" + Math.max(i, j);
-        if (faits.has(cle)) continue;
-        faits.add(cle);
-        liens += `<line x1="${p[0].toFixed(0)}" y1="${p[1].toFixed(0)}" x2="${P[j][0].toFixed(0)}" y2="${P[j][1].toFixed(0)}" stroke="${OR}" stroke-opacity=".3" stroke-width="1.2" pathLength="1" data-a="trace" style="--t:${(t + .5).toFixed(2)};--duree:1.3s"/>`;
-      }
-      points += `<g data-a="zoom" class="centre" style="--t:${(t - .7).toFixed(2)}"><circle class="etoile" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${(2.2 + alea() * 2.6).toFixed(1)}" fill="${alea() < .35 ? OR : ENCRE}" style="--v:${(1.6 + alea() * 2.6).toFixed(1)}s"/></g>`;
-    });
-    return liens + points;
   },
   // Pour finir : toutes les grilles réunies en une seule figure.
   embleme() {
@@ -549,8 +532,7 @@ const SCENES = {
       return !fixe;
     };
   },
-  complot: el => sceneCourbe(el, "complot", false),
-  troubles: el => sceneCourbe(el, "troubles", true),
+  complot: el => sceneCourbe(el, "complot"),
   // Pendant « Superposer », de nouvelles grilles viennent se superposer dans l'espace, coup sur coup.
   procede() {
     return t => {

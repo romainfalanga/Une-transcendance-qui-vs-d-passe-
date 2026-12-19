@@ -49,7 +49,7 @@ Un clic fait passer à la diapo suivante, et tout ce qu'elle contient s'anime to
 - `data-lettres` fait arriver un titre lettre par lettre.
 - `data-visuel="…"` désigne un dessin construit dans `contenu/deck.js`.
 
-Seule la diapo des troubles a une deuxième vue (`data-step="1"`) : un clic de plus superpose la courbe du complotisme.
+Une diapo peut avoir une deuxième vue : les éléments marqués `data-step="1"` n'apparaissent qu'au clic suivant. Aucune diapo ne s'en sert pour l'instant.
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
 

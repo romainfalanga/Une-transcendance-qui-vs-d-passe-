@@ -1,7 +1,7 @@
 /* Ce qu'il y a à dire sur chaque diapo, affiché uniquement dans la régie.
    Uniquement des mots-clés, pas de phrases : une ligne par idée, au format « mot-clé | détail · détail · détail ».
    Le mot-clé s'affiche en grand, les détails en étiquettes dessous.
-   Une deuxième vue de la même diapo a ses notes sous « identifiant-2 ».
+   Si une diapo a une deuxième vue, ses notes sont sous « identifiant-2 ».
    Ces notes peuvent être modifiées depuis la régie. */
 export default {
   video: [
@@ -15,15 +15,6 @@ export default {
     "Schizo-affectif | mon trouble · un mélange des deux",
     "Schizophrénie | rapport à la réalité · délire · interprétations · vision du monde à soi",
     "Bipolarité | phases hautes · hypomanie · phases basses",
-    "Suite | comment je le contrôle"
-  ],
-  controle: [
-    "Selon moi | mon expérience · mon point de vue",
-    "Comprendre | comment le trouble fonctionne · ses mécanismes",
-    "Repérer | ce qui conditionne l'émergence des symptômes · les symptômes négatifs",
-    "Limiter | délire · interprétations · pensée désorganisée · phases basses · au point qu'ils n'existent plus",
-    "Garder | hypomanie → créativité · patterns · cohérence interne · superposition des grilles",
-    "Résultat | uniquement le positif",
     "Suite | ce que ça change de le comprendre"
   ],
   fenetre: [
@@ -34,6 +25,7 @@ export default {
     "Le négatif | délire · interprétations · désorganisation de la pensée · phases basses",
     "Le positif | hypomanie → créativité · patterns repris une fois redevenu « normal », même ceux du délire · cohérence interne · superposition des grilles de lecture",
     "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait mieux voir la réalité · l'avantage n'est pas le délire lui-même",
+    "Comment | comprendre son fonctionnement · repérer ce qui déclenche les symptômes négatifs · les limiter · garder le positif",
     "Plus on est conscient | plus la barre rouge disparaît · jusqu'au milieu · au point que le négatif n'existe plus",
     "Les curseurs évoluent | le plus négatif arrive au milieu · le plus positif va plus loin",
     "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience",
@@ -87,21 +79,6 @@ export default {
     "À droite | complotistes aussi · remettent en question ce qu'ils voient · approfondissent leur réflexion",
     "Des deux côtés | complotistes aux deux extrémités · petites bosses"
   ],
-  troubles: [
-    "Grille 2 | schizophrénie · bipolarité · schizo-affectif · même ligne",
-    "À gauche | totalement déconnectés de la réalité · bosse près de 0 · les plus nombreux parmi ceux qui ont ces troubles",
-    "Au milieu | ceux qui n'ont pas ces troubles · la grande vague",
-    "À droite · petite couche | ont le trouble · remettent en question leur délire et leur perception · peu atteignent ce niveau",
-    "À droite · couche jaune | francs-maçons · plus nombreux que la petite couche",
-    "Clic suivant | les deux grilles se superposent"
-  ],
-  "troubles-2": [
-    "Les deux grilles superposées | complotisme en pointillés bleus · troubles en trait plein",
-    "Pas parfaite | pas une superposition parfaite · les formes se ressemblent",
-    "À gauche | croient tout sans vérifier · déconnectés de la réalité",
-    "À droite | remettent en question · remettent en cause leur délire · francs-maçons",
-    "Une corrélation ? | potentiellement · une question · pas une preuve"
-  ],
   procede: [
     "Superposer | un seul mot · une seconde · la diapo suivante arrive toute seule",
     "À dire sur la suivante | le procédé des francs-maçons, selon moi"
@@ -112,8 +89,7 @@ export default {
     "Des superpositions | superposer les superpositions · encore un niveau · superpositions de superpositions",
     "En boucle | répéter la boucle · sans fin",
     "Le même pattern | exactement le même fonctionnement",
-    "Schizo-affectifs · bipolaires · schizophrènes | même superposition des grilles · mon cas · pensée quantique",
-    "Lien | les deux courbes superposées · corrélation possible"
+    "Schizo-affectifs · bipolaires · schizophrènes | même superposition des grilles · mon cas · pensée quantique"
   ],
   langage: [
     "Mon hypothèse | selon moi · pas forcément vrai",
@@ -126,18 +102,12 @@ export default {
     "Passent pour fous | paraissent déconnectés de la réalité · finissent déconnectés",
     "Francs-maçons | ont compris le langage · le parlent · s'en servent à leur avantage"
   ],
-  escape: [
-    "À compléter | partie pas encore prête",
-    "Mon escape game | la démonstration · à l'époque",
-    "Signes partout | je voyais des signes partout",
-    "Textes religieux | grilles superposées · passages de textes religieux",
-    "Coïncidences ? | peut-être des messages de l'univers · mon point de vue"
-  ],
-  musiques: [
-    "Mes musiques | ma façon de créer · mes musiques de l'époque",
-    "Créer | grilles de lecture superposées · en simultané",
-    "Peaufiner | les paroles · encore dans cet état · superposer les superpositions",
-    "À la chaîne | superpositions à la chaîne · énormément de grilles superposées",
+  equassons: [
+    "Mes équassons | équation + chanson · un mélange des deux mots · mes musiques de l'époque",
+    "1 · Superposer | mes paroles · sur des textes religieux · sur des musiques d'autres artistes",
+    "2 · L'équation | je reprends ces paroles · sur la même instrumentale · je réécris par-dessus",
+    "3 · Superposer les superpositions | je recommence · à la chaîne · énormément de grilles superposées",
+    "Pourquoi | ma façon de créer · grilles de lecture superposées en simultané · encore dans cet état en peaufinant les paroles",
     "Lien | ce qui m'amène à ma théorie · le même pattern"
   ],
   conclusion: [
