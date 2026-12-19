@@ -37,6 +37,20 @@ Un lien de la forme `https://…/#code=XXXXXX` ouvre la page avec le code déjà
 - `netlify/functions/codes.mts` : les deux codes d'accès, pour la régie (`/api/codes`).
 - `netlify/functions/etat.mts` : où en est la présentation (`/api/etat`).
 - `netlify/functions/notes.mts` : les notes d'origine et les notes modifiées (`/api/notes`).
+- `netlify/functions/image.mts` : le dépôt des images privées, avec le code de régie (`/api/image`).
+- `netlify/lib/images.mts` : glisse ces images dans les diapos au moment où le serveur les envoie.
+
+## Les images privées
+
+Ce dépôt est lisible par tout le monde. La photo d'un document personnel n'y est donc pas : elle est gardée dans le
+stockage du site, et le serveur la glisse dans les diapos seulement après avoir vérifié le code d'accès.
+Elle n'a aucune adresse publique.
+
+- Dans `contenu/diapos.html`, une image privée s'écrit `<img data-image="nom" alt="…">`.
+- Pour la déposer ou la remplacer : `curl -X PUT -H "x-cle: <code de régie>" -H "content-type: image/jpeg" --data-binary @photo.jpg "https://…/api/image?nom=nom"`.
+  `GET /api/image` donne la liste des images déposées, `DELETE /api/image?nom=nom` en retire une.
+- Avant de déposer une photo, masquer ce qui ne doit pas se voir directement dans l'image (les pixels sont remplacés, pas recouverts par la page).
+- Si une image manque, la diapo « Ma dernière hospitalisation » affiche la phrase en toutes lettres à la place.
 
 ## Modifier une diapo
 
@@ -50,6 +64,10 @@ Un clic fait passer à la diapo suivante, et tout ce qu'elle contient s'anime to
 - `data-visuel="…"` désigne un dessin construit dans `contenu/deck.js`.
 
 Une diapo peut avoir une deuxième vue : les éléments marqués `data-step="1"` n'apparaissent qu'au clic suivant. Aucune diapo ne s'en sert pour l'instant.
+
+La dernière diapo présente l'escape game. Le site du jeu refuse d'être affiché à l'intérieur d'un autre site : le bouton « Jouer »
+l'ouvre donc dans une petite fenêtre posée par-dessus le diaporama sur ordinateur, et dans un nouvel onglet sur téléphone.
+Le code à scanner est dessiné par `VISUELS.qr` dans `contenu/deck.js`.
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
 

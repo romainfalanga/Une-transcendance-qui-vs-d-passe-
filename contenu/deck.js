@@ -109,7 +109,8 @@ const pointChaine = ({ X, y }, k, t, rayon, couleur, forme) =>
 
 // L'être humain vu comme un univers, lu sur une échelle : quatre repères, du plus grand au plus petit.
 // yA et yB : les deux façons de penser, posées l'une sous l'autre sur la même échelle.
-const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 256, yB: 356, C: [BLEU, ROSE, VERT, VIOLET, OR] };
+// ecart : l'écart entre deux branches à leur arrivée sur « Le conscient » de la pensée quantique.
+const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 242, yB: 356, ecart: 34, C: [BLEU, ROSE, VERT, VIOLET, OR] };
 
 // Comprendre son trouble. Deux lignes : en haut, le curseur d'inconscient à conscient. En dessous, une ligne rouge à gauche
 // (les inconvénients) et verte à droite (les avantages), avec deux curseurs : le plus négatif et le plus positif que la personne a.
@@ -228,24 +229,35 @@ const VISUELS = {
     [["L'inconscient", "l'univers entier", ""], ["Le subconscient", "une galaxie", ""], ["Macroscopique", "une étoile, un système", ""], ["Quantique", "la superposition", "or"]]
       .forEach(([nom, detail, classe], k) => { s += mot(X[k], 153, T[k] + .1, 27, nom, classe) + sous(X[k], 177, T[k] + .25, detail, "middle", 19); });
     // Une façon de penser : un trait qui part de l'inconscient et s'arrête là où se trouve le conscient.
-    const piste = (yy, k, t, duree, titre, classe, degrade, couleur, plein, legende) => {
-      const x0 = X[0], x1 = X[k], fin = t + .2 + duree;
+    // arbre : pour la pensée quantique, le trait se sépare après le dernier repère en cinq branches, une par grille de lecture.
+    // Elles arrivent toutes en même temps sur « Le conscient », écrit de bas en haut et dressé pour les recevoir : c'est la superposition.
+    const piste = (yy, k, t, duree, titre, classe, degrade, couleur, plein, legende, arbre) => {
+      const x0 = X[0], x1 = X[k], xTronc = arbre ? X[k - 1] : x1, fin = t + .2 + duree;
+      const dTronc = duree * (xTronc - x0) / (x1 - x0), tBranches = (t + .2 + dTronc).toFixed(2), xBord = x1 - 22;
       let p = mot(x0 - R, yy - 30, t, 28, titre, classe, "start") +
-        `<path d="M${x1},${y + 124} V${yy - 27}" fill="none" stroke="${couleur}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 6" data-a="fondu" style="--t:${(fin - .3).toFixed(2)}"/>` +
-        `<path d="M${x0},${yy} H${x1}" fill="none" stroke="url(#${degrade})" stroke-width="5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${(t + .2).toFixed(2)};--duree:${duree}s"/>`;
+        `<path d="M${x1},${y + 124} V${arbre ? yy - 96 : yy - 27}" fill="none" stroke="${couleur}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 6" data-a="fondu" style="--t:${(fin - .3).toFixed(2)}"/>` +
+        `<path d="M${x0},${yy} H${xTronc}" fill="none" stroke="url(#${degrade})" stroke-width="5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${(t + .2).toFixed(2)};--duree:${dTronc.toFixed(2)}s"/>`;
+      if (arbre) C.forEach((c, i) => {
+        const ya = yy + (i - 2) * ECHELLE.ecart, m = (xTronc + xBord) / 2;
+        p += `<path class="branche" d="M${xTronc},${yy} C${m},${yy} ${m},${ya} ${xBord},${ya}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${tBranches};--duree:${(duree - dTronc + .25).toFixed(2)}s"/>`;
+      });
       for (let j = 0; j < k; j++) {
         const tj = (t + .2 + duree * (X[j] - x0) / (x1 - x0)).toFixed(2);
         p += `<g transform="translate(${X[j]} ${yy})"><g data-a="zoom" style="--t:${tj}"><circle r="${j ? 6 : 7}" fill="#0b0f22" stroke="${couleur}" stroke-opacity="${(.35 + .2 * j).toFixed(2)}" stroke-width="2.2"/></g></g>`;
       }
       // Le curseur : « Le conscient », posé sur le repère où il se trouve.
-      p += `<g class="${plein ? "eclat" : ""}" style="--t:${(fin + .9).toFixed(2)}"><g transform="translate(${x1} ${yy})"><g data-a="zoom" style="transform-box:view-box;transform-origin:0 0;--t:${fin.toFixed(2)}">` +
+      p += `<g class="${plein ? "eclat" : ""}" style="--t:${(fin + .9).toFixed(2)}"><g transform="translate(${x1} ${yy})"><g data-a="zoom" style="transform-box:view-box;transform-origin:0 0;--t:${fin.toFixed(2)}"><g${arbre ? ` transform="rotate(-90)"` : ""}>` +
         `<rect x="-90" y="-22" width="180" height="44" rx="22" fill="${plein ? OR : "#141936"}" stroke="${plein ? OR : ENCRE}" stroke-width="2.4"/>` +
-        `<text y="9" text-anchor="middle" font-size="26" class="t-mc" style="fill:${plein ? "#141936" : ENCRE}">Le conscient</text></g></g></g>`;
-      return p + sous(x1, yy + 46, fin + .2, legende, "middle", 19);
+        `<text y="9" text-anchor="middle" font-size="26" class="t-mc" style="fill:${plein ? "#141936" : ENCRE}">Le conscient</text></g></g></g></g>`;
+      // Chaque branche se termine par un point de sa couleur, posé sur le bord du conscient.
+      if (arbre) C.forEach((c, i) => {
+        p += `<g transform="translate(${xBord} ${yy + (i - 2) * ECHELLE.ecart})"><g data-a="zoom" style="--t:${(fin + .15).toFixed(2)}"><circle r="5" fill="${c}" stroke="#141936" stroke-width="1.6"/></g></g>`;
+      });
+      return p + (arbre ? sous((x0 + xTronc) / 2, yy + 42, fin + .2, legende, "middle", 19) : sous(x1, yy + 44, fin + .2, legende, "middle", 19));
     };
     s += piste(yA, 2, 3.7, 1.1, `Pensée macroscopique<tspan class="t-sous" dx="14" font-size="19" style="font-family:var(--sans)">la pensée normale</tspan>`, "", "trait-macro", ENCRE, false, "une seule chose à la fois") +
-         piste(yB, 3, 6, 1.4, "Pensée quantique", "or", "trait-quant", OR, true, "plusieurs grilles de lecture à la fois");
-    // Ce qui circule : une seule impulsion pour la pensée macroscopique, cinq en même temps pour la pensée quantique.
+         piste(yB, 3, 6, 1.4, "Pensée quantique", "or", "trait-quant", OR, true, "plusieurs grilles de lecture à la fois", true);
+    // Ce qui circule : une seule impulsion pour la pensée macroscopique. Pour la pensée quantique, elle se sépare en cinq, une par branche.
     s += `<circle class="impulsion a" r="6" fill="#fff"/>` + C.map(c => `<circle class="impulsion b" r="4.6" fill="${c}"/>`).join("");
     return s + `</svg>`;
   },
@@ -388,6 +400,43 @@ const VISUELS = {
     return s + `</svg>`;
   },
   // Pour finir : toutes les grilles réunies en une seule figure.
+  // Le code à scanner pour ouvrir le jeu (https://whitecadae.fr). Il arrive en trois grilles de couleur
+  // qui se superposent : c'est seulement une fois superposées qu'elles forment le code.
+  qr() {
+    const M = [
+    "1111111001001000101111111",
+    "1000001000010011101000001",
+    "1011101011101011001011101",
+    "1011101011000101001011101",
+    "1011101011000100101011101",
+    "1000001011001111001000001",
+    "1111111010101010101111111",
+    "0000000010010001100000000",
+    "1011111000110111001111100",
+    "0111110010101000100100010",
+    "1111011100110111100111011",
+    "0001110100010001001100001",
+    "1001111000011111011110111",
+    "1011000001100010100101010",
+    "1010101100111101100111011",
+    "1000110001010000011110001",
+    "1001111011010001111110100",
+    "0000000010001101100011000",
+    "1111111000000110101010111",
+    "1000001011001100100011011",
+    "1011101011001011111110111",
+    "1011101011000000011011111",
+    "1011101011111000010001101",
+    "1000001001110011111111001",
+    "1111111010110000001111111"
+    ];
+    const n = M.length, alea = graine(57), couches = ["", "", ""];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x] === "1") couches[Math.floor(alea() * 3)] += `M${x},${y}h1v1h-1z`;
+    // Trois dessins posés l'un sur l'autre, et non trois groupes dans un seul dessin : animés ainsi, ils restent nets.
+    const depart = [["-5em", "-4em", "-14deg"], ["5.5em", "-3em", "11deg"], ["-2em", "6em", "-8deg"]];
+    return `<div class="qr-fond"></div>` +
+      [BLEU, VIOLET, OR].map((c, i) => `<svg class="qr-couche" viewBox="-3 -3 ${n + 6} ${n + 6}" aria-hidden="true" data-a="empile" style="--t:${(1.4 + i * .6).toFixed(1)};--x0:${depart[i][0]};--y0:${depart[i][1]};--r0:${depart[i][2]};--c:${c}"><path d="${couches[i]}"/></svg>`).join("");
+  },
   embleme() {
     const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
     return `<g class="tourne" style="--v:90s">` + C.map((c, i) => `<g transform="rotate(${i * 15})">${grille(0, 0, 250, 4, c, .3 + i * .25, [], 1.2)}</g>`).join("") + `</g>`;
@@ -532,6 +581,9 @@ const SCENES = {
   // une seule à la fois vers le conscient macroscopique, plusieurs en même temps vers le conscient quantique.
   univers(el) {
     const { X, yA, yB } = ECHELLE, a = el.querySelector(".impulsion.a"), b = [...el.querySelectorAll(".impulsion.b")];
+    const branches = [...el.querySelectorAll(".branche")], longueurs = branches.map(p => p.getTotalLength());
+    // La part du trajet faite sur le tronc, avant que le trait ne se sépare.
+    const tronc = X[2] - X[0], part = tronc / (tronc + (longueurs[2] || 1));
     const DEBUT_A = 5.5, DEBUT_B = 8.1, PERIODE = 2.4, TRAJET = 1.5;
     const place = (c, x, yy, o) => { c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", yy.toFixed(1)); c.style.opacity = o.toFixed(2); };
     const avance = (t, debut) => t < debut ? -1 : ((t - debut) % PERIODE) / TRAJET;
@@ -539,7 +591,12 @@ const SCENES = {
     return t => {
       const fixe = t > 1e5, ua = fixe ? -1 : avance(t, DEBUT_A), ub = fixe ? -1 : avance(t, DEBUT_B);
       place(a, X[0] + (X[2] - 96 - X[0]) * adoucir(borne(ua)), yA, voile(ua));
-      b.forEach((c, i) => place(c, X[0] + (X[3] - 96 - X[0]) * adoucir(borne(ub)), yB + (i - 2) * 5.5, voile(ub)));
+      const u = adoucir(borne(ub));
+      b.forEach((c, i) => {
+        if (u < part || !branches[i]) return place(c, X[0] + tronc * Math.min(1, u / part), yB, voile(ub));
+        const pt = branches[i].getPointAtLength(longueurs[i] * (u - part) / (1 - part));
+        place(c, pt.x, pt.y, voile(ub));
+      });
       return !fixe;
     };
   },
@@ -982,6 +1039,7 @@ function majNavigation() {
 if (!APERCU) {
   document.addEventListener("keydown", e => {
     if (e.target.closest?.("input, textarea")) return;
+    if (e.key === "Enter" && e.target.closest?.("a[href]")) return; // Entrée sur un lien : on laisse le lien s'ouvrir
     if (!entre) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); entrer(); } return; }
     if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : racine.requestFullscreen?.(); return; }
     if (!LIBRE) return;
@@ -1003,6 +1061,17 @@ if (LIBRE) {
     tx = null;
   });
 }
+
+/* ---------- Le jeu, à côté du diaporama ----------
+   Le site du jeu refuse d'être affiché à l'intérieur d'un autre site (c'est une de ses protections).
+   Sur ordinateur, il s'ouvre donc dans une petite fenêtre posée par-dessus le diaporama, qui reste ouvert derrière.
+   Sur téléphone, le lien s'ouvre dans un nouvel onglet. Chacun y joue avec son propre compte. */
+document.querySelectorAll("a.jouer").forEach(lien => lien.addEventListener("click", e => {
+  if (!matchMedia("(pointer: fine)").matches || screen.availWidth < 900) return;
+  const l = Math.min(520, screen.availWidth - 80), h = Math.min(880, screen.availHeight - 80);
+  const x = Math.round((screen.availLeft || 0) + screen.availWidth - l - 40), y = Math.round((screen.availTop || 0) + (screen.availHeight - h) / 2);
+  if (window.open(lien.href, lien.target, `popup,width=${l},height=${h},left=${x},top=${y}`)) e.preventDefault();
+}));
 
 /* ---------- Synchronisation ---------- */
 function applique(e, anime = true) {

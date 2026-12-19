@@ -182,6 +182,42 @@
   .lignes small { font-family: var(--sans); font-size: .42em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3em; }
   .embleme { position: absolute; left: 50%; top: 50%; width: 34em; height: 34em; margin: -17em 0 0 -17em; z-index: -1; opacity: .2; overflow: visible; }
 
+  /* ---------- Le document (ma dernière hospitalisation) ----------
+     La photo, puis un cadre doré autour de la phrase clé, puis cette phrase agrandie comme sous une loupe. */
+  .doc { position: relative; width: 56em; max-width: 100%; margin-top: .4em; }
+  .doc img, .loupe img { display: block; width: 100%; height: auto; }
+  .doc img { border-radius: .4em; box-shadow: 0 .8em 2.6em rgba(0,0,0,.6); }
+  .repere { position: absolute; left: 52%; top: 34.3%; width: 36.6%; height: 11.6%; border: .16em solid var(--gold); border-radius: .35em; box-shadow: 0 0 1em rgba(217,181,106,.7); }
+  .loupe { position: relative; width: 50em; max-width: 94%; margin-top: .8em; border: .18em solid var(--gold); border-radius: .5em; overflow: hidden;
+    box-shadow: 0 .7em 2.4em rgba(0,0,0,.7), 0 0 1.8em rgba(217,181,106,.4); }
+  /* Si la photo n'a pas pu être chargée, la diapo montre la phrase en toutes lettres à la place. */
+  .citation { display: none; font-family: var(--titre); font-size: 3.2em; line-height: 1.15; color: var(--gold); margin-top: .6em; }
+  .citation small { display: block; font-family: var(--sans); font-size: .36em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .9em; }
+  .s-doc:has(img:not([src])) :is(.doc, .loupe) { display: none; }
+  .s-doc:has(img:not([src])) .citation { display: block; }
+
+  /* ---------- L'escape game ---------- */
+  .s-jeu .precision { font-size: 1.5em; color: var(--ink); }
+  .jeu { display: flex; align-items: center; justify-content: center; gap: 5.5em; margin-top: 1em; }
+  .jeu-mots { display: flex; flex-direction: column; gap: .55em; text-align: left; font-family: var(--titre); font-size: 3.1em; line-height: 1.12; max-width: 12em; text-shadow: 0 0 .5em #0a0d1a; }
+  .jeu-acces { display: flex; flex-direction: column; align-items: center; gap: .8em; }
+  .qr { position: relative; width: 18em; aspect-ratio: 1; border-radius: .9em; }
+  .qr-fond { position: absolute; inset: 0; border-radius: inherit; background: #ecebe4; }
+  .qr-couche { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; fill: #0c0f1d; shape-rendering: crispEdges; }
+  /* Chaque grille arrive dans sa couleur, puis les trois se fondent en un seul code, lisible par un téléphone. */
+  .slide:is(.joue, .pose) .qr-couche path { animation: fusion .7s ease 3.5s both; }
+  .slide:is(.joue, .pose) .qr-fond { animation: fond-clair .7s ease 3.5s both; }
+  /* Le halo passe par une ombre et non par un filtre : un filtre rendrait le code flou, donc illisible pour un téléphone. */
+  .slide.joue .qr { animation: halo 1.6s ease-in-out 4.2s infinite alternate; }
+  .slide.pose .qr-couche path, .slide.pose .qr-fond { animation-delay: -99s !important; }
+  @keyframes halo { from { box-shadow: 0 0 0 rgba(217,181,106,0); } to { box-shadow: 0 0 2.2em rgba(217,181,106,.55); } }
+  @keyframes fusion { from { fill: var(--c); } to { fill: #0c0f1d; } }
+  @keyframes fond-clair { from { background: rgba(236,235,228,.07); } to { background: #ecebe4; } }
+  .adresse { font-size: 1.9em; letter-spacing: .08em; color: var(--ink); }
+  .jouer { display: inline-block; padding: .5em 1.9em; border-radius: 99em; background: var(--gold); color: #0c0f1d; font-size: 1.6em; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; box-shadow: 0 0 1.4em rgba(217,181,106,.35); }
+  .jouer:hover, .jouer:focus-visible { background: #f0d08a; outline: none; }
+
   /* ---------- Écran en hauteur (téléphone tenu droit) ---------- */
   body.portrait .slide { padding: 2em 2.2em; }
   body.portrait h1 { font-size: 3.1em; }
@@ -195,6 +231,10 @@
   body.portrait .duel .issue { font-size: 1.7em; }
   body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
   body.portrait .lignes { font-size: 2.2em; }
+  body.portrait .loupe { max-width: 100%; margin-top: 1.2em; }
+  body.portrait .jeu { flex-direction: column; gap: 2.2em; }
+  body.portrait .jeu-mots { text-align: center; font-size: 2.5em; }
+  body.portrait .qr { width: 17em; }
 
   /* ---------- Écran d'entrée ----------
      On y saisit le code d'accès. Le clic sur « Entrer » sert aussi à ce que le navigateur autorise le son. */

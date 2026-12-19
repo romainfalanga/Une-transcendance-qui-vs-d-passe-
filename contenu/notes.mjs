@@ -31,6 +31,12 @@ export default {
     "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience",
     "Suite | comment ma pensée a glissé · un biais que j'ai imaginé"
   ],
+  hyperconscience: [
+    "Ma dernière hospitalisation | très courte · 2 jours · du 26 au 27 novembre 2025",
+    "Les mots du psychiatre | une sorte d'hyperconscience du trouble · peu habituelle",
+    "Sur la photo | ses observations · le passage surligné · mon nom et le lieu sont masqués",
+    "Lien | plus on est conscient de son trouble · plus on limite le négatif · la diapo d'avant"
+  ],
   anticontrole: [
     "Un biais que j'ai imaginé | mon idée · selon moi",
     "Pour qui | surtout · besoin de contrôle",
@@ -67,6 +73,7 @@ export default {
     "Pensée macroscopique | la pensée normale · classique · va de l'inconscient au conscient · le conscient est dans le macroscopique · une étoile · un système stellaire · ou plusieurs",
     "Une seule chose à la fois | la pensée macroscopique",
     "Pensée quantique | le conscient est dans le quantique · plusieurs grilles de lecture de la même galaxie · simultanément",
+    "L'arbre | le trait se sépare en cinq branches · une par grille de lecture · elles arrivent en même temps sur le conscient · dressé à la verticale pour toutes les recevoir · la superposition",
     "Les deux superposées | la même échelle · le conscient n'est pas au même endroit"
   ],
   complot: [
@@ -122,5 +129,13 @@ export default {
     "Selon moi | les francs-maçons ont compris ce fonctionnement · s'en servent à leur avantage",
     "Rappel | superposer les grilles · un langage de l'univers",
     "Merci | place aux questions"
+  ],
+  escape: [
+    "Mon escape game | White Cadae · Escape Game Orange · fait à l'époque où je voyais des signes partout",
+    "Mes morceaux | mes musiques · les paroles à écouter et à lire",
+    "Grilles de lecture superposées | les mêmes paroles racontent plusieurs choses à la fois",
+    "Des signes à trouver | un mot · une expression · un nombre · une sonorité · un rapprochement entre deux passages",
+    "Pour jouer | whitecadae.fr · le code à scanner · le bouton Jouer · chacun crée son compte et joue avec",
+    "Lien | le même pattern · superposer les grilles de lecture"
   ]
 };
