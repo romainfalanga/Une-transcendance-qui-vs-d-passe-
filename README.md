@@ -51,6 +51,8 @@ Un clic fait passer à la diapo suivante, et tout ce qu'elle contient s'anime to
 
 Seule la diapo des troubles a une deuxième vue (`data-step="1"`) : un clic de plus superpose la courbe du complotisme.
 
+La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
+
 ## Tester en local
 
 `node outils/assemble.mjs` produit `netlify/lib/contenu.mjs`. `netlify dev` sert ensuite le site et ses fonctions.

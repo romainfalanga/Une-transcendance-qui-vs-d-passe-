@@ -11,6 +11,34 @@ export default {
     "Aujourd'hui | la suite · ma nouvelle théorie · selon moi",
     "Point de départ | cette phrase de Macron"
   ],
+  trouble: [
+    "Schizo-affectif | mon trouble · un mélange des deux",
+    "Schizophrénie | rapport à la réalité · délire · interprétations · vision du monde à soi",
+    "Bipolarité | phases hautes · hypomanie · phases basses",
+    "Suite | comment je le contrôle"
+  ],
+  controle: [
+    "Selon moi | mon expérience · mon point de vue",
+    "Comprendre | comment le trouble fonctionne · ses mécanismes",
+    "Repérer | ce qui conditionne l'émergence des symptômes · les symptômes négatifs",
+    "Limiter | délire · interprétations · pensée désorganisée · phases basses · au point qu'ils n'existent plus",
+    "Garder | hypomanie → créativité · patterns · cohérence interne · superposition des grilles",
+    "Résultat | uniquement le positif",
+    "Suite | ce que ça change de le comprendre"
+  ],
+  fenetre: [
+    "Première ligne | d'inconscient à conscient · du fonctionnement de son trouble",
+    "Deuxième ligne | rouge à gauche · les inconvénients · vert à droite · les avantages",
+    "Deux curseurs | le plus négatif que la personne a · le plus positif qu'elle a",
+    "Inconscient | pas conscient de son trouble · de son fonctionnement · tout le négatif et tout le positif à la fois",
+    "Le négatif | délire · interprétations · désorganisation de la pensée · phases basses",
+    "Le positif | hypomanie → créativité · patterns repris une fois redevenu « normal », même ceux du délire · cohérence interne · superposition des grilles de lecture",
+    "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait mieux voir la réalité · l'avantage n'est pas le délire lui-même",
+    "Plus on est conscient | plus la barre rouge disparaît · jusqu'au milieu · au point que le négatif n'existe plus",
+    "Les curseurs évoluent | le plus négatif arrive au milieu · le plus positif va plus loin",
+    "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience",
+    "Suite | comment ma pensée a glissé · un biais que j'ai imaginé"
+  ],
   anticontrole: [
     "Un biais que j'ai imaginé | mon idée · selon moi",
     "Pour qui | surtout · besoin de contrôle",
@@ -49,30 +77,6 @@ export default {
     "Pensée quantique | le conscient est dans le quantique · plusieurs grilles de lecture de la même galaxie · simultanément",
     "Les deux superposées | la même échelle · le conscient n'est pas au même endroit"
   ],
-  trouble: [
-    "Schizo-affectif | mon trouble · un mélange des deux",
-    "Schizophrénie | rapport à la réalité · délire · interprétations · vision du monde à soi",
-    "Bipolarité | phases hautes · hypomanie · phases basses",
-    "Suite | comment je le contrôle"
-  ],
-  controle: [
-    "Selon moi | mon expérience · mon point de vue",
-    "Comprendre | comment le trouble fonctionne · ses mécanismes",
-    "Repérer | ce qui conditionne l'émergence des symptômes · les symptômes négatifs",
-    "Limiter | délire · interprétations · pensée désorganisée · phases basses · au point qu'ils n'existent plus",
-    "Garder | hypomanie → créativité · patterns · cohérence interne · superposition des grilles",
-    "Résultat | uniquement le positif"
-  ],
-  fenetre: [
-    "Une fenêtre | comme la fenêtre d'Overton · une ligne · le négatif d'un côté · le positif de l'autre",
-    "Inconscient | pas conscient de son trouble · de son fonctionnement · tout le négatif et tout le positif à la fois",
-    "Le négatif | délire · interprétations · désorganisation de la pensée · phases basses",
-    "Le positif | hypomanie → créativité · patterns repris une fois redevenu « normal », même ceux du délire · cohérence interne · superposition des grilles de lecture",
-    "Cohérence interne | vision du monde à soi · extrêmement profonde · soit elle part en délire · soit elle fait mieux voir la réalité · l'avantage n'est pas le délire lui-même",
-    "Conscient | on comprend le fonctionnement · ce qui conditionne l'émergence des symptômes · on s'en sert",
-    "La fenêtre se referme | du côté du négatif · jusqu'au milieu · au point qu'il n'existe plus",
-    "Amplifié | on garde que le positif · on l'optimise · plus que quelqu'un qui n'en a pas conscience"
-  ],
   complot: [
     "La ligne | de 0 à 100 · chaque être humain quelque part dessus",
     "0 | l'humain le plus déconnecté de la réalité",
@@ -99,15 +103,15 @@ export default {
     "Une corrélation ? | potentiellement · une question · pas une preuve"
   ],
   procede: [
-    "Francs-maçons | leur procédé · selon moi",
-    "Superposer des grilles | grilles de lecture · l'une sur l'autre",
-    "Des superpositions | superposer les superpositions",
-    "Superpositions de superpositions | encore un niveau",
-    "En boucle | répéter la boucle · sans fin"
+    "Superposer | un seul mot · une seconde · la diapo suivante arrive toute seule",
+    "À dire sur la suivante | le procédé des francs-maçons, selon moi"
   ],
   pattern: [
+    "Francs-maçons | leur procédé · selon moi",
+    "Superposer des grilles | grilles de lecture · l'une sur l'autre",
+    "Des superpositions | superposer les superpositions · encore un niveau · superpositions de superpositions",
+    "En boucle | répéter la boucle · sans fin",
     "Le même pattern | exactement le même fonctionnement",
-    "Francs-maçons | superposent les grilles · superposent les superpositions · en boucle",
     "Schizo-affectifs · bipolaires · schizophrènes | même superposition des grilles · mon cas · pensée quantique",
     "Lien | les deux courbes superposées · corrélation possible"
   ],

@@ -108,6 +108,7 @@
   @keyframes scintille { from { opacity: .35; } to { opacity: 1; } }
   @keyframes defile { from { transform: translateX(0); } to { transform: translateX(-1000px); } }
   @keyframes lueur { from { filter: drop-shadow(0 0 0 rgba(217,181,106,0)); } to { filter: drop-shadow(0 0 14px rgba(217,181,106,.75)); } }
+  @keyframes lueur-verte { from { filter: drop-shadow(0 0 0 rgba(143,220,180,0)); } to { filter: drop-shadow(0 0 14px rgba(143,220,180,.7)); } }
 
   svg [data-a="zoom"], svg .centre { transform-box: fill-box; transform-origin: center; }
   [data-a="trace"] { stroke-dasharray: 1; }
@@ -148,6 +149,7 @@
   /* L'univers : les impulsions restent éteintes tant que la scène ne les fait pas circuler. */
   .impulsion { opacity: 0; }
   .slide.joue .eclat { animation: lueur 1.6s ease-in-out calc(var(--t, 0) * 1s) infinite alternate; }
+  .slide.joue .eclat.vert { animation-name: lueur-verte; }
   [data-visuel="motifs"] { width: 62em; }
 
   /* ---------- Diagramme du trouble ---------- */
@@ -164,13 +166,9 @@
   .tete .sous { margin-top: -.9em; margin-bottom: .6em; letter-spacing: .04em; }
 
   /* ---------- Le procédé ---------- */
-  .superposer { position: relative; isolation: isolate; font-family: var(--titre); font-size: 7em; line-height: 1; margin-bottom: .22em; }
+  .superposer { position: relative; isolation: isolate; font-family: var(--titre); font-size: 8.5em; line-height: 1; }
   .superposer span { display: block; }
   .superposer span + span { position: absolute; inset: 0; z-index: -1; }
-  .chaine { list-style: none; display: flex; flex-direction: column; gap: .38em; font-family: var(--titre); font-size: 2.3em; line-height: 1.1; }
-  .chaine li:nth-child(1) { color: var(--blue); } .chaine li:nth-child(2) { color: var(--rose); } .chaine li:nth-child(3) { color: var(--green); }
-  .boucle { margin-top: .7em; display: flex; align-items: center; gap: .5em; font-family: var(--titre); font-size: 2.6em; color: var(--gold); }
-  .boucle svg { width: 1.1em; height: 1.1em; overflow: visible; animation: tourne 5s linear infinite; }
 
   /* ---------- Un langage de l'univers ---------- */
   .s-langage .cercles { position: absolute; left: 50%; top: 50%; width: 12em; height: 12em; margin: -6em 0 0 -6em; z-index: -1; overflow: visible; }
@@ -212,7 +210,6 @@
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }
   body.portrait .duel .issue { font-size: 1.7em; }
   body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
-  body.portrait .chaine { font-size: 1.8em; }
   body.portrait .lignes { font-size: 2.2em; }
 
   /* ---------- Écran d'entrée ----------

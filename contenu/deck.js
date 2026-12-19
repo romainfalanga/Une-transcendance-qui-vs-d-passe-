@@ -121,9 +121,11 @@ const pointChaine = ({ X, y }, k, t, rayon, couleur, forme) =>
 // yA et yB : les deux façons de penser, posées l'une sous l'autre sur la même échelle.
 const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 256, yB: 356, C: [BLEU, ROSE, VERT, VIOLET, OR] };
 
-// Comprendre son trouble : une fenêtre posée sur une ligne. À gauche du milieu, le négatif. À droite, le positif.
-// g et d : les bords de la fenêtre tant qu'on n'a pas conscience de son trouble. plus : ce que le positif gagne ensuite.
-const FENETRE = { c: 500, g: 120, d: 880, plus: 95, haut: 112, bas: 396, xNeg: 310, xPos: 690, yMots: [202, 250, 298, 346], curseur: [380, 620], yCurseur: 40,
+// Comprendre son trouble. Deux lignes : en haut, le curseur d'inconscient à conscient. En dessous, une ligne rouge à gauche
+// (les inconvénients) et verte à droite (les avantages), avec deux curseurs : le plus négatif et le plus positif que la personne a.
+// Sous cette ligne, la fenêtre de ce qu'elle vit, dont les bords suivent les deux curseurs.
+// g et d : les curseurs tant qu'on n'a pas conscience de son trouble. plus : ce que le positif gagne ensuite.
+const FENETRE = { c: 500, g: 120, d: 880, plus: 95, yCurseur: 34, curseur: [380, 620], yLigne: 128, haut: 154, bas: 412, xNeg: 310, xPos: 690, yMots: [232, 276, 320, 364],
   neg: ["Délire", "Interprétations", "Pensée désorganisée", "Phases basses"], pos: ["Hypomanie", "Patterns", "Cohérence interne", "Superposition"] };
 
 const VISUELS = {
@@ -283,46 +285,57 @@ const VISUELS = {
     });
     return s + `</svg>`;
   },
-  // Comprendre son trouble. Tant qu'on n'en a pas conscience, la fenêtre contient tout le négatif et tout le positif.
-  // Quand on comprend son fonctionnement, elle se referme du côté du négatif jusqu'au milieu, puis s'étend du côté du positif.
-  // La scène du même nom déplace les bords de la fenêtre et le curseur du haut.
+  // Comprendre son trouble. Tant qu'on n'en a pas conscience, on a tout le négatif et tout le positif.
+  // Plus on comprend son fonctionnement, plus la barre rouge se réduit, jusqu'au milieu, et plus la barre verte s'étend.
+  // La scène du même nom déplace les curseurs, les barres et les bords de la fenêtre.
   fenetre() {
-    const F = FENETRE, { c, g, d, plus, haut, bas, xNeg, xPos, yMots, curseur: [k0, k1], yCurseur: yk } = F, h = bas - haut;
-    const entete = (x, txt, couleur, t) => `<text x="${x}" y="${haut + 40}" text-anchor="middle" font-size="18" letter-spacing="4" ` +
+    const F = FENETRE, { c, g, d, plus, haut, bas, xNeg, xPos, yMots, curseur: [k0, k1], yCurseur: yk, yLigne: yl } = F, h = bas - haut;
+    const entete = (x, txt, couleur, t) => `<text x="${x}" y="${haut + 36}" text-anchor="middle" font-size="18" letter-spacing="4" ` +
       (t ? `data-a="fondu" style="--t:${t};fill:${couleur}"` : `style="fill:${couleur}" fill-opacity=".3"`) + `>${txt}</text>`;
-    let s = `<svg viewBox="0 0 1000 470"><defs>` +
+    let s = `<svg viewBox="0 0 1000 476"><defs>` +
       `<clipPath id="fenetre-dedans"><rect class="f-decoupe" x="${c}" y="${haut}" width="0" height="${h}" rx="18"/></clipPath>` +
       `<linearGradient id="fenetre-trainee" x1="0" x2="1"><stop offset="0" stop-color="${ROSE}" stop-opacity="0"/><stop offset="1" stop-color="${ROSE}" stop-opacity=".38"/></linearGradient></defs>`;
-    // Le curseur du haut : d'inconscient à conscient.
+    // Première ligne : le curseur d'inconscient à conscient.
     s += `<g data-a="fondu" style="--t:.3">` +
       `<text class="t-mc f-inconscient" x="${k0 - 28}" y="${yk + 12}" text-anchor="end" font-size="36">Inconscient</text>` +
       `<text class="t-mc f-conscient" x="${k1 + 28}" y="${yk + 12}" font-size="36">Conscient</text>` +
       `<path d="M${k0},${yk} H${k1}" stroke="${ENCRE}" stroke-opacity=".25" stroke-width="7" stroke-linecap="round" fill="none"/>` +
       `<path class="f-rempli" d="M${k0},${yk} H${k0}" stroke="${OR}" stroke-width="7" stroke-linecap="round" fill="none"/>` +
       `<circle class="f-bouton" cx="${k0}" cy="${yk}" r="14" fill="${ENCRE}" stroke="#0c0f1d" stroke-width="3"/></g>` +
-      sous(c, yk + 46, .5, "du fonctionnement de son trouble", "middle", 20);
+      sous(c, yk + 43, .5, "du fonctionnement de son trouble", "middle", 19);
+    // Deuxième ligne : le rouge à gauche, le vert à droite, et les deux curseurs de la personne.
+    s += `<g data-a="fondu" style="--t:.7">` +
+      `<path d="M${g},${yl} H${c}" stroke="${ROSE}" stroke-opacity=".2" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+      `<path d="M${c},${yl} H${d + plus}" stroke="${VERT}" stroke-opacity=".2" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+      `<path class="f-rouge" d="M${c},${yl} H${c}" stroke="${ROSE}" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+      `<path class="f-vert" d="M${c},${yl} H${c}" stroke="${VERT}" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+      `<path d="M${c},${yl - 13} V${yl + 13}" stroke="${ENCRE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>` +
+      `<circle class="f-main-neg" cx="${c}" cy="${yl}" r="11.5" fill="${ROSE}" stroke="#0c0f1d" stroke-width="3"/>` +
+      `<circle class="f-main-pos" cx="${c}" cy="${yl}" r="11.5" fill="${VERT}" stroke="#0c0f1d" stroke-width="3"/>` +
+      `<text class="f-nom-neg" x="${c}" y="${yl - 20}" font-size="19" style="fill:${ROSE}">le plus négatif</text>` +
+      `<text class="f-nom-pos" x="${c}" y="${yl - 20}" text-anchor="end" font-size="19" style="fill:${VERT}">le plus positif</text></g>`;
     // L'intérieur de la fenêtre : une moitié teintée de chaque côté du milieu.
     s += `<g clip-path="url(#fenetre-dedans)"><rect x="${g - 10}" y="${haut}" width="${c - g + 10}" height="${h}" fill="${ROSE}" fill-opacity=".1"/>` +
-      `<rect class="f-teinte-pos" x="${c}" y="${haut}" width="${d + plus - c + 10}" height="${h}" fill="${OR}" fill-opacity=".1"/></g>` +
+      `<rect class="f-teinte-pos" x="${c}" y="${haut}" width="${d + plus - c + 10}" height="${h}" fill="${VERT}" fill-opacity=".09"/></g>` +
       `<path d="M${c},${haut} V${bas}" stroke="${ENCRE}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 7" fill="none" data-a="fondu" style="--t:1.2"/>`;
     // Le négatif. Une fois sorti de la fenêtre, il n'en reste que des mots éteints et barrés.
     s += `<g class="f-fantomes" opacity="0">` + entete(xNeg, "LE NÉGATIF", ROSE) +
-      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="34" class="t-mc" text-decoration="line-through" style="fill:${ROSE}" fill-opacity=".3">${m}</text>`).join("") + `</g>` +
+      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" text-decoration="line-through" style="fill:${ROSE}" fill-opacity=".3">${m}</text>`).join("") + `</g>` +
       `<g clip-path="url(#fenetre-dedans)">` + entete(xNeg, "LE NÉGATIF", ROSE, 1.7) +
-      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="34" class="t-mc" data-a="monte" style="--t:${(1.9 + i * .25).toFixed(2)};fill:${ROSE}">${m}</text>`).join("") + `</g>`;
+      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(1.9 + i * .25).toFixed(2)};fill:${ROSE}">${m}</text>`).join("") + `</g>`;
     // Le positif : il reste, puis il prend de la place.
-    s += `<g><g class="f-pos">` + entete(xPos, "LE POSITIF", OR, 1.8) +
-      F.pos.map((m, i) => `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="34" class="t-mc" data-a="monte" style="--t:${(2 + i * .25).toFixed(2)};fill:${OR}">${m}</text>`).join("") + `</g></g>`;
-    // La traînée du bord qui se referme, le bord d'avant, puis la fenêtre elle-même.
+    s += `<g class="f-pos">` + entete(xPos, "LE POSITIF", VERT, 1.8) +
+      F.pos.map((m, i) => `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(2 + i * .25).toFixed(2)};fill:${VERT}">${m}</text>`).join("") + `</g>`;
+    // La traînée du bord qui se referme, la limite d'avant, puis la fenêtre elle-même.
     s += `<rect class="f-trainee" x="${g - 64}" y="${haut}" width="64" height="${h}" fill="url(#fenetre-trainee)" opacity="0"/>` +
       `<path class="f-avant" d="M${d},${bas + 5} V${bas + 27}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0"/>` +
-      `<g class="eclat" style="--t:9"><rect class="f-cadre" x="${c}" y="${haut}" width="0" height="${h}" rx="18" fill="none" stroke="${ENCRE}" stroke-width="3"/></g>` +
-      `<g class="f-plus" opacity="0" fill="none" stroke="${OR}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M${d + 9},${bas + 16} H${d + plus - 3}"/><path d="M${d + plus - 14},${bas + 7} L${d + plus - 3},${bas + 16} L${d + plus - 14},${bas + 25}"/></g>`;
+      `<g class="eclat vert" style="--t:9.6"><rect class="f-cadre" x="${c}" y="${haut}" width="0" height="${h}" rx="18" fill="none" stroke="${ENCRE}" stroke-width="3"/></g>` +
+      `<g class="f-plus" opacity="0" fill="none" stroke="${VERT}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M${d + 9},${bas + 16} H${d + plus - 3}"/><path d="M${d + plus - 14},${bas + 7} L${d + plus - 3},${bas + 16} L${d + plus - 14},${bas + 25}"/></g>`;
     // Ce que la fenêtre contient, avant puis après.
-    s += `<text class="t-sous f-avant-neg" x="${xNeg}" y="440" text-anchor="middle" font-size="22" opacity="0">tout le négatif</text>` +
-      `<text class="t-sous f-avant-pos" x="${xPos}" y="440" text-anchor="middle" font-size="22" opacity="0">tout le positif</text>` +
-      `<text class="t-mc f-apres-neg" x="${xNeg}" y="446" text-anchor="middle" font-size="32" style="fill:${ROSE}" opacity="0">Plus de négatif</text>` +
-      `<text class="t-mc or f-apres-pos" x="${c + (d + plus - c) / 2}" y="446" text-anchor="middle" font-size="32" opacity="0">Le positif, amplifié</text>`;
+    s += `<text class="t-sous f-avant-neg" x="${xNeg}" y="452" text-anchor="middle" font-size="22" opacity="0">tout le négatif</text>` +
+      `<text class="t-sous f-avant-pos" x="${xPos}" y="452" text-anchor="middle" font-size="22" opacity="0">tout le positif</text>` +
+      `<text class="t-mc f-apres-neg" x="${xNeg}" y="458" text-anchor="middle" font-size="32" style="fill:${ROSE}" opacity="0">Plus de négatif</text>` +
+      `<text class="t-mc vert f-apres-pos" x="${c + (d + plus - c) / 2}" y="458" text-anchor="middle" font-size="32" opacity="0">Le positif, amplifié</text>`;
     return s + `</svg>`;
   },
   complot() {
@@ -474,36 +487,50 @@ const SCENES = {
       acquis: 7.05, periode: 1.4, ensemble: true,
     });
   },
-  // Comprendre son trouble. La fenêtre s'ouvre sur tout le négatif et tout le positif. Puis le curseur glisse
-  // d'inconscient à conscient : le bord gauche se referme jusqu'au milieu, le bord droit dépasse sa limite d'avant.
+  // Comprendre son trouble. La fenêtre s'ouvre sur tout le négatif et tout le positif. Puis le curseur du haut glisse
+  // d'inconscient à conscient, et tout le reste suit sa position : la barre rouge se réduit jusqu'au milieu,
+  // la barre verte dépasse sa limite d'avant, et les bords de la fenêtre suivent les deux curseurs.
   fenetre(el) {
-    const F = FENETRE, { c, g, d, plus, xPos, curseur: [k0, k1], yCurseur: yk } = F, q = n => el.querySelector(n);
+    const F = FENETRE, { c, g, d, plus, xPos, curseur: [k0, k1], yCurseur: yk, yLigne: yl } = F, q = n => el.querySelector(n);
     const decoupe = q(".f-decoupe"), cadre = q(".f-cadre"), teinte = q(".f-teinte-pos"), fantomes = q(".f-fantomes"), pos = q(".f-pos"), trainee = q(".f-trainee"),
       bouton = q(".f-bouton"), rempli = q(".f-rempli"), inconscient = q(".f-inconscient"), conscient = q(".f-conscient"), avant = q(".f-avant"), fleche = q(".f-plus"),
+      rouge = q(".f-rouge"), vert = q(".f-vert"), mainNeg = q(".f-main-neg"), mainPos = q(".f-main-pos"), nomNeg = q(".f-nom-neg"), nomPos = q(".f-nom-pos"),
       avantNeg = q(".f-avant-neg"), avantPos = q(".f-avant-pos"), apresNeg = q(".f-apres-neg"), apresPos = q(".f-apres-pos");
-    const IVOIRE = [236, 235, 228], DORE = [217, 181, 106], melange = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
-    const yMilieu = F.yMots[0] + 24;   // le point autour duquel le positif grossit
+    const IVOIRE = [236, 235, 228], DORE = [217, 181, 106], VERTE = [143, 220, 180], melange = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+    const yPivot = F.yMots[0] - 11;   // le point autour duquel le positif grossit, pour qu'il reste centré dans la fenêtre
+    let largeurNom = 0;               // la largeur de « le plus négatif », mesurée une fois le texte à l'écran
     return t => {
       const fixe = t > 1e5;
-      const ouvre = fixe ? 1 : sortie(borne((t - .8) / .9));                // la fenêtre s'ouvre depuis le milieu
-      const glisse = fixe ? 1 : adoucir(borne((t - 4.8) / 4));              // le curseur passe d'inconscient à conscient
-      const reduit = fixe ? 1 : adoucir(borne((t - 5) / 2.4));              // le côté négatif se referme jusqu'au milieu
-      const amplifie = fixe ? 1 : borne((t - 7.5) / 1.1), elan = rebond(amplifie);   // le côté positif dépasse sa limite d'avant
-      const gauche = c - (c - g) * ouvre * (1 - reduit), droite = c + (d - c) * ouvre + plus * elan;
+      const ouvre = fixe ? 1 : sortie(borne((t - .8) / .9));              // les deux curseurs s'écartent depuis le milieu
+      const conscience = fixe ? 1 : adoucir(borne((t - 4.8) / 4.6));      // le curseur du haut, d'inconscient à conscient
+      const reduit = borne(conscience / .8);                              // plus on est conscient, moins il reste de rouge
+      const amplifie = borne((conscience - .3) / .7);                     // et plus le vert s'étend
+      const gauche = c - (c - g) * ouvre * (1 - reduit), droite = c + (d - c) * ouvre + plus * amplifie;
       for (const r of [decoupe, cadre]) { r.setAttribute("x", gauche.toFixed(1)); r.setAttribute("width", Math.max(0, droite - gauche).toFixed(1)); }
-      cadre.setAttribute("stroke", melange(IVOIRE, DORE, amplifie));
-      teinte.setAttribute("fill-opacity", (.1 + .12 * amplifie).toFixed(3));
+      cadre.setAttribute("stroke", melange(IVOIRE, VERTE, amplifie));
+      teinte.setAttribute("fill-opacity", (.09 + .1 * amplifie).toFixed(3));
+      // La ligne rouge et verte, et ses deux curseurs.
+      rouge.setAttribute("d", `M${gauche.toFixed(1)},${yl} H${c}`); rouge.style.opacity = c - gauche < 1 ? 0 : 1;
+      vert.setAttribute("d", `M${c},${yl} H${droite.toFixed(1)}`); vert.style.opacity = droite - c < 1 ? 0 : 1;
+      mainNeg.setAttribute("cx", gauche.toFixed(1)); mainPos.setAttribute("cx", droite.toFixed(1));
+      // Le nom du curseur rouge glisse de la droite vers la gauche du curseur, pour ne jamais finir au-dessus du vert.
+      largeurNom = largeurNom || nomNeg.getComputedTextLength() || 0;
+      nomNeg.setAttribute("x", (gauche - 14 - ((largeurNom || 132) - 28) * reduit).toFixed(1)); nomPos.setAttribute("x", (droite + 14).toFixed(1));
+      mainNeg.style.opacity = mainPos.style.opacity = nomNeg.style.opacity = nomPos.style.opacity = borne(ouvre * 3).toFixed(2);
+      // Le négatif s'éteint au passage du bord, le positif grossit.
       fantomes.style.opacity = reduit.toFixed(2);
       trainee.setAttribute("x", (gauche - 64).toFixed(1));
       trainee.style.opacity = Math.max(0, Math.min(1, reduit / .08, (1 - reduit) / .08)).toFixed(2);
-      pos.setAttribute("transform", `translate(${(47 * elan).toFixed(1)} 0) translate(${xPos} ${yMilieu}) scale(${(1 + .16 * elan).toFixed(3)}) translate(${-xPos} ${-yMilieu})`);
-      const kx = (k0 + (k1 - k0) * glisse).toFixed(1);
-      bouton.setAttribute("cx", kx); bouton.setAttribute("fill", melange(IVOIRE, DORE, glisse)); rempli.setAttribute("d", `M${k0},${yk} H${kx}`);
-      inconscient.style.opacity = (1 - .62 * glisse).toFixed(2); conscient.style.opacity = (.38 + .62 * glisse).toFixed(2); conscient.style.fill = melange(IVOIRE, DORE, glisse);
+      pos.setAttribute("transform", `translate(${(47 * amplifie).toFixed(1)} 0) translate(${xPos} ${yPivot}) scale(${(1 + .16 * amplifie).toFixed(3)}) translate(${-xPos} ${-yPivot})`);
+      // Le curseur du haut.
+      const kx = (k0 + (k1 - k0) * conscience).toFixed(1);
+      bouton.setAttribute("cx", kx); bouton.setAttribute("fill", melange(IVOIRE, DORE, conscience)); rempli.setAttribute("d", `M${k0},${yk} H${kx}`);
+      inconscient.style.opacity = (1 - .62 * conscience).toFixed(2); conscient.style.opacity = (.38 + .62 * conscience).toFixed(2); conscient.style.fill = melange(IVOIRE, DORE, conscience);
+      // Ce que la fenêtre contient, avant puis après.
       avantNeg.style.opacity = avantPos.style.opacity = (fixe ? 0 : borne((t - 3.1) / .6) * (1 - borne((t - 4.9) / .6))).toFixed(2);
-      apresNeg.style.opacity = (fixe ? 1 : borne((t - 7.3) / .6)).toFixed(2);
-      avant.style.opacity = (fixe ? 1 : borne((t - 7.3) / .4)).toFixed(2);
-      apresPos.style.opacity = fleche.style.opacity = (fixe ? 1 : borne((t - 8.5) / .6)).toFixed(2);
+      apresNeg.style.opacity = borne((reduit - .9) / .1).toFixed(2);
+      avant.style.opacity = borne(amplifie / .15).toFixed(2);
+      apresPos.style.opacity = fleche.style.opacity = borne((amplifie - .88) / .12).toFixed(2);
       return !fixe && t < 11;
     };
   },
@@ -524,12 +551,12 @@ const SCENES = {
   },
   complot: el => sceneCourbe(el, "complot", false),
   troubles: el => sceneCourbe(el, "troubles", true),
-  // Pendant « Le procédé », de nouvelles grilles viennent se superposer dans l'espace, au rythme des mots.
+  // Pendant « Superposer », de nouvelles grilles viennent se superposer dans l'espace, coup sur coup.
   procede() {
     return t => {
-      const niveau = t > 3.5 ? 4 : t > 2.7 ? 3 : t > 2 ? 2 : 1;
+      const niveau = t > 1.1 ? 4 : t > .7 ? 3 : t > .3 ? 2 : 1;
       if (niveau !== niveauProcede) { niveauProcede = niveau; regleSuperpositions(); }
-      return t < 4;
+      return t < 1.5;
     };
   }
 };
@@ -623,7 +650,7 @@ const diapos = [...document.querySelectorAll(".slide")].map((el, index) => {
   const textes = (el.dataset.etapes || "").split("|").filter(Boolean);
   while (textes.length < max) textes.push("Suite de la diapo");
   return { el, index, id: el.dataset.id, titre: el.dataset.titre, plan: el.dataset.plan, u: +el.dataset.u || 0, v: +el.dataset.v || 0,
-    vue: +el.dataset.vue || 0, max, textes };
+    vue: +el.dataset.vue || 0, passe: +el.dataset.passe || 0, max, textes };
 });
 diapos.forEach(d => {
   if (d.plan) PLANS[d.plan].debut = Math.min(PLANS[d.plan].debut ?? 1e9, d.index);
@@ -848,9 +875,13 @@ function regleSuperpositions() {
   boucle();
 }
 
+// Une diapo de passage (data-passe) ne reste qu'un instant : une fois la caméra posée, la suivante arrive toute seule.
+// En mode libre, la page avance d'elle-même. Dans la régie, l'aperçu prévient la régie, qui fait avancer tout le monde.
+let passage = 0, tenue = 0; // tenue : l'instant jusqu'auquel la diapo de passage doit rester visible
 function va(index, n = 0, anime = true) {
   index = Math.max(0, Math.min(diapos.length - 1, index));
   const d = diapos[index], ancienne = diapos[courant];
+  clearTimeout(passage);
   n = Math.max(0, Math.min(d.max, n));
   const change = index !== courant || !d.el.classList.contains("active");
   courant = index; etape = n;
@@ -893,6 +924,14 @@ function va(index, n = 0, anime = true) {
       else x.minuteur = setTimeout(() => { x.el.classList.remove("joue", "pose"); installe(x, x.pose); }, 1300);
     }
     if (entre) joue(d, retard); else d.el.classList.remove("joue", "pose"); // avant « Entrer », la diapo attend
+    // On ne passe tout seul qu'en avançant : en revenant en arrière, la diapo de passage reste à l'écran.
+    tenue = d.passe && anime && vol ? performance.now() + vol.duree + d.passe : 0;
+    if (d.passe && anime && index > ancienne.index && index < diapos.length - 1 && !FIGE)
+      passage = setTimeout(() => {
+        if (courant !== index) return;
+        if (LIBRE) va(index + 1, 0);
+        else if (APERCU) parent.postMessage({ type: "passe", slide: d.id }, location.origin);
+      }, (vol ? vol.duree : 0) + d.passe);
   } else if (scene && scene.d === d) scene.tn0 = performance.now();
   else if (SANS_MOUVEMENT) d.scene?.(1e6, n, 1e6);
   majNavigation();
@@ -987,7 +1026,15 @@ if (APERCU) {
   });
 } else if (MODE === "direct") {
   // En direct, la page demande régulièrement au serveur où en est la présentation.
-  let rev = 0, premier = true, enCours = false;
+  let rev = 0, premier = true, enCours = false, attente = 0;
+  // Le serveur n'est interrogé que de temps en temps. Si la suite arrive trop tôt, on laisse à la diapo de passage
+  // le temps d'être vue avant de la quitter.
+  const recoit = (e, anime) => {
+    clearTimeout(attente);
+    const reste = tenue - performance.now();
+    if (anime && reste > 0 && diapos[courant + 1]?.id === e.slide) attente = setTimeout(() => applique(e, true), reste);
+    else applique(e, anime);
+  };
   const sonde = async () => {
     if (enCours || document.hidden) return;
     enCours = true;
@@ -997,7 +1044,7 @@ if (APERCU) {
         const e = await r.json();
         if (e && e.rev > rev) {
           // À l'ouverture, on ne rejoint la présentation que si elle est en cours.
-          if (!premier || Date.now() - e.rev < 6 * 3600e3) applique(e, !premier);
+          if (!premier || Date.now() - e.rev < 6 * 3600e3) recoit(e, !premier);
           rev = e.rev;
         }
         premier = false;
@@ -1018,6 +1065,6 @@ boutonEntrer?.focus();
 
 window.DECK = { diapos, va, suivant, precedent, get etat() { return { slide: diapos[courant].id, index: courant, step: etape }; } };
 if (APERCU && parent !== window) {
-  parent.postMessage({ type: "deck", diapos: diapos.map(d => ({ id: d.id, titre: d.titre, max: d.max, textes: d.textes })) }, location.origin);
+  parent.postMessage({ type: "deck", diapos: diapos.map(d => ({ id: d.id, titre: d.titre, max: d.max, textes: d.textes, passe: d.passe })) }, location.origin);
 }
 })();

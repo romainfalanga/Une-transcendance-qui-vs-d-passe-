@@ -286,7 +286,7 @@ const lignes = id => (notesModifiees[id] ?? (NOTES[id] || []).join("\n")).split(
 function affiche() {
   const d = diapos[i];
   $("titre").textContent = d.titre;
-  $("etape").textContent = d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "Tout s'anime tout seul";
+  $("etape").textContent = d.passe ? "Passe toute seule à la suivante" : d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "Tout s'anime tout seul";
   $("compteur").textContent = `${i + 1} / ${diapos.length}`;
   const ul = $("notes"); ul.textContent = "";
   const l = lignes(cleNotes());
@@ -429,6 +429,11 @@ document.querySelectorAll("[data-copie], [data-lien]").forEach(bouton => bouton.
 /* ---------- Départ ---------- */
 // Chaque aperçu annonce qu'il est prêt en envoyant la liste des diapos.
 let installation = false;
+// Une diapo de passage : l'aperçu « Maintenant » prévient quand son instant est écoulé, et la régie fait avancer tout le monde.
+addEventListener("message", e => {
+  if (e.origin !== location.origin || e.data?.type !== "passe" || e.source !== cadre.contentWindow) return;
+  if (pret && diapos[i].passe && diapos[i].id === e.data.slide && i < diapos.length - 1) va(i + 1, 0);
+});
 addEventListener("message", e => {
   if (e.origin !== location.origin || e.data?.type !== "deck") return;
   if (e.source !== cadre.contentWindow && e.source !== cadreSuite.contentWindow) return;
