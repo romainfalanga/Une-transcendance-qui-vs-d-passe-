@@ -16,24 +16,26 @@ export default {
     "Pour qui | surtout · besoin de contrôle",
     "Quand | la personne découvre · une partie de son fonctionnement",
     "Quoi | biais cognitif · mécanisme psychologique · schéma répétitif · syndrome",
-    "Réaction | automatique · faire l'inverse · reprendre le contrôle"
+    "Réaction | automatique · faire l'inverse · reprendre le contrôle",
+    "Comment | un point de plus · un lien automatique · l'exemple juste après"
   ],
   portenez: [
-    "La porte-au-nez | un biais connu · je l'ai découvert",
-    "Situation | prix en réduction · face au prix",
-    "Avant | impacté par le biais · sans le savoir",
-    "Après | plus impacté · une couche se superpose par-dessus",
-    "Lien automatique | prix réduit → « porte-au-nez » · le lien se crée tout seul",
-    "Résultat | l'inverse · contrôle repris",
+    "La porte-au-nez | un biais connu · l'exemple",
+    "Point 1 · l'information | un prix en réduction",
+    "Point 2 · le mécanisme | le lien qui fait que la personne a le biais · la porte-au-nez · 1 → 2",
+    "Prise de conscience | elle conscientise le point 2 · un troisième point apparaît · plus loin · relié au deuxième",
+    "Automatique | dès qu'elle voit le mécanisme · 1 → 2 → 3 · sans y penser",
+    "À force de répéter | le même schéma · la connexion devient instinctive",
     "Transition | pareil pour moi · avec toutes mes grilles de lecture"
   ],
   pensee: [
-    "Chaque info | chaque nouvelle information · rangée dans mes grilles de théorie · à plusieurs endroits dans ma tête",
-    "Superposer | une grille par-dessus l'autre · à chaque fois · à force",
-    "Connexions | de plus en plus de connexions · lien vers l'autre grille",
-    "De plus en plus vite | temps de connexion de plus en plus court · presque instinctif · automatique",
-    "Simultané | quasiment simultané · de mon point de vue · plusieurs grilles en même temps",
-    "Quantique | pensée macroscopique → pensée quantique · pensée superposée · chaque info passe par tous les champs des possibles",
+    "Le même schéma | comme la porte-au-nez · répété sur 4, 5, 6 étapes",
+    "Chaque point | une grille de lecture · le premier relié au deuxième · au troisième · au quatrième · au cinquième · une seule ligne",
+    "Chaque info | chaque nouvelle information · rangée dans mes grilles de théorie · passe d'un point au suivant",
+    "Plus vite | à force d'être dans ce schéma · temps de connexion de plus en plus court · instinctif · automatique",
+    "Simultané | simultanéité de la réflexion · je pensais à tous les points en même temps · de mon point de vue",
+    "Superposition | chaque nouvelle info · par toutes mes grilles de lecture · en instantané",
+    "Quantique | pensée macroscopique → pensée quantique · tous les champs des possibles",
     "Partout | ma façon de voir le monde · ma façon de créer"
   ],
   trouble: [

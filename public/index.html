@@ -82,7 +82,6 @@
   .slide:is(.joue, .pose) [data-a="eventail"] { animation-name: eventail; animation-duration: 1.5s; animation-timing-function: cubic-bezier(.3, 1.5, .4, 1); }
   .slide:is(.joue, .pose) [data-a="vide"] { animation-name: vide; animation-duration: 3.4s; animation-timing-function: ease-in-out; }
   .slide:is(.joue, .pose) [data-a="plein"] { animation-name: plein; animation-duration: 1.5s; animation-timing-function: cubic-bezier(.2, .9, .2, 1); }
-  .slide:is(.joue, .pose) [data-a="eteint"] { animation-name: eteint; animation-duration: .8s; animation-timing-function: ease; }
   .slide:is(.joue, .pose) [data-a="pali"] { animation-name: pali; animation-duration: 1.6s; animation-timing-function: ease-in-out; }
   .slide:is(.joue, .pose) [data-a="empile"] { animation-name: empile; animation-duration: 1.3s; animation-timing-function: cubic-bezier(.2, 1.2, .3, 1); }
   .slide:is(.joue, .pose) [data-lettres]:not(.clic) .l { animation: lettre .75s cubic-bezier(.2, .9, .3, 1.15) both;
@@ -101,7 +100,6 @@
   @keyframes eventail { from { opacity: 1; transform: rotate(0deg) scale(1); } to { opacity: 1; transform: rotate(var(--r, 0deg)) scale(var(--e, 1)); } }
   @keyframes vide { 0% { opacity: 1; transform: scaleX(0); } 20% { opacity: 1; transform: scaleX(1); } 46% { opacity: 1; transform: scaleX(1); } 100% { opacity: 1; transform: scaleX(.03); } }
   @keyframes plein { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
-  @keyframes eteint { from { opacity: 1; } to { opacity: .3; } }
   @keyframes pali { from { opacity: 1; } to { opacity: .8; } }
   @keyframes empile { from { opacity: 0; transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(1.25); filter: blur(8px); } to { opacity: var(--o, 1); transform: translate(var(--x, 0), var(--y, 0)); filter: none; } }
   @keyframes flotte { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
@@ -145,8 +143,8 @@
   /* ---------- Le biais de l'anti-contrôle ---------- */
   .puces { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .55em .7em; margin-top: 1em; }
   .puces li { font-size: 1.5em; padding: .32em 1em; border-radius: 99px; border: 1px solid rgba(217,181,106,.55); background: rgba(217,181,106,.09); }
-  .lien { stroke: var(--ink); stroke-opacity: 0; stroke-width: 1.2; }
-  .motif { opacity: .4; }
+  /* La chaîne de points : le trait doré et les lueurs restent éteints tant que la scène ne les allume pas. */
+  .feu, .lueur { opacity: 0; }
   [data-visuel="motifs"] { width: 62em; }
 
   /* ---------- Diagramme du trouble ---------- */

@@ -99,12 +99,23 @@ function sceneCourbe(el, nom, superposee) {
 }
 
 /* ---------- Les schémas de chaque diapo ---------- */
-// Ma pensée : cinq grilles reliées entre elles, une source à gauche, le motif superposé à droite.
-const PENSEE = (() => {
-  const C = [BLEU, ROSE, VERT, VIOLET, OR];
-  const N = C.map((c, k) => { const a = (-90 + k * 72) * Math.PI / 180; return [500 + 106 * Math.cos(a), 148 + 106 * Math.sin(a)]; });
-  return { C, N, source: [234, 150], motif: [742, 150] };
-})();
+// Le schéma commun au biais de l'anti-contrôle et à ma pensée : une chaîne de points reliés par une ligne.
+// L'info part du premier point et passe d'un point au suivant. À force de répéter le trajet, il devient instinctif.
+const CHAINES = {
+  // La porte-au-nez : 1 l'information, 2 le mécanisme, 3 la prise de conscience.
+  portenez: { y: 132, X: [170, 500, 830], C: [ENCRE, ROSE, OR] },
+  // Ma pensée : 1 l'information, puis mes grilles de lecture, l'une derrière l'autre.
+  pensee: { y: 132, X: [84, 250, 416, 582, 748, 914], C: [ENCRE, BLEU, ROSE, VERT, VIOLET, OR] },
+};
+// Le lien entre le point k et le suivant : un trait qui se trace au moment t, et par-dessus un trait doré que la scène allume.
+function lienChaine({ X, y }, k, t, marge, couleur = ENCRE, opacite = .4) {
+  const x1 = X[k] + marge, x2 = X[k + 1] - marge;
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${couleur}" stroke-opacity="${opacite}" stroke-width="2.5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.5s"/>` +
+         `<line class="feu" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${OR}" stroke-width="4" stroke-linecap="round"/>`;
+}
+// Un point de la chaîne : une lueur que la scène allume au passage de l'info, puis sa forme.
+const pointChaine = ({ X, y }, k, t, rayon, couleur, forme) =>
+  `<g transform="translate(${X[k]} ${y})"><g data-a="zoom" style="--t:${t}"><circle class="lueur" r="${rayon}" fill="${couleur}"/>${forme}</g></g>`;
 
 const VISUELS = {
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
@@ -124,62 +135,49 @@ const VISUELS = {
          mot(X[2], 205, 3.25, 40, "L'inverse", "or") + sous(X[2], 240, 3.4, "automatiquement,") + sous(X[2], 268, 3.45, "pour reprendre le contrôle");
     return s + `</svg>`;
   },
-  // L'exemple : un prix en réduction fait son effet, jusqu'à ce qu'une couche se superpose et crée un lien automatique.
+  // L'exemple : l'information (1) déclenche le mécanisme (2). À la prise de conscience, un troisième point
+  // apparaît plus loin, relié au deuxième. Le trajet 1 → 2 → 3 se répète, de plus en plus vite : il devient instinctif.
   portenez() {
-    const A = "M238,165 C400,165 520,78 712,78", B = "M238,165 C330,165 400,165 470,165 C560,165 600,262 712,262";
-    let s = `<svg viewBox="0 0 1000 350">`;
-    s += `<g data-a="eteint" style="--t:3.1"><path class="chemin-a" d="${A}" fill="none" stroke="${ROSE}" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:.9;--duree:.8s"/>` +
-         mot(735, 90, 1.5, 42, "Impacté", "rose", "start") + sous(735, 122, 1.65, "par le biais", "start") + `</g>` +
-         `<path d="M729,77 H900" fill="none" stroke="${ROSE}" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:3.1;--duree:.4s"/>` +
-         `<path class="chemin-b" d="${B}" fill="none" stroke="${OR}" stroke-width="3.5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:3.3;--duree:.9s"/>`;
-    // L'étiquette de prix.
-    s += `<g transform="translate(150 165)"><g data-a="zoom" style="--t:.3"><path d="M-84,-52 H40 L88,0 L40,52 H-84 a10,10 0 0 1 -10,-10 V-42 a10,10 0 0 1 10,-10 Z" fill="#141936" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5"/>` +
-         `<circle cx="52" cy="0" r="7" fill="none" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5"/>` +
-         `<text x="-30" y="-10" text-anchor="middle" font-size="26" class="t-sous">100 €</text><path d="M-68,-19 H8" stroke="${ROSE}" stroke-width="3" stroke-linecap="round"/>` +
-         `<text x="-30" y="34" text-anchor="middle" font-size="44" class="t-mc">60 €</text></g></g>`;
-    // La couche qui vient se superposer.
-    let trame = "";
-    for (let i = 1; i < 3; i++) trame += `<path d="M${-48 + i * 32},-108 V108"/>`;
-    for (let i = 1; i < 7; i++) trame += `<path d="M-48,${(-108 + i * 30.86).toFixed(1)} H48"/>`;
-    s += `<g transform="translate(470 165)"><g data-a="tombe" style="--t:2.4;--h:-260px"><g class="couche" transform="skewY(-14)">` +
-         `<rect x="-48" y="-108" width="96" height="216" rx="4" fill="${OR}" fill-opacity=".14" stroke="${OR}" stroke-width="2.5"/><g stroke="${OR}" stroke-opacity=".45" stroke-width="1.2" fill="none">${trame}</g></g></g></g>`;
-    s += `<g class="points"></g>` +
-         mot(150, 268, .5, 34, "Prix en réduction") +
-         mot(470, 30, 2.7, 34, "Une couche se superpose", "or") +
-         mot(470, 336, 3.7, 34, "Lien automatique") +
-         mot(735, 274, 4.1, 46, "L'inverse", "or", "start") + sous(735, 306, 4.25, "contrôle repris", "start");
-    return s + `</svg>`;
+    const ch = CHAINES.portenez, { X, C } = ch, R = 48;
+    const rond = (k, t) => pointChaine(ch, k, t, R + 20, C[k],
+      `<circle class="forme" r="${R}" fill="#141936" stroke="${C[k]}" stroke-width="3.5"/><text y="19" text-anchor="middle" font-size="54" class="t-mc" style="fill:${C[k]}">${k + 1}</text>`);
+    return `<svg viewBox="0 0 1000 410">` +
+      lienChaine(ch, 0, .9, R + 10) + lienChaine(ch, 1, 3, R + 10, OR, .75) +
+      rond(0, .3) + rond(1, 1.3) + rond(2, 3.45) + `<g class="points"></g>` +
+      mot(X[0], 244, .45, 36, "L'information") + sous(X[0], 278, .6, "un prix en réduction", "middle", 24) +
+      mot(X[1], 244, 1.45, 36, "Le mécanisme") + sous(X[1], 278, 1.6, "la porte-au-nez", "middle", 24) +
+      mot(X[2], 244, 3.6, 36, "Prise de conscience", "or") + sous(X[2], 278, 3.75, "un troisième point apparaît", "middle", 24) +
+      mot(500, 360, 7.1, 50, "Connexion instinctive", "or") + sous(500, 396, 7.25, "à force de répéter le schéma", "middle", 24) +
+      `</svg>`;
   },
-  // Ma pensée : l'info passe d'une grille à l'autre, de plus en plus vite, puis par toutes en même temps.
+  // Ma pensée : le même schéma, répété sur cinq ou six points. Chaque point après l'info est une de mes grilles de lecture.
+  // Le trajet se répète de plus en plus vite, jusqu'à ce que tous les points s'allument en même temps.
   flux() {
-    const { C, N, source, motif } = PENSEE, f = v => v.toFixed(1), alea = graine(5);
-    let s = `<svg viewBox="0 0 1000 430"><g class="liens" fill="none" stroke-linecap="round">`;
-    N.forEach((p, j) => { s += `<line class="lien" data-l="e${j}" x1="${source[0]}" y1="${source[1]}" x2="${f(p[0])}" y2="${f(p[1])}"/>`; });
-    for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) s += `<line class="lien" data-l="${a}-${b}" x1="${f(N[a][0])}" y1="${f(N[a][1])}" x2="${f(N[b][0])}" y2="${f(N[b][1])}"/>`;
-    N.forEach((p, j) => { s += `<line class="lien" data-l="s${j}" x1="${f(p[0])}" y1="${f(p[1])}" x2="${motif[0]}" y2="${motif[1]}"/>`; });
-    // À gauche, les infos qui arrivent.
-    s += `</g><g transform="translate(160 150)"><circle r="72" fill="none" stroke="${ENCRE}" stroke-opacity=".35" stroke-dasharray="3 8" data-a="zoom" style="--t:.25"/>`;
-    [[-30, -30], [6, -42], [36, -14], [-10, -6], [24, 24], [-38, 16], [-4, 40], [44, -40], [-44, -4]].forEach(([x, y], k) => {
-      s += `<g data-a="zoom" style="--t:${(.3 + k * .05).toFixed(2)}"><circle cx="${x}" cy="${y}" r="${f(3.2 + alea() * 2.4)}" fill="${ENCRE}" fill-opacity="${f(.55 + alea() * .45)}"/></g>`;
-    });
-    s += `</g>`;
-    // Au centre, mes grilles. Un fond sombre sous chacune, pour que les liens passent derrière.
-    N.forEach((p, j) => {
-      s += `<rect x="${f(p[0] - 31)}" y="${f(p[1] - 31)}" width="62" height="62" fill="#0c0f1d" data-a="fondu" style="--t:${.3 + j * .12}"/>` + grille(f(p[0]), f(p[1]), 60, 4, C[j], .35 + j * .12, [`class="g-flux"`], 1.5);
-    });
-    // À droite, toutes les grilles superposées.
-    s += `<g class="motif" style="transform-box:view-box;transform-origin:826px 150px">`;
-    C.forEach((c, j) => { s += grille(826, 150, 124, 4, c, 1 + j * .12, [`class="tourne" style="--r0:${j * 18}deg;--v:${46 + j * 12}s"`], 1.7); });
-    const fleche = (x1, x2, t) => `<path d="M${x1},340 H${x2}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.4s"/>` +
-      `<path d="M${x2 - 12},330 L${x2},340 L${x2 - 12},350" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .3};--duree:.2s"/>`;
-    s += `</g><g class="points"></g>` +
-      sous(160, 256, .45, "chaque info", "middle", 24) + sous(500, 294, .9, "mes grilles", "middle", 24) +
-      // Les trois temps : la connexion se fait de plus en plus vite, elle devient automatique, puis tout est simultané.
-      mot(160, 355, 2.3, 44, "Plus vite") + sous(160, 389, 2.45, "temps de connexion") + sous(160, 416, 2.5, "de plus en plus court") +
-      fleche(272, 352, 3.6) +
-      mot(500, 355, 4, 44, "Automatique") + sous(500, 389, 4.15, "presque instinctif") +
-      fleche(646, 700, 4.7) +
-      mot(826, 355, 5, 44, "Quantique", "or") + sous(826, 389, 5.15, "simultané") + sous(826, 416, 5.2, "tous les champs des possibles");
+    const ch = CHAINES.pensee, { X, y, C } = ch, D = 39; // demi-côté d'une grille
+    let s = `<svg viewBox="0 0 1000 424">`;
+    for (let k = 0; k < 5; k++) s += lienChaine(ch, k, (.5 + k * .5).toFixed(2), k ? D + 8 : 34, ENCRE, .4);
+    // Le premier point : l'information.
+    s += pointChaine(ch, 0, .3, 44, C[0], `<circle class="forme" r="26" fill="#141936" stroke="${C[0]}" stroke-width="3"/><circle r="9" fill="${C[0]}"/>`);
+    // Les suivants : mes grilles de lecture.
+    for (let k = 1; k < 6; k++) {
+      let trame = "";
+      for (let n = 1; n < 3; n++) trame += `<path d="M${-D + n * 26},${-D} V${D} M${-D},${-D + n * 26} H${D}"/>`;
+      s += pointChaine(ch, k, (.3 + k * .5).toFixed(2), D + 24, C[k],
+        `<rect class="forme" x="${-D}" y="${-D}" width="${2 * D}" height="${2 * D}" rx="4" fill="#0c0f1d" stroke="${C[k]}" stroke-width="2.6"/><g stroke="${C[k]}" stroke-width="1.7" stroke-opacity=".8" fill="none">${trame}</g>`);
+    }
+    for (let k = 0; k < 6; k++) s += sous(X[k], y - D - 20, (.35 + k * .5).toFixed(2), k + 1, "middle", 26);
+    const fleche = (x1, x2, t) => `<path d="M${x1},330 H${x2}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.4s"/>` +
+      `<path d="M${x2 - 12},320 L${x2},330 L${x2 - 12},340" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .3};--duree:.2s"/>`;
+    s += `<g class="points"></g>` +
+      sous(X[0], y + D + 46, .5, "l'info", "middle", 24) +
+      `<path d="M${X[1] - D},${y + D + 14} v9 H${X[5] + D} v-9" fill="none" stroke="${ENCRE}" stroke-opacity=".4" stroke-width="1.5" pathLength="1" data-a="trace" style="--t:2.9;--duree:.6s"/>` +
+      sous((X[1] + X[5]) / 2, y + D + 52, 3.05, "mes grilles de lecture", "middle", 24) +
+      // Les trois temps.
+      mot(160, 345, 4.85, 44, "Plus vite") + sous(160, 379, 5, "à force de répéter") + sous(160, 406, 5.05, "le même schéma") +
+      fleche(272, 352, 5.7) +
+      mot(500, 345, 6.2, 44, "Automatique") + sous(500, 379, 6.35, "connexion instinctive") +
+      fleche(646, 700, 6.7) +
+      mot(826, 345, 7.05, 44, "Quantique", "or") + sous(826, 379, 7.2, "tous les points en même temps") + sous(826, 406, 7.25, "chaque info, en instantané");
     return s + `</svg>`;
   },
   // Mes musiques : des ondes qui se superposent, puis des superpositions de superpositions.
@@ -304,99 +302,76 @@ document.querySelectorAll("[data-lettres]").forEach(el => {
 /* ---------- Scènes animées image par image ----------
    Chaque scène reçoit le temps écoulé depuis l'arrivée sur la diapo (t), l'étape (n)
    et le temps écoulé depuis le dernier clic (tn). Elle renvoie true tant qu'elle bouge. */
+// Fait circuler l'info le long d'une chaîne de points.
+// passes : [départ, durée, dernier point atteint]. À partir de « acquis », la ligne reste allumée : la connexion est instinctive.
+// ensemble : chaque nouvelle info allume alors tous les points en même temps, au lieu de les parcourir.
+function circule(el, { X, y }, { passes, acquis, periode, ensemble }) {
+  const feux = [...el.querySelectorAll(".feu")], lueurs = [...el.querySelectorAll(".lueur")], formes = [...el.querySelectorAll(".forme")];
+  const rond = document.createElementNS(NS, "circle");
+  rond.setAttribute("r", 7.5); rond.setAttribute("fill", "#fff"); rond.setAttribute("stroke", OR); rond.setAttribute("stroke-width", 3); rond.style.display = "none";
+  el.querySelector(".points").append(rond);
+  const epaisseur = formes.map(f => +f.getAttribute("stroke-width"));
+  let avant = -1, lum, ecl, vu, tour;
+  const zero = () => { lum = feux.map(() => 0); ecl = lueurs.map(() => 0); vu = feux.map(() => 0); tour = -1; };
+  zero();
+  return t => {
+    if (t > 1e5) { // image fixe : toute la chaîne est reliée
+      rond.style.display = "none";
+      feux.forEach(f => { f.style.opacity = .85; f.style.strokeWidth = ""; });
+      lueurs.forEach(l => { l.style.opacity = 0; });
+      formes.forEach(f => { f.style.strokeWidth = ""; });
+      avant = t; return false;
+    }
+    if (t < avant) zero(); // la scène recommence
+    const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
+    const baisse = Math.exp(-dt * 4.2);
+    lum = lum.map(v => v * baisse); ecl = ecl.map(v => v * baisse);
+    let px = null, py = y;
+    // L'info avance d'un point au suivant.
+    const avance = (u, bout) => {
+      const h = Math.min(bout - 1, Math.floor(u * bout)), f = adoucir(u * bout - h);
+      px = X[h] + (X[h + 1] - X[h]) * f;
+      lum[h] = 1; vu[h] = Math.max(vu[h], 1);
+      if (f < .25) ecl[h] = 1;
+      if (f > .75) ecl[h + 1] = 1;
+    };
+    if (t < acquis) {
+      for (const [depart, duree, bout] of passes) { const u = (t - depart) / duree; if (u >= 0 && u < 1) avance(u, bout); }
+    } else {
+      const n = Math.floor((t - acquis) / periode), u = t - acquis - n * periode;
+      vu = vu.map(() => 1);
+      if (ensemble) {
+        // Une nouvelle info arrive sur le premier point, et tous les points s'allument au même instant.
+        if (u < .26) { px = X[0]; py = y - 100 * (1 - adoucir(u / .26)); }
+        else if (tour !== n) { tour = n; lum = lum.map(() => 1); ecl = ecl.map(() => 1); }
+      } else if (u < .14) avance(u / .14, X.length - 1); // le trajet est devenu instantané
+    }
+    const fond = t >= acquis ? .8 : .3;
+    feux.forEach((f, k) => { f.style.opacity = Math.min(1, vu[k] * fond + lum[k]).toFixed(3); f.style.strokeWidth = (4 + (ensemble && t >= acquis ? 5 : 3) * lum[k]).toFixed(2); });
+    lueurs.forEach((l, k) => { l.style.opacity = ((ensemble && t >= acquis ? .7 : .42) * ecl[k]).toFixed(3); });
+    formes.forEach((f, k) => { f.style.strokeWidth = (epaisseur[k] + 2.6 * ecl[k]).toFixed(2); });
+    if (px === null) rond.style.display = "none";
+    else { rond.style.display = ""; rond.setAttribute("cx", px.toFixed(1)); rond.setAttribute("cy", py.toFixed(1)); }
+    return true;
+  };
+}
+
 const SCENES = {
   // Le lien automatique : le prix fait son effet à chaque fois, puis c'est la couche qui répond à sa place.
+  // La porte-au-nez : l'info va d'abord du point 1 au point 2. Après la prise de conscience, elle enchaîne 1 → 2 → 3,
+  // de plus en plus vite, jusqu'à ce que la connexion soit instinctive.
   portenez(el) {
-    const a = el.querySelector(".chemin-a"), b = el.querySelector(".chemin-b"), couche = el.querySelector(".couche rect"), calque = el.querySelector(".points");
-    const la = a.getTotalLength(), lb = b.getTotalLength();
-    const rond = document.createElementNS(NS, "circle"); rond.setAttribute("r", 6.5); rond.style.display = "none"; calque.append(rond);
-    let avant = -1, eclat = 0;
-    return t => {
-      if (t > 1e5) { rond.style.display = "none"; couche.style.fillOpacity = ""; avant = t; return false; }
-      const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
-      eclat *= Math.exp(-dt * 5);
-      let p = null, couleur = ROSE;
-      if (t > 1.7 && t < 3.05) { const u = ((t - 1.7) % .68) / .68; p = a.getPointAtLength(la * adoucir(u)); }
-      else if (t > 4.3) {
-        const u = ((t - 4.3) % 1.05) / .6;
-        if (u < 1) { const v = adoucir(u); p = b.getPointAtLength(lb * v); couleur = OR; if (Math.abs(v - .47) < .07) eclat = 1; }
-      }
-      if (p) { rond.style.display = ""; rond.setAttribute("cx", p.x.toFixed(1)); rond.setAttribute("cy", p.y.toFixed(1)); rond.setAttribute("fill", couleur); }
-      else rond.style.display = "none";
-      couche.style.fillOpacity = (.14 + .34 * eclat).toFixed(3);
-      return true;
-    };
+    return circule(el, CHAINES.portenez, {
+      passes: [[2, .7, 1], [4.2, .95, 2], [5.3, .68, 2], [6.1, .46, 2], [6.65, .3, 2], [7.02, .2, 2], [7.27, .13, 2], [7.44, .08, 2]],
+      acquis: 7.6, periode: 1.3, ensemble: false,
+    });
   },
-  // Une info passe d'une grille à l'autre. À chaque nouvelle info, la connexion est plus rapide :
-  // elle devient automatique, puis l'info traverse toutes les grilles en même temps.
+  // Ma pensée : le même trajet sur six points. Une fois acquis, chaque nouvelle info allume tous les points en même temps.
   pensee(el) {
-    const { C, N, source, motif } = PENSEE;
-    const calque = el.querySelector(".points"), grilles = [...el.querySelectorAll(".g-flux > g")], figure = el.querySelector(".motif");
-    const L = {}; el.querySelectorAll(".lien").forEach(l => { L[l.dataset.l] = { el: l, vu: 0, lum: 0 }; });
-    const liens = Object.values(L), entre2 = (a, b) => (a < b ? a + "-" + b : b + "-" + a);
-    const ronds = Array.from({ length: 12 }, () => { const c = document.createElementNS(NS, "circle"); c.style.display = "none"; calque.append(c); return c; });
-    // Chaque info : [son départ, la durée d'une connexion, les grilles qu'elle traverse dans l'ordre].
-    const INFOS = [[.8, .42, [0, 2, 4, 1, 3]], [2.3, .26, [3, 0, 1, 2, 4]], [3.3, .15, [2, 3, 4, 0, 1]], [4, .08, [1, 0, 4, 2, 3]], [4.5, .04, [4, 3, 1, 2, 0]]];
-    const SIMULTANE = 5, PERIODE = 1.25;
-    let avant = -1, eclat, eclatFigure, fait, arrivees, tour, tourFigure;
-    const zero = () => { eclat = [0, 0, 0, 0, 0]; eclatFigure = 0; fait = INFOS.map(() => -1); arrivees = 0; tour = tourFigure = -1; liens.forEach(l => { l.vu = l.lum = 0; }); };
-    zero();
-    const entreDeux = (a, b, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
-    return t => {
-      if (t > 1e5) { // image fixe : tout est relié
-        ronds.forEach(r => { r.style.display = "none"; });
-        liens.forEach(l => { l.el.style.stroke = OR; l.el.style.strokeOpacity = .3; l.el.style.strokeWidth = 1.3; });
-        grilles.forEach(g => { g.style.strokeWidth = ""; }); figure.style.opacity = ""; figure.style.transform = "";
-        avant = t; return false;
-      }
-      if (t < avant) zero(); // la scène recommence
-      const dt = avant < 0 || t < avant ? 0 : t - avant; avant = t;
-      liens.forEach(l => { l.lum *= Math.exp(-dt * 6); });
-      eclat = eclat.map(e => e * Math.exp(-dt * 5)); eclatFigure *= Math.exp(-dt * 4);
-      const points = [];
-      // 1. Une connexion après l'autre, de plus en plus vite.
-      INFOS.forEach(([depart, saut, route], k) => {
-        let u = t - depart;
-        if (u < 0) return;
-        const etapes = [["e" + route[0], source, N[route[0]], Math.max(.12, saut)]];
-        for (let i = 0; i < 4; i++) etapes.push([entre2(route[i], route[i + 1]), N[route[i]], N[route[i + 1]], saut]);
-        etapes.push(["s" + route[4], N[route[4]], motif, Math.max(.12, saut * .85)]);
-        for (let i = 0; i < etapes.length; i++) {
-          const [cle, a, b, duree] = etapes[i];
-          if (u < duree) {
-            const q = entreDeux(a, b, adoucir(u / duree));
-            points.push([q[0], q[1], i === 0 ? ENCRE : C[route[i - 1]], 5.5]);
-            L[cle].vu = 1; L[cle].lum = 1;
-            break;
-          }
-          if (fait[k] < i) { // l'info vient d'arriver au bout de cette connexion
-            fait[k] = i; L[cle].vu = 1; L[cle].lum = 1;
-            if (i < 5) eclat[route[i]] = 1; else { eclatFigure = 1; arrivees++; }
-          }
-          u -= duree;
-        }
-      });
-      // 2. Tout en même temps : l'info passe par toutes les grilles à la fois.
-      if (t >= SIMULTANE) {
-        const n = Math.floor((t - SIMULTANE) / PERIODE), u = t - SIMULTANE - n * PERIODE;
-        liens.forEach(l => { l.vu = 1; });
-        if (u < .32) { const v = adoucir(u / .32); N.forEach((q, j) => { const r = entreDeux(source, q, v); points.push([r[0], r[1], ENCRE, 5]); L["e" + j].lum = 1; }); }
-        else if (u < .52) { if (tour !== n) { tour = n; eclat = [1, 1, 1, 1, 1]; } liens.forEach(l => { if (/^\d/.test(l.el.dataset.l)) l.lum = 1; }); }
-        else if (u < .86) { const v = adoucir((u - .52) / .34); N.forEach((q, j) => { const r = entreDeux(q, motif, v); points.push([r[0], r[1], C[j], 4.5]); L["s" + j].lum = 1; }); }
-        else if (tourFigure !== n) { tourFigure = n; eclatFigure = 1; arrivees = 5; }
-      }
-      ronds.forEach((r, i) => {
-        const q = points[i];
-        if (!q) { r.style.display = "none"; return; }
-        r.style.display = ""; r.setAttribute("cx", q[0].toFixed(1)); r.setAttribute("cy", q[1].toFixed(1)); r.setAttribute("r", q[3]); r.setAttribute("fill", q[2]);
-      });
-      const couleur = t >= SIMULTANE ? OR : ENCRE;
-      liens.forEach(l => { l.el.style.stroke = couleur; l.el.style.strokeOpacity = (l.vu * .17 + l.lum * .78).toFixed(3); l.el.style.strokeWidth = (1.2 + 2.3 * l.lum).toFixed(2); });
-      grilles.forEach((g, j) => { g.style.strokeWidth = (1.5 + 2.8 * eclat[j]).toFixed(2); });
-      figure.style.opacity = Math.min(1, .4 + .12 * arrivees + .3 * eclatFigure).toFixed(3);
-      figure.style.transform = `scale(${(1 + .07 * eclatFigure).toFixed(4)})`;
-      return true;
-    };
+    return circule(el, CHAINES.pensee, {
+      passes: [[3.4, 1.3, 5], [4.85, .85, 5], [5.8, .5, 5], [6.36, .28, 5], [6.68, .15, 5], [6.86, .08, 5]],
+      acquis: 7.05, periode: 1.4, ensemble: true,
+    });
   },
   ligne(el) {
     const masque = el.querySelector(".ligne-masque"), curseur = el.querySelector(".ligne-curseur"), compteur = el.querySelector(".ligne-compteur");
