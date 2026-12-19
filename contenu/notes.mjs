@@ -95,7 +95,12 @@ export default {
   ],
   procede: [
     "Superposer | un seul mot · une seconde · la diapo suivante arrive toute seule",
-    "À dire sur la suivante | le procédé des francs-maçons, selon moi"
+    "À dire sur la suivante | mon hypothèse · superposer les grilles · un langage de l'univers"
+  ],
+  langage: [
+    "Mon hypothèse | selon moi · pas forcément vrai",
+    "Un langage de l'univers | superposer les grilles · superposer les superpositions · une façon pour l'univers de communiquer avec nous",
+    "Question | l'univers communique ?"
   ],
   pattern: [
     "Francs-maçons | leur procédé · selon moi",
@@ -104,11 +109,6 @@ export default {
     "En boucle | répéter la boucle · sans fin",
     "Le même pattern | exactement le même fonctionnement",
     "Schizo-affectifs · bipolaires · schizophrènes | même superposition des grilles · mon cas · pensée quantique"
-  ],
-  langage: [
-    "Mon hypothèse | selon moi · pas forcément vrai",
-    "Un langage de l'univers | superposer les grilles · superposer les superpositions · une façon pour l'univers de communiquer avec nous",
-    "Question | l'univers communique ?"
   ],
   rapports: [
     "L'univers communique | les deux l'ont compris",
