@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Une transcendance qui vous dépasse</title>
+<script>
+/* Ouvert seul, le diaporama se rend dans son enveloppe (dossier enveloppe/) : c'est elle qui affiche le jeu par-dessus quand on clique sur « Jouer ».
+   Dans un cadre (l'enveloppe, la régie), ou avec « ?seul » dans l'adresse, il reste où il est. Le code d'accès du lien suit. */
+if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.netlify.app" && !new URLSearchParams(location.search).has("seul")) {
+  document.documentElement.hidden = true;
+  location.replace("https://diapo.whitecadae.fr/" + location.hash);
+}
+</script>
 <meta name="description" content="Ma théorie sur la superposition des grilles de lecture, à partir d'une phrase d'Emmanuel Macron en 2016.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0f1d'/%3E%3Cg stroke='%23d9b56a' stroke-width='1.4' fill='none'%3E%3Crect x='7' y='7' width='18' height='18'/%3E%3Crect x='7' y='7' width='18' height='18' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
@@ -291,6 +299,7 @@
 /* La page ne contient ni les diapos ni le moteur : le serveur les envoie seulement en échange d'un code d'accès valide.
    Le code décide du mode. « En direct », la page suit la régie. « Libre », chacun avance à son rythme. */
 (() => {
+  if (document.documentElement.hidden) return; // en route vers l'enveloppe (voir plus haut)
   const $ = id => document.getElementById(id);
   const apercu = new URLSearchParams(location.search).has("apercu");
   const formulaire = $("acces"), champ = $("code"), valider = $("valider"), message = $("message");

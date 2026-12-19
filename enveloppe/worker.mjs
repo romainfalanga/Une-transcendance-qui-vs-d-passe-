@@ -35,11 +35,12 @@ function ferme() {
 retour.addEventListener("click", ferme);
 addEventListener("keydown", e => { if (e.key === "Escape" && !volet.hidden) ferme(); });
 
-// Seul le diaporama, dans son cadre, peut demander l'ouverture du jeu.
+// Seul le diaporama, dans son cadre, peut demander l'ouverture du jeu, ou sa fermeture quand la régie le décide.
 addEventListener("message", e => {
   if (e.origin !== DIAPORAMA || e.source !== diaporama.contentWindow) return;
   if (e.data && e.data.type === "diaporama") e.source.postMessage({ type: "enveloppe" }, DIAPORAMA);
   if (e.data && e.data.type === "jeu") ouvre();
+  if (e.data && e.data.type === "ferme" && !volet.hidden) ferme();
 });
 `;
 
@@ -82,7 +83,7 @@ const PAGE = `<!DOCTYPE html>
     <span>White Cadae · Escape Game Orange</span>
     <a href="${JEU}" target="_blank" rel="noopener">Ouvrir à part ↗</a>
   </div>
-  <iframe id="cadre-jeu" title="White Cadae" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <iframe id="cadre-jeu" title="White Cadae" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write; web-share; screen-wake-lock" allowfullscreen></iframe>
 </div>
 <script>${SCRIPT}</script>
 </body>

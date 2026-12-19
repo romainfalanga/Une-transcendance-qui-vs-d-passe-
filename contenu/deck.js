@@ -1014,6 +1014,7 @@ function entrer() {
   if (entre) return;
   entre = true;
   entree.classList.add("parti");
+  accordeJeu(); // si la régie affiche déjà le jeu, il s'ouvre maintenant
   if (LIBRE && nav) nav.hidden = false;
   joue(diapos[courant], 250); // la diapo en cours se met en scène quand le rideau se lève
   if (!video) return;
@@ -1066,12 +1067,20 @@ if (LIBRE) {
    Le jeu ne garde un membre connecté que si la page affichée dans l'onglet porte le même nom de domaine que lui.
    Le diaporama est donc aussi servi par une « enveloppe » (ENVELOPPE, voir le dossier enveloppe/) : une page sous le nom
    de domaine du jeu, qui affiche le diaporama et, par-dessus, le jeu quand on clique sur « Jouer ».
-   Ouvert par son adresse d'origine, le diaporama n'a pas cette enveloppe : le jeu s'ouvre alors à côté, dans une petite
-   fenêtre posée par-dessus sur ordinateur, dans un nouvel onglet sur téléphone. Dans tous les cas, chacun joue avec son propre compte. */
+   Sans enveloppe (adresse avec « ?seul », essai en local), le jeu s'ouvre à côté : dans une petite fenêtre posée par-dessus
+   sur ordinateur, dans un nouvel onglet sur téléphone. Dans tous les cas, chacun joue avec son propre compte.
+   En direct, la régie peut aussi afficher le jeu chez tous les spectateurs, puis le refermer (commandeJeu). */
 const ENVELOPPE = "https://diapo.whitecadae.fr";
-let dansEnveloppe = false;
+let dansEnveloppe = false, jeuVoulu = false, jeuCommande = false;
+// Ne transmet que les changements voulus par la régie, et rien avant « Entrer ». Un spectateur qui ouvre ou ferme le jeu lui-même n'est pas contrarié.
+function accordeJeu() {
+  if (!dansEnveloppe || !entre || jeuCommande === jeuVoulu) return;
+  jeuCommande = jeuVoulu;
+  parent.postMessage({ type: jeuVoulu ? "jeu" : "ferme" }, ENVELOPPE);
+}
+function commandeJeu(ouvert) { jeuVoulu = ouvert === true; accordeJeu(); }
 if (!APERCU && parent !== window) {
-  addEventListener("message", e => { if (e.origin === ENVELOPPE && e.source === parent && e.data?.type === "enveloppe") dansEnveloppe = true; });
+  addEventListener("message", e => { if (e.origin === ENVELOPPE && e.source === parent && e.data?.type === "enveloppe") { dansEnveloppe = true; accordeJeu(); } });
   parent.postMessage({ type: "diaporama" }, ENVELOPPE); // l'enveloppe répond « enveloppe ». Toute autre page ne reçoit rien.
 }
 document.querySelectorAll("a.jouer").forEach(lien => lien.addEventListener("click", e => {
@@ -1088,6 +1097,7 @@ function applique(e, anime = true) {
   if (index < 0) return;
   va(index, e.step | 0, anime);
   commandeVideo(e.video);
+  commandeJeu(e.jeu);
 }
 
 if (APERCU) {

@@ -79,9 +79,11 @@
   #carte-codes > .aide { margin: 4px 0 10px; }
   #carte-codes > .aide b { color: var(--ink); font-weight: 500; }
 
-  #video-commandes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #video-commandes button { padding: 12px 16px; font-size: 16px; }
-  #video-commandes .principal { border-color: var(--gold); color: var(--gold); }
+  #video-commandes, #jeu-commandes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #video-commandes button, #jeu-commandes button { padding: 12px 16px; font-size: 16px; }
+  #video-commandes .principal, #jeu-commandes .principal { border-color: var(--gold); color: var(--gold); }
+  #jeu-etat { color: var(--muted); }
+  #jeu-carte .aide { margin: 10px 0 0; }
   #video-temps { color: var(--muted); font-variant-numeric: tabular-nums; }
 
   #liste { list-style: none; display: flex; flex-direction: column; }
@@ -116,7 +118,7 @@
   /* Sur téléphone, ce qu'il y a à dire passe en premier, les aperçus viennent juste dessous. */
   @media (max-width: 899px) {
     .gauche, .droite { display: contents; }
-    .barre { order: 0; } .titre { order: 1; } #video-carte { order: 2; } #carte-notes { order: 3; }
+    .barre { order: 0; } .titre { order: 1; } #video-carte, #jeu-carte { order: 2; } #carte-notes { order: 3; }
     .apercus { order: 4; } .apercus + .aide { order: 5; } #carte-codes { order: 6; } #carte-liste { order: 7; }
     /* Les détails se suivent sur la même ligne, séparés par un point doré : tout tient sur un écran. */
     #notes { gap: 11px; }
@@ -169,6 +171,13 @@
         <button id="video-debut">Revenir au début</button>
       </div>
     </div>
+    <div class="carte" id="jeu-carte" hidden>
+      <header><h2>Le jeu</h2><span id="jeu-etat"></span></header>
+      <div id="jeu-commandes">
+        <button class="principal" id="jeu-bascule">Afficher le jeu à l'écran</button>
+      </div>
+      <p class="aide">En direct, le jeu s'ouvre par-dessus le diaporama chez tous les spectateurs. Chacun y joue avec son propre compte.</p>
+    </div>
     <div class="carte" id="carte-notes">
       <header><h2>À dire</h2><button class="petit" id="modifier">Modifier</button></header>
       <ul id="notes"></ul>
@@ -211,7 +220,7 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-let cle = "", diapos = [], i = 0, etape = 0, video = { lecture: false, depuis: 0 };
+let cle = "", diapos = [], i = 0, etape = 0, video = { lecture: false, depuis: 0 }, jeu = false;
 let NOTES = {}, notesModifiees = {}, codes = null, pret = false;
 
 /* ---------- Code de régie ---------- */
@@ -257,7 +266,7 @@ async function envoie() {
   enVol = true; aRenvoyer = false; clearTimeout(relance);
   signale("envoi", "Envoi…");
   try {
-    const r = await api("/api/etat", { method: "POST", body: JSON.stringify({ slide: diapos[i].id, step: etape, video }) });
+    const r = await api("/api/etat", { method: "POST", body: JSON.stringify({ slide: diapos[i].id, step: etape, video, jeu }) });
     if (r.status === 401) { signale("panne", "Code refusé"); enVol = false; return; }
     if (!r.ok) throw 0;
     signale("ok", "Les spectateurs suivent");
@@ -305,6 +314,9 @@ function affiche() {
   $("fin").hidden = !!p;
   $("video-carte").hidden = d.id !== "video";
   $("video-lire").textContent = video.lecture ? "Mettre en pause" : "Lire la vidéo";
+  $("jeu-carte").hidden = d.id !== "escape";
+  $("jeu-bascule").textContent = jeu ? "Revenir au diaporama" : "Afficher le jeu à l'écran";
+  $("jeu-etat").textContent = jeu ? "affiché chez les spectateurs" : "";
   $("precedent").disabled = i === 0 && etape === 0;
   $("suivant").disabled = i === diapos.length - 1 && etape === d.max;
   document.querySelectorAll("#liste button").forEach((bouton, n) => bouton.classList.toggle("ici", n === i));
@@ -314,7 +326,7 @@ function va(index, n, anime = true) {
   const avant = i;
   i = Math.max(0, Math.min(diapos.length - 1, index));
   etape = Math.max(0, Math.min(diapos[i].max, n));
-  if (i !== avant) { video = { ...video, lecture: false }; fermeEdition(); scrollTo({ top: 0, behavior: "smooth" }); } // les notes de la nouvelle diapo se lisent depuis le haut
+  if (i !== avant) { video = { ...video, lecture: false }; jeu = false; fermeEdition(); scrollTo({ top: 0, behavior: "smooth" }); } // les notes de la nouvelle diapo se lisent depuis le haut
   affiche(); versApercu(anime); envoie();
 }
 function suivant() {
@@ -333,6 +345,11 @@ document.addEventListener("keydown", e => {
   if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); suivant(); }
   else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); precedent(); }
 });
+
+/* ---------- Le jeu ----------
+   Sur la dernière diapo, la régie affiche le jeu par-dessus le diaporama chez les spectateurs en direct, puis le referme.
+   En quittant la diapo, le jeu se referme. */
+$("jeu-bascule").addEventListener("click", () => { jeu = !jeu; affiche(); envoie(); });
 
 /* ---------- Vidéo ---------- */
 $("video-lire").addEventListener("click", () => { video = { ...video, lecture: !video.lecture }; affiche(); versApercu(); envoie(); });
@@ -457,7 +474,7 @@ async function installe(recu) {
   try {
     const e = await (await fetch("/api/etat", { cache: "no-store" })).json();
     const n = diapos.findIndex(d => d.id === e.slide);
-    if (n >= 0 && Date.now() - e.rev < 6 * 3600e3) { i = n; etape = Math.min(diapos[n].max, e.step | 0); video = { lecture: false, depuis: e.video?.depuis | 0 }; }
+    if (n >= 0 && Date.now() - e.rev < 6 * 3600e3) { i = n; etape = Math.min(diapos[n].max, e.step | 0); video = { lecture: false, depuis: e.video?.depuis | 0 }; jeu = e.jeu === true && e.slide === "escape"; }
   } catch {}
   pret = true;
   affiche(); versApercu(false); envoie();
