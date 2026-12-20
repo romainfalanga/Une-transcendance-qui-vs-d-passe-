@@ -60,22 +60,23 @@
     <div class="vis" data-visuel="fenetre"></div>
   </section>
 
-  <!-- Une de mes musiques, exemple de cohérence interne : on y entre par ce mot de la diapo précédente (data-dans).
-       Chacun peut l'écouter, et la régie la lance pour tout le monde. -->
+  <!-- Une de mes musiques, exemple de cohérence interne profonde : on y entre par ce mot de la diapo précédente (data-dans).
+       En direct, c'est le spectateur qui choisit d'y entrer ou de la sauter. Chacun peut l'écouter, et la régie la lance pour tout le monde.
+       La galaxie est dessinée par le moteur (scène « galaxie ») : elle tourne, et son trou noir éjecte des étoiles. -->
   <section class="slide s-musique" data-id="galaxie" data-titre="Ma musique : Galaxie Vivante" data-plan="C" data-dans="fenetre">
-    <p class="kicker" data-a="monte">Un exemple de cohérence interne</p>
+    <p class="kicker" data-a="monte">Un exemple de cohérence interne profonde</p>
     <h2 data-lettres style="--t:.1">Galaxie Vivante</h2>
     <div class="musique">
       <div class="lecteur" data-a="zoom" style="--t:.6">
-        <div class="disque">
-          <div class="vis" data-visuel="disque"></div>
+        <canvas class="galaxie-vivante" aria-hidden="true"></canvas>
+        <div class="commandes-musique">
           <button class="lire" type="button" aria-label="Lire la musique">
             <svg class="lit" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
             <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1"/></svg>
           </button>
+          <div class="piste"><span></span></div>
+          <p class="temps">0:00 / 3:09</p>
         </div>
-        <div class="piste"><span></span></div>
-        <p class="temps">0:00 / 3:09</p>
         <audio id="musique" src="media/galaxie-vivante.mp3" preload="metadata"></audio>
       </div>
       <div class="musique-mots">

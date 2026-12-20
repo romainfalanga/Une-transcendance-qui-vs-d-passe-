@@ -158,6 +158,9 @@
 const $ = id => document.getElementById(id);
 let cle = "", diapos = [], i = 0, etape = 0, video = { lecture: false, depuis: 0 }, jeu = false;
 let pret = false;
+// main : qui mène, la régie ou le spectateur du direct (voir netlify/lib/main.mjs). dernierRev : la version de l'état que la régie connaît.
+let main = "regie", dernierRev = 0;
+let action = 0, enReleve = false; // action : compte les clics de la régie (voir « Ce que fait le spectateur »)
 
 /* ---------- Code de régie ---------- */
 const api = (chemin, options = {}) => fetch(chemin, { ...options, cache: "no-store",
@@ -192,17 +195,20 @@ async function ouvre(code) {
 $("porte-form").addEventListener("submit", e => { e.preventDefault(); $("porte-erreur").textContent = ""; ouvre($("code").value); });
 
 /* ---------- Envoi de l'état ---------- */
-let enVol = false, aRenvoyer = false, relance = 0;
+let enVol = false, aRenvoyer = false, relance = 0, nonEnvoye = false; // nonEnvoye : un changement attend encore d'être reçu par le serveur
 function signale(classe, texte) { $("point").className = "point " + classe; $("etat-texte").textContent = texte; }
 async function envoie() {
   if (!pret) return;
   if (enVol) { aRenvoyer = true; return; }
-  enVol = true; aRenvoyer = false; clearTimeout(relance);
+  enVol = true; aRenvoyer = false; nonEnvoye = true; clearTimeout(relance);
   signale("envoi", "Envoi…");
   try {
-    const r = await api("/api/etat", { method: "POST", body: JSON.stringify({ slide: diapos[i].id, step: etape, video, jeu }) });
+    const r = await api("/api/etat", { method: "POST", body: JSON.stringify({ slide: diapos[i].id, step: etape, video, jeu, main }) });
     if (r.status === 401) { signale("panne", "Code refusé"); enVol = false; return; }
     if (!r.ok) throw 0;
+    const e = await r.json().catch(() => null);
+    dernierRev = Math.max(dernierRev, e?.rev || 0);
+    if (!aRenvoyer) nonEnvoye = false;
     signale("ok", "Les spectateurs suivent");
   } catch {
     signale("panne", "Pas de connexion, nouvel essai…");
@@ -225,7 +231,11 @@ function versApercu(anime = true) {
 function affiche() {
   const d = diapos[i];
   $("titre").textContent = d.titre;
-  $("etape").textContent = d.passe ? "Passe toute seule à la suivante" : d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "";
+  // Le spectateur du direct a la main : sur la diapo qui ouvre sur « Galaxie Vivante » (il choisit d'y entrer ou de la sauter),
+  // et à partir de la dernière diapo (il navigue où il veut, jusqu'à ce que la régie change de diapo).
+  const choix = diapos.some(x => x.dans && x.dans === d.id);
+  $("etape").textContent = main === "spectateur" ? "Le spectateur a la main" : i === diapos.length - 1 ? "Le spectateur peut naviguer"
+    : choix ? "Le spectateur choisit" : d.passe ? "Passe toute seule à la suivante" : d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "";
   $("compteur").textContent = `${i + 1} / ${diapos.length}`;
   const p = prochain();
   $("titre-maintenant").textContent = d.titre;
@@ -244,6 +254,7 @@ function affiche() {
 
 function va(index, n, anime = true) {
   const avant = i;
+  action++; main = "regie"; // la régie change de diapo : elle reprend la main
   i = Math.max(0, Math.min(diapos.length - 1, index));
   etape = Math.max(0, Math.min(diapos[i].max, n));
   if (i !== avant) { video = { ...video, lecture: false }; jeu = false; $("video-temps").textContent = ""; }
@@ -296,13 +307,13 @@ $("panneau").addEventListener("click", e => { if (e.target === $("panneau")) fer
 /* ---------- Le jeu ----------
    Sur la diapo de l'escape game, la régie affiche le jeu par-dessus le diaporama chez les spectateurs en direct, puis le referme.
    En quittant la diapo, le jeu se referme. */
-$("jeu-bascule").addEventListener("click", () => { jeu = !jeu; affiche(); envoie(); });
+$("jeu-bascule").addEventListener("click", () => { action++; jeu = !jeu; affiche(); envoie(); });
 
 /* ---------- Vidéo et musique ----------
    Sur la diapo de la vidéo et sur celle de « Galaxie Vivante », la régie lance et arrête la lecture chez les spectateurs en direct. */
 const MEDIAS = { video: { nom: "Vidéo", lire: "Lire la vidéo", element: "video" }, galaxie: { nom: "Musique", lire: "Lire la musique", element: "musique" } };
-$("video-lire").addEventListener("click", () => { video = { ...video, lecture: !video.lecture }; affiche(); versApercu(); envoie(); });
-$("video-debut").addEventListener("click", () => { video = { lecture: false, depuis: video.depuis + 1 }; affiche(); versApercu(); envoie(); });
+$("video-lire").addEventListener("click", () => { action++; video = { ...video, lecture: !video.lecture }; affiche(); versApercu(); envoie(); });
+$("video-debut").addEventListener("click", () => { action++; video = { lecture: false, depuis: video.depuis + 1 }; affiche(); versApercu(); envoie(); });
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 function suitVideo() {
   // L'aperçu joue la vidéo ou la musique sans le son, en même temps que les spectateurs : il sert de repère.
@@ -343,7 +354,8 @@ let installation = false;
 // Une diapo de passage : l'aperçu « Maintenant » prévient quand son instant est écoulé, et la régie fait avancer tout le monde.
 addEventListener("message", e => {
   if (e.origin !== location.origin || e.data?.type !== "passe" || e.source !== cadre.contentWindow) return;
-  if (pret && diapos[i].passe && diapos[i].id === e.data.slide && i < diapos.length - 1) va(i + 1, 0);
+  // Quand le spectateur a la main, c'est sa page qui fait avancer la diapo de passage.
+  if (pret && main !== "spectateur" && diapos[i].passe && diapos[i].id === e.data.slide && i < diapos.length - 1) va(i + 1, 0);
 });
 addEventListener("message", e => {
   if (e.origin !== location.origin || e.data?.type !== "deck") return;
@@ -366,10 +378,40 @@ async function installe(recu) {
   try {
     const e = await (await fetch("/api/etat", { cache: "no-store" })).json();
     const n = diapos.findIndex(d => d.id === e.slide);
-    if (n >= 0 && Date.now() - e.rev < 6 * 3600e3) { i = n; etape = Math.min(diapos[n].max, e.step | 0); video = { lecture: false, depuis: e.video?.depuis | 0 }; jeu = e.jeu === true && e.slide === "escape"; }
+    if (n >= 0 && Date.now() - e.rev < 6 * 3600e3) {
+      i = n; etape = Math.min(diapos[n].max, e.step | 0); video = { lecture: false, depuis: e.video?.depuis | 0 }; jeu = e.jeu === true && e.slide === "escape";
+      main = e.main === "spectateur" ? "spectateur" : "regie"; // si le spectateur a la main, il la garde
+    }
   } catch {}
   pret = true;
   affiche(); versApercu(false); envoie();
+  setInterval(releve, 1000);
+}
+
+/* ---------- Ce que fait le spectateur ----------
+   La régie relève l'état du serveur chaque seconde. Un état plus récent que le sien vient du spectateur (son choix, ou sa navigation
+   à la fin), ou d'une autre régie ouverte ailleurs : elle le suit, sans rien renvoyer. Un relevé commencé avant un clic de la régie
+   est ignoré, pour ne jamais revenir en arrière. */
+async function releve() {
+  if (!pret || enReleve || enVol || nonEnvoye || document.hidden) return;
+  enReleve = true;
+  const avant = action;
+  try {
+    const r = await fetch("/api/etat", { cache: "no-store" });
+    const e = r.ok ? await r.json() : null;
+    if (e && e.rev > dernierRev && action === avant && !enVol && !nonEnvoye) adopte(e);
+  } catch {}
+  enReleve = false;
+}
+function adopte(e) {
+  dernierRev = e.rev;
+  const n = diapos.findIndex(d => d.id === e.slide);
+  if (n < 0) return;
+  if (n !== i) $("video-temps").textContent = "";
+  i = n; etape = Math.max(0, Math.min(diapos[n].max, e.step | 0));
+  video = { lecture: e.video?.lecture === true, depuis: e.video?.depuis | 0 };
+  jeu = e.jeu === true; main = e.main === "spectateur" ? "spectateur" : "regie";
+  affiche(); versApercu(true);
 }
 })();
 </script>

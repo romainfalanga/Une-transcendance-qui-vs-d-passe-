@@ -2,8 +2,9 @@ import { getStore } from "@netlify/blobs";
 import { cleValide, json } from "../lib/cle.mts";
 
 // Où en est la présentation : la diapo affichée, l'étape dans cette diapo, la vidéo, et le jeu (affiché ou non par-dessus la dernière diapo).
-// Tout le monde peut lire cet état. Seule la régie, avec son code, peut le changer.
-const DEPART = { slide: "video", step: 0, video: { lecture: false, depuis: 0 }, jeu: false, rev: 0 };
+// Tout le monde peut lire cet état. La régie, avec son code, le change. « main » dit qui mène : la régie, ou le spectateur du direct,
+// qui ne prend la main qu'aux moments prévus (voir main.mts et lib/main.mjs).
+const DEPART = { slide: "video", step: 0, video: { lecture: false, depuis: 0 }, jeu: false, rev: 0, main: "regie" };
 
 export default async (req: Request) => {
   const magasin = getStore({ name: "presentation", consistency: "strong" });
@@ -32,6 +33,8 @@ export default async (req: Request) => {
       video: { lecture: recu?.video?.lecture === true, depuis: Number.isInteger(recu?.video?.depuis) ? recu.video.depuis : 0 },
       jeu: recu?.jeu === true,
       rev: Date.now(),
+      // La régie reprend la main dès qu'elle change de diapo. Pour lancer la musique ou à son ouverture, elle la laisse au spectateur.
+      main: recu?.main === "spectateur" ? "spectateur" : "regie",
     };
     await magasin.setJSON("etat", etat);
     return json(etat);

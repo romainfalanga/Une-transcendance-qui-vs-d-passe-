@@ -190,27 +190,22 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   /* ---------- Les signes : des chiffres qui se déplacent tout seuls ---------- */
   .vis .jeton text { fill: inherit; }
 
-  /* ---------- Galaxie Vivante : le lecteur et ses mots-clés ---------- */
-  .musique { display: flex; align-items: center; justify-content: center; gap: 3.6em; }
-  .lecteur { display: flex; flex-direction: column; align-items: center; gap: .9em; width: 19em; flex: none; }
-  .disque { position: relative; width: 19em; height: 19em; }
-  .disque .vis { width: 100%; }
-  .disque .pouls { fill: none; stroke: var(--gold); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; opacity: 0; }
-  .lecteur.lecture .pouls { animation: pouls 2.7s ease-out infinite; animation-delay: calc(var(--n) * .9s); }
-  .lecteur.lecture .disque { filter: drop-shadow(0 0 1.6em rgba(217,181,106,.4)); }
-  .disque { transition: filter .8s ease; }
-  @keyframes pouls { from { transform: scale(.25); opacity: .85; } to { transform: scale(1.18); opacity: 0; } }
-  .lire { position: absolute; left: 50%; top: 50%; width: 4.4em; height: 4.4em; margin: -2.2em 0 0 -2.2em; padding: 0; border: 0; border-radius: 50%; background: var(--gold); color: #0c0f1d;
-    font: inherit; cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 1.6em rgba(217,181,106,.5); }
+  /* ---------- Galaxie Vivante : la galaxie, le lecteur et ses mots-clés ---------- */
+  .musique { display: flex; align-items: center; justify-content: center; gap: 2.4em; }
+  .lecteur { display: flex; flex-direction: column; align-items: center; gap: .6em; width: 31em; flex: none; }
+  .galaxie-vivante { display: block; width: 100%; aspect-ratio: 3 / 2; }
+  .commandes-musique { display: flex; align-items: center; gap: 1em; width: 24em; }
+  .lire { flex: none; width: 3.4em; height: 3.4em; padding: 0; border: 0; border-radius: 50%; background: var(--gold); color: #0c0f1d;
+    font: inherit; cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 1.4em rgba(217,181,106,.45); }
   .lire:hover, .lire:focus-visible { background: #f0d08a; outline: none; }
-  .lire svg { width: 2em; height: 2em; fill: currentColor; }
+  .lire svg { width: 1.55em; height: 1.55em; fill: currentColor; }
   .lire .pause, .lecteur.lecture .lire .lit { display: none; }
   .lecteur.lecture .lire .pause { display: block; }
-  .piste { width: 100%; height: .45em; border-radius: 99em; background: rgba(236,235,228,.2); cursor: pointer; overflow: hidden; }
+  .piste { flex: 1; height: .45em; border-radius: 99em; background: rgba(236,235,228,.2); cursor: pointer; overflow: hidden; }
   .piste span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--k, 0)); }
-  .temps { font-size: 1.1em; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+  .temps { flex: none; min-width: 5.4em; text-align: right; font-size: 1.1em; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
   .musique-mots { display: flex; flex-direction: column; gap: 1.7em; text-align: left; text-shadow: 0 0 .5em #0a0d1a; }
-  .musique-mots .mot { font-family: var(--titre); font-size: 2.7em; line-height: 1.12; white-space: nowrap; }
+  .musique-mots .mot { font-family: var(--titre); font-size: 2.4em; line-height: 1.12; white-space: nowrap; }
   .musique-mots small { display: block; font-size: 1.5em; color: var(--muted); margin-top: .45em; }
   .points { position: relative; display: flex; justify-content: space-between; align-items: center; height: 1em; margin-top: .9em; font-size: 1.5em; }
   .points::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgba(236,235,228,.28); }
@@ -244,7 +239,7 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait .meme .grand { font-size: 1.7em; }
   body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
   body.portrait .musique { flex-direction: column; gap: 1.6em; }
-  body.portrait .disque, body.portrait .lecteur { width: 13em; } body.portrait .disque { height: 13em; }
+  body.portrait .lecteur { width: 36em; max-width: 100%; }
   body.portrait .musique-mots { max-width: 100%; gap: 1.2em; }
   body.portrait .musique-mots .mot { font-size: 2.3em; white-space: normal; }
   body.portrait .jeu { flex-direction: column; gap: 2.2em; }
@@ -272,6 +267,42 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   #nav button:hover { background: rgba(236,235,228,.1); }
   #nav button:disabled { opacity: .3; cursor: default; }
   #nav span { min-width: 4.6em; text-align: center; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #nav, #choix { animation: arrivee .5s cubic-bezier(.2, .9, .3, 1) both; }
+  @keyframes arrivee { from { opacity: 0; translate: 0 14px; } }
+
+  /* ---------- Le spectateur du direct a la main ----------
+     À la dernière diapo : la barre du bas, avec le menu de toutes les diapos. Sur « Comprendre son trouble » : le choix. */
+  #nav #nav-menu { width: auto; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 13px; border-radius: 999px; font-size: 15px; color: var(--gold); }
+  #nav #nav-menu[hidden] { display: none; }
+  #nav-menu svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  #nav-menu span { min-width: 0; white-space: nowrap; color: inherit; font-size: inherit; }
+  @media (max-width: 360px) { #nav #nav-menu span { display: none; } #nav #nav-menu { padding: 0 13px; } }
+  #choix { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5; }
+  #choix[hidden] { display: none; }
+  #choix button { font: inherit; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); cursor: pointer;
+    display: flex; align-items: center; gap: .7em; padding: .85em 1.3em .85em 1.6em; border-radius: 999px;
+    background: rgba(12,15,29,.82); border: 1px solid rgba(236,235,228,.38); backdrop-filter: blur(6px); }
+  #choix button:hover, #choix button:focus-visible { background: rgba(236,235,228,.12); border-color: var(--ink); outline: none; }
+  #choix button span { font-size: 1.5em; line-height: 0; }
+  /* Le mot doré du dessin, qu'on peut toucher pour entrer dans « Galaxie Vivante ». */
+  body.porte .f-porte { cursor: pointer; }
+  body.porte .f-porte:hover .f-pastille { filter: brightness(1.12); }
+  #sommaire { position: fixed; inset: 0; z-index: 8; display: flex; justify-content: flex-end; background: rgba(5,7,15,.55); }
+  #sommaire[hidden] { display: none; }
+  #sommaire .feuille { width: min(440px, 100%); height: 100%; display: flex; flex-direction: column; background: #10142a;
+    border-left: 1px solid rgba(236,235,228,.14); box-shadow: -1em 0 3em rgba(0,0,0,.4); animation: feuille .35s cubic-bezier(.2, .9, .3, 1) both; }
+  @keyframes feuille { from { opacity: 0; translate: 40px 0; } }
+  #sommaire header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(18px, env(safe-area-inset-top)) 18px 12px 22px; }
+  #sommaire h2 { font-family: var(--titre); font-weight: 400; font-size: 26px; }
+  #sommaire-fermer { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 1px solid rgba(236,235,228,.3); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  #sommaire-fermer:hover { background: rgba(236,235,228,.1); }
+  #sommaire ol { list-style: none; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px max(16px, env(safe-area-inset-bottom)); }
+  #sommaire li button { width: 100%; display: flex; align-items: baseline; gap: 14px; padding: 11px 12px; border: 0; border-radius: 10px; background: none;
+    font: inherit; font-size: 17px; line-height: 1.3; text-align: left; color: var(--ink); cursor: pointer; }
+  #sommaire li button:hover, #sommaire li button:focus-visible { background: rgba(236,235,228,.08); outline: none; }
+  #sommaire li button span { min-width: 1.7em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #sommaire li button.ici, #sommaire li button.ici span { color: var(--gold); }
+  #sommaire li button.ici { background: rgba(217,181,106,.14); }
 </style>
 </head>
 <body>
@@ -286,10 +317,22 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
 </div>
 
 <nav id="nav" hidden aria-label="Avancer dans la présentation">
+  <button type="button" id="nav-menu" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span>Toutes les diapos</span></button>
   <button type="button" id="nav-prec" aria-label="Diapo précédente">‹</button>
   <span id="nav-compte"></span>
   <button type="button" id="nav-suiv" aria-label="Diapo suivante">›</button>
 </nav>
+
+<!-- Sur « Comprendre son trouble », en direct : sauter « Galaxie Vivante ». Le mot doré du dessin, lui, y entre. -->
+<div id="choix" hidden><button type="button" id="choix-suite">Diapo suivante <span aria-hidden="true">›</span></button></div>
+
+<!-- À partir de la dernière diapo, en direct : toutes les diapos, pour revoir la présentation. Le moteur remplit la liste. -->
+<div id="sommaire" role="dialog" aria-modal="true" aria-labelledby="sommaire-titre" hidden>
+  <div class="feuille">
+    <header><h2 id="sommaire-titre">Toutes les diapos</h2><button type="button" id="sommaire-fermer">Fermer</button></header>
+    <ol></ol>
+  </div>
+</div>
 
 <script>
 /* La page ne contient ni les diapos ni le moteur : le serveur les envoie à l'ouverture, sans code d'accès.

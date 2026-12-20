@@ -12,6 +12,21 @@ Chaque chapitre a sa grille, chaque diapo est posée devant une grille, et la ca
   (« Maintenant ») et ce qui arrive au prochain clic (« Ensuite »), les boutons Précédent et Suivant, la commande de la vidéo, de la musique « Galaxie Vivante » et du jeu,
   la liste de toutes les diapos et un chronomètre. Elle n'affiche ni notes ni liens : celui qui présente s'appuie sur les diapos.
 
+## Le spectateur du direct prend la main
+
+En direct, le spectateur prend la main à deux moments seulement. La règle est écrite une fois, dans `netlify/lib/main.mjs`,
+et le serveur la vérifie (`/api/main`, sans code) : en dehors de ces moments, il refuse.
+
+- **Sur « Comprendre son trouble »** (la diapo qui ouvre sur une autre par un de ses mots, `data-dans`) : quand « Cohérence interne profonde »
+  devient un bouton doré, le spectateur choisit. Le mot doré ouvre « Galaxie Vivante » ; le bouton « Diapo suivante », en bas à droite,
+  la saute et passe directement à la diapo d'après. Ensuite, la régie reprend la main.
+- **À la dernière diapo** : la barre du bas apparaît, avec « Toutes les diapos ». Le spectateur revoit la présentation où il veut
+  (menu, flèches, balayage), et garde la main jusqu'à ce que la régie change de diapo.
+
+Ce que fait le spectateur passe par l'état partagé : la régie le relève chaque seconde et le suit (ses aperçus montrent la diapo du spectateur).
+Elle indique « Le spectateur choisit », « Le spectateur peut naviguer » ou « Le spectateur a la main ». Un clic sur Précédent, Suivant
+ou dans la liste lui rend la main ; lancer la musique ou la vidéo la laisse au spectateur.
+
 ## Le code de régie
 
 C'est le seul code. Il n'est pas écrit dans ce dépôt : c'est la variable d'environnement `CLE_REGIE` du site Netlify.
@@ -30,6 +45,7 @@ Les anciens liens à code (`…/#code=XXXXXX`) continuent de s'ouvrir. L'ancien 
 - `public/fonts/` : les polices DM Serif Display et Inter, hébergées avec le site (licence SIL Open Font License 1.1).
 - `netlify/functions/acces.mts` : envoie les diapos et le moteur, dans le mode demandé par le lien (`/api/acces`).
 - `netlify/functions/etat.mts` : où en est la présentation (`/api/etat`).
+- `netlify/functions/main.mts` et `netlify/lib/main.mjs` : le spectateur du direct prend la main, aux moments prévus (`/api/main`).
 - `netlify/functions/image.mts` : le dépôt des images gardées hors du dépôt, avec le code de régie (`/api/image`).
 - `netlify/lib/images.mts` : glisse ces images dans les diapos au moment où le serveur les envoie.
 
@@ -67,6 +83,9 @@ une petite fenêtre posée par-dessus sur ordinateur, un nouvel onglet sur tél�
 Les dernières diapos montrent des signes : des dates et des nombres qui se répondent. Leurs chiffres se déplacent tout seuls.
 Chacune est décrite dans `SIGNES` (`contenu/deck.js`) par une liste de jetons : un chiffre, sa place de départ, puis ses pas
 `[début, fin, { x, y, e, o, or }, arc]` (place, taille, opacité, part de doré, hauteur de la courbe du trajet).
+
+La diapo « Galaxie Vivante » a sa galaxie dessinée par le moteur (scène `galaxie` dans `contenu/deck.js`) : une galaxie vue de biais,
+qui tourne plus vite au centre qu'au bord, et dont le trou noir éjecte des étoiles toutes les 2,4 secondes. Elles partent en spirale rejoindre les bras.
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
 

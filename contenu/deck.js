@@ -117,9 +117,9 @@ const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 242, yB: 356, ecart
 // Sous cette ligne, la fenêtre de ce qu'elle vit, dont les bords suivent les deux curseurs.
 // g et d : les curseurs tant qu'on n'a pas conscience de son trouble. plus : ce que le positif gagne ensuite.
 const FENETRE = { c: 500, g: 120, d: 880, plus: 95, yCurseur: 34, curseur: [380, 620], yLigne: 128, haut: 154, bas: 412, xNeg: 310, xPos: 690, yMots: [232, 276, 320, 364],
-  neg: ["Délire", "Interprétations", "Pensée désorganisée", "Phases basses"], pos: ["Hypomanie", "Patterns", "Cohérence interne", "Superposition"] };
+  neg: ["Délire", "Interprétations", "Pensée désorganisée", "Phases basses"], pos: ["Hypomanie", "Patterns", "Cohérence interne profonde", "Superposition"] };
 // Le mot du positif qui devient un bouton, et son centre dans le dessin une fois le positif amplifié (voir la scène « fenetre »).
-FENETRE.porte = FENETRE.pos.indexOf("Cohérence interne");
+FENETRE.porte = FENETRE.pos.indexOf("Cohérence interne profonde");
 FENETRE.centrePorte = [FENETRE.xPos + 47, FENETRE.yMots[0] - 11 + (FENETRE.yMots[FENETRE.porte] - FENETRE.yMots[0]) * 1.16];
 
 /* ---------- Les signes : des chiffres qui se déplacent tout seuls ----------
@@ -488,27 +488,6 @@ const VISUELS = {
   // 2. L'équation : je reprenais ces paroles sur la même instrumentale et je réécrivais par-dessus.
   // 3. Je superposais les superpositions.
   // La ligne ondulée sous la pile, c'est l'instrumentale : elle ne change pas.
-  // Le disque du lecteur de « Galaxie Vivante » : un monde dans un monde dans un monde.
-  // Trois galaxies emboîtées, qui tournent chacune à son rythme, et des ondes qui partent du centre quand la musique joue.
-  disque() {
-    const alea = graine(57), f = v => v.toFixed(1);
-    // Une galaxie entre deux rayons : deux bras en spirale, des étoiles plus grosses par endroits, et de la poussière entre les bras.
-    const galaxie = (r0, r1, n, v, sens, couleur) => {
-      const fines = [], grosses = [], poussiere = [];
-      for (let b = 0; b < 2; b++) for (let i = 0; i < n; i++) {
-        const u = i / n, r = r0 + (r1 - r0) * u + (alea() - .5) * (r1 - r0) * .3, a = b * Math.PI + u * 3.3 + (alea() - .5) * .3;
-        (i % 5 === 0 ? grosses : fines).push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`);
-      }
-      for (let i = 0; i < n; i++) { const r = r0 + (r1 - r0) * alea(), a = alea() * 6.283; poussiere.push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`); }
-      const points = (liste, taille, teinte, opacite) => `<path d="${liste.join("")}" fill="none" stroke="${teinte}" stroke-width="${taille}" stroke-linecap="round" stroke-opacity="${opacite}"/>`;
-      return `<g class="tourne" style="--v:${v}s${sens < 0 ? ";animation-direction:reverse" : ""}">` + points(poussiere, 1.1, ENCRE, .35) + points(fines, 1.7, couleur, .85) + points(grosses, 2.7, "#fff", .95) + `</g>` +
-        `<circle r="${r1 + 3.5}" fill="none" stroke="${OR}" stroke-opacity=".55" stroke-width="1.1"/>`;
-    };
-    return `<svg viewBox="-112 -112 224 224"><defs><radialGradient id="fond-disque"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".55"/><stop offset=".4" stop-color="#7fa6ff" stop-opacity=".16"/><stop offset="1" stop-color="#7fa6ff" stop-opacity=".03"/></radialGradient></defs>` +
-      `<circle r="108" fill="#0b0f22" fill-opacity=".78"/><circle r="108" fill="url(#fond-disque)"/>` +
-      [0, 1, 2].map(n => `<circle class="pouls" r="100" style="--n:${n}"/>`).join("") +
-      galaxie(73, 103, 110, 110, 1, "#cfe0ff") + galaxie(47, 65, 70, 70, -1, "#e9ecff") + galaxie(27, 39, 40, 40, 1, "#ffe2b0") + `</svg>`;
-  },
   equassons() {
     const alea = graine(17), f = v => v.toFixed(1);
     const cx = 240, yBase = 296, PAS = 24, A = 118, B = 72, PENTE = .45, PLAT = .55, bord = B * PLAT;
@@ -600,9 +579,11 @@ const VISUELS = {
     // Le positif : il reste, puis il prend de la place.
     s += `<g class="f-pos">` + entete(xPos, "LE POSITIF", VERT, .55) +
       F.pos.map((m, i) => {
-        const texte = `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc${i === F.porte ? " f-porte-mot" : ""}" data-a="monte" style="--t:${(.6 + i * .1).toFixed(2)};fill:${VERT}">${m}</text>`;
-        // « Cohérence interne » devient un bouton à la fin : c'est par lui qu'on entre dans la diapo suivante.
-        return i !== F.porte ? texte : `<g class="f-porte"><g class="eclat" style="--t:6.8"><rect class="f-pastille" x="${xPos - 150}" y="${yMots[i] - 36}" width="300" height="52" rx="26" fill="${OR}" opacity="0"/></g>${texte}</g>`;
+        // « Cohérence interne profonde », plus long que les autres mots, est un peu plus petit pour tenir dans la fenêtre.
+        const porte = i === F.porte, taille = porte ? 27 : 32;
+        const texte = `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="${taille}" class="t-mc${porte ? " f-porte-mot" : ""}" data-a="monte" style="--t:${(.6 + i * .1).toFixed(2)};fill:${VERT}">${m}</text>`;
+        // « Cohérence interne profonde » devient un bouton à la fin : c'est par lui qu'on entre dans la diapo suivante.
+        return !porte ? texte : `<g class="f-porte"><g class="eclat" style="--t:6.8"><rect class="f-pastille" x="${xPos - 180}" y="${yMots[i] - 32}" width="360" height="46" rx="23" fill="${OR}" opacity="0"/></g>${texte}</g>`;
       }).join("") + `</g>`;
     // La traînée du bord qui se referme, la limite d'avant, puis la fenêtre elle-même.
     s += `<rect class="f-trainee" x="${g - 64}" y="${haut}" width="64" height="${h}" fill="url(#fenetre-trainee)" opacity="0"/>` +
@@ -711,6 +692,157 @@ function circule(el, { X, y }, { passes, acquis, periode, ensemble }) {
 }
 
 const SCENES = {
+  // Galaxie Vivante : une vraie galaxie, vue un peu de biais, qui tourne sur elle-même. Le centre tourne plus vite que le bord,
+  // comme dans une vraie galaxie. Les bras sont une onde que les étoiles traversent : ils gardent leur forme en tournant,
+  // les jeunes étoiles bleues et les nuages roses s'y allument, la poussière les borde d'une traînée sombre.
+  // Au milieu, le trou noir « expire » : à intervalles réguliers, il éjecte des étoiles, qui partent en spirale rejoindre les bras.
+  // Comme dans la chanson : « Le trou noir des mortes aspire, celui de la vivante expire. »
+  galaxie(el) {
+    const toile = el.querySelector(".galaxie-vivante");
+    if (!toile) return;
+    const g = toile.getContext("2d"), alea = graine(2016), TAU = 2 * Math.PI;
+    // Moins d'étoiles dans les aperçus de la régie et sur téléphone, pour que tout reste fluide.
+    const leger = APERCU || matchMedia("(pointer: coarse)").matches;
+    const N = leger ? 4200 : 7600, NUAGES = leger ? 360 : 560, POUSSIERE = leger ? 300 : 460;
+    const INC = .6, PA = -.24, cPA = Math.cos(PA), sPA = Math.sin(PA); // l'inclinaison du disque et son orientation
+    const SERRAGE = 3.2, MOTIF = .035, CONTRASTE = .8;                 // l'enroulement des bras, leur vitesse (rad/s), leur netteté
+    const omega = r => .085 / Math.sqrt(r * r + .012);                 // vitesse angulaire : rapide au centre, lente au bord
+    const gauss = () => (alea() + alea() + alea() + alea() - 2) * 1.73;
+    // Les étoiles : rayon, angle de départ, hauteur au-dessus du disque, sorte, éclat.
+    // Sorte 0 : les vieilles étoiles dorées du bulbe. 1 : les étoiles blanches du disque. 2 : les jeunes étoiles bleues, dans les bras.
+    const R = new Float32Array(N), A = new Float32Array(N), H = new Float32Array(N), S = new Uint8Array(N), E = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const bulbe = i < N * .22, r = bulbe ? Math.min(.3, Math.abs(gauss()) * .08) : Math.min(1.03, .05 - Math.log(1 - alea() * .96) * .3);
+      R[i] = r; A[i] = alea() * TAU; H[i] = gauss() * (bulbe ? .05 * (1 - r * 2) : .01);
+      S[i] = bulbe || r < .13 ? 0 : alea() < .45 ? 2 : 1;
+      E[i] = .3 + .7 * alea() ** 2;
+    }
+    // Les nuages roses (où naissent les étoiles) et la poussière : un rayon et un angle de départ chacun.
+    const nuage = Array.from({ length: NUAGES }, () => [.16 + .8 * alea() ** .8, alea() * TAU, .5 + alea()]);
+    const poussiere = Array.from({ length: POUSSIERE }, () => [.12 + .85 * alea() ** .9, alea() * TAU, .6 + .8 * alea()]);
+    // Des lueurs toutes prêtes, une par couleur.
+    const lueur = (c, dur = .2) => {
+      const t = document.createElement("canvas"); t.width = t.height = 64;
+      const k = t.getContext("2d"), d = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+      d.addColorStop(0, `rgba(${c},1)`); d.addColorStop(dur, `rgba(${c},.5)`); d.addColorStop(.6, `rgba(${c},.12)`); d.addColorStop(1, `rgba(${c},0)`);
+      k.fillStyle = d; k.fillRect(0, 0, 64, 64); return t;
+    };
+    const L = { bleu: lueur("150,185,255"), rose: lueur("255,120,175"), or: lueur("255,214,150", .12), blanc: lueur("255,250,240", .1), ombre: lueur("6,5,12", .3) };
+    const COULEURS = ["255,214,160", "255,246,235", "170,200,255"], NIVEAUX = 5;
+    const pinceaux = COULEURS.map(c => Array.from({ length: NIVEAUX }, (_, n) => `rgba(${c},${((n + 1) / NIVEAUX).toFixed(2)})`));
+    const X = new Float32Array(N), Y = new Float32Array(N), T = new Uint8Array(N), lot = new Uint8Array(N);
+    let W = 0, Hh = 0, cx = 0, cy = 0, k = 1, px = 1;
+    // Du plan de la galaxie (rayon, angle, hauteur) à la toile.
+    let ex = 0, ey = 0;
+    const projette = (r, a, z) => {
+      const x = r * Math.cos(a), y = r * Math.sin(a) * INC + z;
+      ex = cx + k * (x * cPA - y * sPA); ey = cy + k * (x * sPA + y * cPA);
+    };
+    // Le bras le plus proche : 1 sur sa crête, 0 entre deux bras.
+    const crete = (r, a, t, decalage = 0) => .5 + .5 * Math.cos(2 * (a - (MOTIF * t - SERRAGE * Math.log(r)) + decalage));
+    // Les étoiles se pressent dans les bras : leur angle glisse un peu vers la crête la plus proche.
+    const tasse = (r, a, t) => a - CONTRASTE * .5 * Math.sin(2 * (a - (MOTIF * t - SERRAGE * Math.log(r))));
+    const ellipse = (r, couleur, epaisseur, alpha) => {
+      g.save(); g.translate(cx, cy); g.rotate(PA); g.scale(1, INC);
+      g.beginPath(); g.arc(0, 0, r * k, 0, TAU); g.restore();
+      g.globalAlpha = alpha; g.strokeStyle = couleur; g.lineWidth = epaisseur; g.stroke();
+    };
+    const PERIODE = 2.4, PAR = 6, VIE = 8.5;   // une éjection toutes les 2,4 secondes, six étoiles à chaque fois
+    return t => {
+      const fixe = t > 1e5, temps = (fixe ? 0 : t) + 40;  // la galaxie tourne déjà depuis un moment quand on arrive
+      // La toile prend la taille de son cadre, en pixels de l'écran.
+      const dp = Math.min(devicePixelRatio || 1, APERCU ? 1.5 : 2), lw = Math.round(toile.clientWidth * dp), lh = Math.round(toile.clientHeight * dp);
+      if (!lw || !lh) return !fixe;
+      if (lw !== W || lh !== Hh) { toile.width = W = lw; toile.height = Hh = lh; }
+      cx = W / 2; cy = Hh / 2; k = Math.min(W / 2 / 1.04, Hh / 2 / .72); px = k / 260;
+      // Dans un petit cadre (les aperçus de la régie), les étoiles se recouvrent : elles brillent moins, pour ne pas tout blanchir.
+      const densite = Math.min(1, px ** 1.2), point = Math.max(1, px);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, Hh);
+      // La lumière diffuse du disque et du bulbe.
+      g.save(); g.translate(cx, cy); g.rotate(PA); g.scale(1, INC);
+      let d = g.createRadialGradient(0, 0, 0, 0, 0, k * 1.05);
+      d.addColorStop(0, "rgba(255,228,185,.7)"); d.addColorStop(.1, "rgba(240,220,200,.32)"); d.addColorStop(.35, "rgba(170,185,235,.12)"); d.addColorStop(.75, "rgba(130,155,230,.05)"); d.addColorStop(1, "rgba(120,150,230,0)");
+      g.fillStyle = d; g.beginPath(); g.arc(0, 0, k * 1.05, 0, TAU); g.fill(); g.restore();
+      // Les étoiles, rangées par couleur et par éclat, pour les dessiner d'un coup.
+      for (let i = 0; i < N; i++) {
+        const r = R[i], a0 = A[i] + omega(r) * temps, a = S[i] ? tasse(r, a0, temps) : a0;
+        projette(r, a, H[i]); X[i] = ex; Y[i] = ey;
+        let e = E[i];
+        if (S[i] === 2) e *= .1 + .9 * crete(r, a, temps) ** 4;        // les jeunes étoiles brillent dans les bras
+        else if (S[i] === 1) e *= .5 + .5 * crete(r, a, temps);
+        T[i] = S[i]; lot[i] = Math.min(NIVEAUX - 1, Math.floor(e * NIVEAUX));
+      }
+      g.globalCompositeOperation = "lighter"; // là où les étoiles se pressent, leur lumière s'additionne
+      g.globalAlpha = densite;
+      for (let c = 0; c < 3; c++) for (let n = 0; n < NIVEAUX; n++) {
+        g.fillStyle = pinceaux[c][n]; g.beginPath();
+        const taille = point * (n > 3 ? 2 : n > 1 ? 1.5 : 1.1);
+        for (let i = 0; i < N; i++) if (T[i] === c && lot[i] === n) g.rect(X[i] - taille / 2, Y[i] - taille / 2, taille, taille);
+        g.fill();
+      }
+      // La poussière borde l'intérieur des bras d'une traînée sombre.
+      g.globalCompositeOperation = "source-over";
+      for (const [r, a0, e] of poussiere) {
+        const a = a0 + omega(r) * temps, f = crete(r, a, temps, -.42) ** 6 * borne((r - .2) / .1);
+        if (f < .05) continue;
+        projette(r, a, 0); const s = px * 20 * e;
+        g.globalAlpha = .3 * f; g.drawImage(L.ombre, ex - s / 2, ey - s / 2, s, s);
+      }
+      // Les nuages roses et les lueurs bleues des bras.
+      g.globalCompositeOperation = "lighter";
+      for (const [r, a0, e] of nuage) {
+        const a = a0 + omega(r) * temps, f = crete(r, a, temps) ** 8;
+        if (f < .04) continue;
+        projette(r, a, 0);
+        let s = px * 30 * e; g.globalAlpha = .2 * f; g.drawImage(L.bleu, ex - s / 2, ey - s / 2, s, s);
+        if (e > 1.15) { s = px * 8 * e; g.globalAlpha = .6 * f; g.drawImage(L.rose, ex - s / 2, ey - s / 2, s, s); }
+      }
+      // Le cœur, et le trou noir qui expire.
+      const k0 = Math.floor(temps / PERIODE), depuis = temps - k0 * PERIODE, souffle = Math.exp(-depuis / .45);
+      let s = k * (.4 + .08 * souffle); g.globalAlpha = .6 + .3 * souffle; g.drawImage(L.or, cx - s / 2, cy - s / 2 * .8, s, s * .8);
+      // L'onde de chaque souffle, dans le plan du disque.
+      ellipse(.04 + .55 * (1 - Math.exp(-depuis / .8)), "rgb(255,220,160)", px * 2, .5 * Math.exp(-depuis / .9));
+      // Le disque de matière autour du trou noir, puis le trou noir et son anneau de lumière.
+      const rb = .03;
+      g.save(); g.translate(cx, cy); g.rotate(PA); g.scale(1, INC);
+      d = g.createRadialGradient(0, 0, rb * k, 0, 0, rb * k * 4.2);
+      d.addColorStop(0, `rgba(255,236,200,${(.85 + .15 * souffle).toFixed(2)})`); d.addColorStop(.3, "rgba(255,170,90,.5)"); d.addColorStop(1, "rgba(255,140,60,0)");
+      g.globalAlpha = 1; g.fillStyle = d; g.beginPath(); g.arc(0, 0, rb * k * 4.2, 0, TAU); g.fill(); g.restore();
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+      g.fillStyle = "#020205"; g.beginPath(); g.arc(cx, cy, rb * k, 0, TAU); g.fill();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = .7 + .3 * souffle; g.strokeStyle = "rgb(255,232,190)"; g.lineWidth = px * (1.3 + souffle);
+      g.beginPath(); g.arc(cx, cy, rb * k * 1.12, 0, TAU); g.stroke();
+      // Les étoiles éjectées : elles partent du trou noir et s'éloignent en spirale, en tournant avec la galaxie.
+      const r0 = rb * 1.2, a0 = omega(r0);
+      for (let n = Math.max(0, Math.floor((temps - VIE) / PERIODE)); n <= k0; n++) {
+        const hasard = graine(n * 7919 + 11);
+        for (let j = 0; j < PAR; j++) {
+          const dir = hasard() * TAU, rf = .28 + .64 * hasard(), duree = .9 + .6 * hasard(), age = temps - n * PERIODE - j * .07;
+          if (age <= 0 || age > VIE) continue;
+          const position = u => {
+            const q = 1 - Math.exp(-u / duree), r = r0 + (rf - r0) * q, w = omega(rf);
+            projette(r, dir + w * u + (a0 - w) * duree * q, 0);
+          };
+          const vie = Math.min(1, age / .15) * Math.min(1, (VIE - age) / 2.5), jeune = Math.exp(-age / 1.6);
+          // La traînée : trois morceaux, de plus en plus clairs vers l'étoile.
+          position(Math.max(0, age - .7)); let qx = ex, qy = ey;
+          g.strokeStyle = "rgb(255,232,195)"; g.lineCap = "round";
+          for (const [u, o, l] of [[.45, .2, 1.2], [.2, .45, 1.7], [0, .8, 2.2]]) {
+            position(Math.max(0, age - u));
+            g.globalAlpha = o * vie * (.4 + .6 * jeune); g.lineWidth = px * l;
+            g.beginPath(); g.moveTo(qx, qy); g.lineTo(ex, ey); g.stroke(); qx = ex; qy = ey;
+          }
+          // L'étoile et sa lueur, plus grande à la sortie du trou noir.
+          const t1 = px * (10 + 26 * jeune); g.globalAlpha = vie; g.drawImage(L.or, ex - t1 / 2, ey - t1 / 2, t1, t1);
+          g.drawImage(L.blanc, ex - t1 / 4, ey - t1 / 4, t1 / 2, t1 / 2);
+          g.fillStyle = "#fff"; g.fillRect(ex - px * 1.1, ey - px * 1.1, 2.2 * px, 2.2 * px);
+        }
+      }
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+      return !fixe;
+    };
+  },
   // Les signes : les chiffres se déplacent tout seuls (voir SIGNES).
   ...Object.fromEntries(Object.keys(SIGNES).map(nom => [nom, el => joueSigne(el, SIGNES[nom])])),
   // Le lien automatique : le prix fait son effet à chaque fois, puis c'est la couche qui répond à sa place.
@@ -774,7 +906,7 @@ const SCENES = {
       apresNeg.style.opacity = borne((reduit - .9) / .1).toFixed(2);
       avant.style.opacity = borne(amplifie / .15).toFixed(2);
       apresPos.style.opacity = fleche.style.opacity = borne((amplifie - .88) / .12).toFixed(2);
-      // À la fin, « Cohérence interne » devient un bouton doré.
+      // À la fin, « Cohérence interne profonde » devient un bouton doré.
       const kb = fixe ? 1 : borne((t - 6) / .7);
       pastille.setAttribute("opacity", kb.toFixed(2)); motPorte.style.fill = melange(VERTE, [12, 15, 29], kb);
       return !fixe && t < 7;
@@ -1138,6 +1270,7 @@ function joue(d, retard) {
     const t = performance.now();
     if (SANS_MOUVEMENT) d.scene?.(1e6, etape, 1e6);
     else if (d.scene) scene = { d, t0: t, tn0: t };
+    arriveeChoix(d);
     boucle();
   };
   if (retard > 0) d.minuteur = setTimeout(depart, retard); else depart();
@@ -1206,10 +1339,11 @@ function va(index, n = 0, anime = true) {
         if (courant !== index) return;
         if (LIBRE) va(index + 1, 0);
         else if (APERCU) parent.postMessage({ type: "passe", slide: d.id }, location.origin);
+        else if (DIRECT && main === "spectateur") mene(index + 1, 0); // le spectateur a la main : c'est lui qui avance
       }, (vol ? vol.duree : 0) + d.passe);
   } else if (scene && scene.d === d) scene.tn0 = performance.now();
   else if (SANS_MOUVEMENT) d.scene?.(1e6, n, 1e6);
-  majNavigation();
+  majMain();
   boucle();
 }
 const suivant = () => (etape < diapos[courant].max ? va(courant, etape + 1) : courant < diapos.length - 1 && va(courant + 1, 0));
@@ -1264,7 +1398,7 @@ function entrer() {
   entre = true;
   entree.classList.add("parti");
   accordeJeu(); // si la régie affiche déjà le jeu, il s'ouvre maintenant
-  if (LIBRE && nav) nav.hidden = false;
+  majMain(); // la barre du bas, si le spectateur peut avancer lui-même
   joue(diapos[courant], 250); // la diapo en cours se met en scène quand le rideau se lève
   for (const id in MEDIAS) {
     const m = MEDIAS[id];
@@ -1280,37 +1414,141 @@ function entrer() {
 boutonEntrer?.addEventListener("click", entrer);
 
 /* ---------- Commandes locales ----------
-   En direct, c'est la régie qui décide : la page ne répond qu'à la touche F (plein écran).
-   En mode libre, chacun avance avec le clavier, les boutons du bas ou en balayant l'écran. */
-const nav = document.getElementById("nav");
-function majNavigation() {
-  if (!LIBRE || !nav) return;
-  nav.querySelector("#nav-compte").textContent = `${courant + 1} / ${diapos.length}`;
-  nav.querySelector("#nav-prec").disabled = courant === 0 && etape === 0;
-  nav.querySelector("#nav-suiv").disabled = courant === diapos.length - 1 && etape === diapos[courant].max;
+   En direct, c'est la régie qui décide, sauf aux deux moments où le spectateur a la main (voir plus bas).
+   En mode libre, chacun avance avec le clavier, les boutons du bas ou en balayant l'écran. La touche F met en plein écran. */
+const nav = document.getElementById("nav"), choix = document.getElementById("choix"), sommaire = document.getElementById("sommaire");
+
+/* ---------- La main au spectateur du direct ----------
+   Le serveur applique la règle (netlify/lib/main.mjs), la page affiche les boutons qui vont avec.
+   – Sur « Comprendre son trouble », le spectateur choisit : « Cohérence interne profonde » ouvre « Galaxie Vivante »,
+     « Diapo suivante » la saute. Le bouton « Diapo suivante » apparaît quand le mot devient un bouton doré.
+   – À la dernière diapo, la barre du bas et le menu de toutes les diapos apparaissent : il revoit la présentation à son rythme,
+     et garde la main jusqu'à ce que la régie la reprenne.
+   Ce qu'il fait est envoyé au serveur : la régie le voit, et le suit. */
+const DIRECT = MODE === "direct";
+// La diapo dans laquelle on entre par un mot de la diapo d, s'il y en a une (data-dans).
+const invitee = d => diapos.find(x => x.dans && x.dans === d.id);
+let main = "regie", revRecue = 0;          // qui mène, selon le dernier état connu, et la version de cet état
+let calme = 0;                             // les relevés du serveur commencés avant cet instant sont ignorés (le spectateur envoie son choix)
+let choixDes = Infinity, choixPour = null; // quand le bouton du choix apparaît, et sur quelle diapo
+const aLaMain = () => DIRECT && (main === "spectateur" || courant === diapos.length - 1);
+const choixIci = () => DIRECT && !aLaMain() && !!invitee(diapos[courant]);
+// La diapo du choix vient de se mettre en scène : le bouton apparaît avec le bouton doré du dessin.
+function arriveeChoix(d) {
+  if (!DIRECT || !invitee(d)) return;
+  const delai = SANS_MOUVEMENT ? 0 : 6300;
+  choixPour = d; choixDes = performance.now() + delai;
+  setTimeout(majMain, delai + 30);
 }
+function majMain() {
+  if (APERCU) return;
+  const fin = courant === diapos.length - 1 && etape === diapos[courant].max;
+  if (nav) {
+    nav.hidden = !(entre && (LIBRE || aLaMain()));
+    nav.querySelector("#nav-menu").hidden = !(entre && aLaMain()); // le menu des diapos : pour le spectateur du direct
+    nav.querySelector("#nav-compte").textContent = `${courant + 1} / ${diapos.length}`;
+    nav.querySelector("#nav-prec").disabled = courant === 0 && etape === 0;
+    nav.querySelector("#nav-suiv").disabled = fin;
+  }
+  if (choix) choix.hidden = !(entre && choixIci() && choixPour === diapos[courant] && performance.now() >= choixDes);
+  document.body.classList.toggle("porte", LIBRE || aLaMain() || choixIci());
+  if (sommaire) {
+    if (!sommaire.hidden && !aLaMain()) fermeSommaire();
+    sommaire.querySelectorAll("li button").forEach((b, n) => b.classList.toggle("ici", n === courant));
+  }
+}
+
+// Envoie au serveur la diapo où le spectateur est allé. La réponse dit s'il a encore la main.
+let envoiMain = 0;
+function envoieMain(toutDeSuite = false) {
+  clearTimeout(envoiMain);
+  calme = Infinity;
+  envoiMain = setTimeout(async function essaie(n = 0) {
+    let fini = true;
+    try {
+      const r = await fetch("/api/main", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slide: diapos[courant].id, step: etape }) });
+      if (r.status === 403) { main = "regie"; revRecue = 0; majMain(); } // la régie a repris la main : la page se recale sur elle au prochain relevé
+      else if (!r.ok) throw 0;
+      else { const e = await r.json(); revRecue = Math.max(revRecue, e.rev || 0); main = e.main === "spectateur" ? "spectateur" : "regie"; majMain(); }
+    } catch { if (n < 3) { fini = false; setTimeout(() => essaie(n + 1), 1000); } }
+    if (fini) calme = performance.now();
+  }, toutDeSuite ? 0 : 200);
+}
+// Le spectateur va lui-même sur une diapo.
+function mene(index, n) {
+  if (!aLaMain()) return;
+  main = "spectateur";
+  va(index, n);
+  envoieMain();
+}
+// Le choix sur « Comprendre son trouble » : entrer dans « Galaxie Vivante », ou la sauter.
+function choisit(dedans) {
+  const inv = invitee(diapos[courant]);
+  if (!inv || !(choixIci() || aLaMain())) return;
+  if (aLaMain()) main = "spectateur";
+  va(dedans ? inv.index : Math.min(diapos.length - 1, inv.index + 1), 0);
+  envoieMain(true);
+}
+const avance = () => {
+  if (LIBRE) return suivant();
+  const d = diapos[courant];
+  if (etape < d.max) mene(courant, etape + 1); else if (courant < diapos.length - 1) mene(courant + 1, 0);
+};
+const recule = () => {
+  if (LIBRE) return precedent();
+  if (etape > 0) mene(courant, etape - 1); else if (courant > 0) mene(courant - 1, diapos[courant - 1].max);
+};
+
+// Le menu de toutes les diapos.
+function ouvreSommaire() {
+  if (!sommaire || !aLaMain()) return;
+  sommaire.hidden = false; majMain();
+  const ici = sommaire.querySelector(".ici");
+  ici?.scrollIntoView({ block: "center" });
+  (ici || sommaire.querySelector("#sommaire-fermer")).focus({ preventScroll: true });
+}
+function fermeSommaire() {
+  if (!sommaire || sommaire.hidden) return;
+  sommaire.hidden = true;
+  if (!nav?.hidden) nav.querySelector("#nav-menu").focus({ preventScroll: true });
+}
+if (sommaire && !APERCU) {
+  const liste = sommaire.querySelector("ol");
+  diapos.forEach((d, n) => {
+    const li = document.createElement("li"), b = document.createElement("button"), num = document.createElement("span");
+    b.type = "button"; num.textContent = n + 1; b.append(num, d.titre || d.id);
+    b.addEventListener("click", () => { fermeSommaire(); mene(n, 0); });
+    li.append(b); liste.append(li);
+  });
+  sommaire.querySelector("#sommaire-fermer").addEventListener("click", fermeSommaire);
+  sommaire.addEventListener("click", e => { if (e.target === sommaire) fermeSommaire(); });
+}
+
 if (!APERCU) {
   document.addEventListener("keydown", e => {
     if (e.target.closest?.("input, textarea")) return;
-    if (e.key === "Enter" && e.target.closest?.("a[href]")) return; // Entrée sur un lien : on laisse le lien s'ouvrir
+    // Entrée ou Espace sur un lien ou un bouton : on le laisse faire ce qu'il fait.
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest?.("a[href], button")) return;
     if (!entre) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); entrer(); } return; }
+    if (sommaire && !sommaire.hidden) { if (e.key === "Escape") fermeSommaire(); return; }
     if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : racine.requestFullscreen?.(); return; }
-    if (!LIBRE) return;
-    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); suivant(); }
-    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); precedent(); }
-    else if (e.key === "Home") va(0, 0);
-    else if (e.key === "End") va(diapos.length - 1, 0);
+    if (!LIBRE && !aLaMain()) return;
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); avance(); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); recule(); }
+    else if (e.key === "Home") LIBRE ? va(0, 0) : mene(0, 0);
+    else if (e.key === "End") LIBRE ? va(diapos.length - 1, 0) : mene(diapos.length - 1, 0);
   });
-}
-if (LIBRE) {
-  nav?.querySelector("#nav-prec").addEventListener("click", e => { precedent(); e.currentTarget.blur(); });
-  nav?.querySelector("#nav-suiv").addEventListener("click", e => { suivant(); e.currentTarget.blur(); });
+  nav?.querySelector("#nav-prec").addEventListener("click", e => { recule(); e.currentTarget.blur(); });
+  nav?.querySelector("#nav-suiv").addEventListener("click", e => { avance(); e.currentTarget.blur(); });
+  nav?.querySelector("#nav-menu").addEventListener("click", ouvreSommaire);
+  choix?.querySelector("#choix-suite").addEventListener("click", e => { choisit(false); e.currentTarget.blur(); });
   let tx = null, ty = 0;
-  addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchstart", e => { tx = e.target.closest?.("#sommaire, #nav, #choix, .lecteur") ? null : e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchend", e => {
-    if (tx === null || !entre) return;
+    if (tx === null || !entre || !(LIBRE || aLaMain()) || (sommaire && !sommaire.hidden)) { tx = null; return; }
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? suivant() : precedent();
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? avance() : recule();
     tx = null;
   });
 }
@@ -1335,10 +1573,11 @@ if (!APERCU && parent !== window) {
   addEventListener("message", e => { if (e.origin === ENVELOPPE && e.source === parent && e.data?.type === "enveloppe") { dansEnveloppe = true; accordeJeu(); } });
   parent.postMessage({ type: "diaporama" }, ENVELOPPE); // l'enveloppe répond « enveloppe ». Toute autre page ne reçoit rien.
 }
-if (LIBRE) document.querySelectorAll(".f-porte").forEach(b => {
-  b.style.cursor = "pointer";
-  b.addEventListener("click", () => { if (diapos[courant].id === "fenetre") suivant(); });
-});
+// « Cohérence interne profonde » : en mode libre, on entre dans la diapo suivante. En direct, c'est le choix du spectateur (voir plus haut).
+if (!APERCU) document.querySelectorAll(".f-porte").forEach(b => b.addEventListener("click", () => {
+  if (!invitee(diapos[courant])) return;
+  if (LIBRE) suivant(); else choisit(true);
+}));
 document.querySelectorAll("a.jouer").forEach(lien => lien.addEventListener("click", e => {
   if (dansEnveloppe) { e.preventDefault(); parent.postMessage({ type: "jeu" }, ENVELOPPE); return; }
   if (!matchMedia("(pointer: fine)").matches || screen.availWidth < 900) return;
@@ -1362,9 +1601,9 @@ if (APERCU) {
     if (e.origin !== location.origin || !e.data || e.data.type !== "etat") return;
     applique(e.data, e.data.anime !== false);
   });
-} else if (MODE === "direct") {
+} else if (DIRECT) {
   // En direct, la page demande régulièrement au serveur où en est la présentation.
-  let rev = 0, premier = true, enCours = false, attente = 0;
+  let premier = true, enCours = false, attente = 0;
   // Le serveur n'est interrogé que de temps en temps. Si la suite arrive trop tôt, on laisse à la diapo de passage
   // le temps d'être vue avant de la quitter.
   const recoit = (e, anime) => {
@@ -1376,14 +1615,16 @@ if (APERCU) {
   const sonde = async () => {
     if (enCours || document.hidden) return;
     enCours = true;
+    const debut = performance.now();
     try {
       const r = await fetch("/api/etat", { cache: "no-store" });
       if (r.ok) {
         const e = await r.json();
-        if (e && e.rev > rev) {
+        // Un relevé commencé pendant que le spectateur envoie sa propre diapo est ignoré : il la ferait revenir en arrière.
+        if (e && e.rev > revRecue && debut >= calme) {
           // À l'ouverture, on ne rejoint la présentation que si elle est en cours.
-          if (!premier || Date.now() - e.rev < 6 * 3600e3) recoit(e, !premier);
-          rev = e.rev;
+          if (!premier || Date.now() - e.rev < 6 * 3600e3) { main = e.main === "spectateur" ? "spectateur" : "regie"; recoit(e, !premier); }
+          revRecue = e.rev;
         }
         premier = false;
       }
@@ -1403,6 +1644,6 @@ boutonEntrer?.focus();
 
 window.DECK = { diapos, va, suivant, precedent, get etat() { return { slide: diapos[courant].id, index: courant, step: etape }; } };
 if (APERCU && parent !== window) {
-  parent.postMessage({ type: "deck", diapos: diapos.map(d => ({ id: d.id, titre: d.titre, max: d.max, textes: d.textes, passe: d.passe })) }, location.origin);
+  parent.postMessage({ type: "deck", diapos: diapos.map(d => ({ id: d.id, titre: d.titre, max: d.max, textes: d.textes, passe: d.passe, dans: d.dans })) }, location.origin);
 }
 })();
