@@ -298,8 +298,8 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   if (document.documentElement.hidden) return; // en route vers l'enveloppe (voir plus haut)
   const $ = id => document.getElementById(id);
   const message = $("message");
+  // En direct, aucune phrase sous le bouton « Entrer ». En mode libre, une phrase explique comment avancer.
   const MESSAGES = {
-    direct: "En direct. La présentation avance toute seule, au rythme de celui qui la présente.",
     libre: "Mode libre. Avancez à votre rythme avec les flèches du clavier, les boutons du bas ou en balayant l'écran."
   };
 
