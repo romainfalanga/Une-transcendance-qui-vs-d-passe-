@@ -148,7 +148,6 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .impulsion { opacity: 0; }
   .slide.joue .eclat { animation: lueur 1.6s ease-in-out calc(var(--t, 0) * 1s) infinite alternate; }
   .slide.joue .eclat.vert { animation-name: lueur-verte; }
-  [data-visuel="motifs"] { width: 62em; }
 
   /* ---------- Diagramme du trouble ---------- */
   .venn { width: 50em; max-width: 100%; }
@@ -177,6 +176,13 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .duel .issue { font-family: var(--titre); font-size: 2.5em; line-height: 1.05; }
   .duel .issue small { display: block; font-family: var(--sans); font-size: .42em; color: var(--muted); margin-top: .4em; }
   .duel .fl { font-family: var(--sans); font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); justify-self: center; }
+  .duel .fl.or { grid-column: 1 / -1; color: var(--gold); margin-top: .5em; }
+  /* Au-dessus du tableau : le même motif des deux côtés. */
+  .meme { display: flex; flex-direction: column; align-items: center; gap: .5em; }
+  .meme .paire { display: flex; align-items: center; gap: 1.1em; }
+  .meme .vis { width: 7.4em; }
+  .meme b { font-family: var(--titre); font-weight: 400; font-size: 4em; line-height: 1; color: var(--gold); }
+  .meme .grand { font-size: 2.7em; white-space: nowrap; }
 
   /* ---------- Les signes : des chiffres qui se déplacent tout seuls ---------- */
   .vis .jeton text { fill: inherit; }
@@ -235,6 +241,8 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait .duel h3 { font-size: 1.5em; }
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }
   body.portrait .duel .issue { font-size: 1.7em; }
+  body.portrait .meme .vis { width: 4.2em; } body.portrait .meme .paire { gap: .4em; } body.portrait .meme b { font-size: 2.2em; }
+  body.portrait .meme .grand { font-size: 1.7em; }
   body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
   body.portrait .musique { flex-direction: column; gap: 1.6em; }
   body.portrait .disque, body.portrait .lecteur { width: 13em; } body.portrait .disque { height: 13em; }

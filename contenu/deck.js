@@ -128,6 +128,8 @@ const melange = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * 
 const jeton = (txt, x, y, pas = [], plus = {}) => ({ txt, x, y, e: .45, o: 0, or: 0, pas, ...plus });
 const apparait = (t, d = .55) => [t, t + d, { o: 1, e: 1 }];
 const chute = (t, y) => [t, t + .75, { y: y + 105, o: 0, e: .5 }];   // un zéro qu'on enlève
+// Un zéro qu'on met de côté : il descend sous le code et y reste à l'écran, pour resservir ensuite.
+const reserve = (t, y) => [t, t + .75, { y: y + 80, o: .55, e: .6 }];
 // Le code de départ reste en filigrane à sa place, une fois que ses chiffres sont partis.
 const filigrane = (nombres, y, t) => nombres.map(([txt, x]) => jeton(txt, x, y, [[t, t + .9, { o: .2 }]], { e: 1 }));
 const CODE = [["30", 230], ["20", 410], ["10", 590], ["20", 770]];
@@ -192,6 +194,7 @@ const SIGNES = {
   // Les zéros s'enlèvent ou s'ajoutent. Le code 30 20 10 20 se dédouble, et les deux lectures restent côte à côte.
   // À gauche : sans leurs zéros, 10 et 20 donnent 12 ; sans son zéro, le 20 du milieu donne 2. Il reste 30 et 12, le 30 décembre, et un 2 en plus.
   // À droite : sans aucun zéro, 3, 2, 1, 2. 3 + 2 + 1 = 6, et il reste 2. Dans l'ordre, avec leurs zéros : 02 / 06.
+  // Les zéros enlevés ne disparaissent pas : ils attendent sous le code, et deux d'entre eux reviennent former 02 et 06.
   zeros: (() => {
     const y1 = 92, y2 = 268, G = { e: 1.4, or: 1 }, D = { e: 1 }; // D : les chiffres de la copie, qui naissent du premier code
     const centre = [348, 382, 438, 472, 528, 562, 618, 652], gauche = centre.map(x => x - 255), droite = centre.map(x => x + 255);
@@ -201,21 +204,20 @@ const SIGNES = {
       jetons: [
         // À gauche : la première lecture.
         g(0, "3", [4.2, 5, { x: 144, y: y2, ...G }, 30]), g(1, "0", [4.2, 5, { x: 191, y: y2, ...G }, 30]),
-        g(2, "2", [4.3, 5.1, { x: 500, y: y2, e: 1.4 }, 45]), g(3, "0", chute(3.6, y1)),
-        g(4, "1", [3.1, 3.6, { x: 320 }], [4.2, 5, { x: 279, y: y2, ...G }, -25]), g(5, "0", chute(2.6, y1)),
-        g(6, "2", [3.1, 3.6, { x: 354 }], [4.2, 5, { x: 326, y: y2, ...G }, -25]), g(7, "0", chute(2.7, y1)),
+        g(2, "2", [4.3, 5.1, { x: 500, y: y2, e: 1.4 }, 45]), g(3, "0", reserve(3.6, y1)),
+        g(4, "1", [3.1, 3.6, { x: 320 }], [4.2, 5, { x: 279, y: y2, ...G }, -25]), g(5, "0", reserve(2.6, y1)),
+        g(6, "2", [3.1, 3.6, { x: 354 }], [4.2, 5, { x: 326, y: y2, ...G }, -25]), g(7, "0", reserve(2.7, y1)),
         jeton("/", 235, y2, [[4.9, 5.3, { o: 1, e: 1.4 }]], { or: 1 }),
         // À droite : la deuxième lecture.
-        d(0, "3", [6.1, 6.7, { x: 660 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(1, "0", chute(5.4, y1)),
-        d(2, "2", [6.1, 6.7, { x: 720 }], [7.1, 7.7, { o: 0, e: .5 }]), d(3, "0", chute(5.5, y1)),
-        d(4, "1", [6.1, 6.7, { x: 780 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(5, "0", chute(5.6, y1)),
-        d(6, "2", [6.1, 6.7, { x: 880 }], [8.1, 9, { x: 721, y: y2, ...G }, 45]), d(7, "0", chute(5.7, y1)),
+        d(0, "3", [6.1, 6.7, { x: 660 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(1, "0", reserve(5.4, y1), [9, 9.6, { x: 809, y: y2, o: 1, ...G }, 30]),
+        d(2, "2", [6.1, 6.7, { x: 720 }], [7.1, 7.7, { o: 0, e: .5 }]), d(3, "0", reserve(5.5, y1)),
+        d(4, "1", [6.1, 6.7, { x: 780 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(5, "0", reserve(5.6, y1)),
+        d(6, "2", [6.1, 6.7, { x: 880 }], [8.1, 9, { x: 721, y: y2, ...G }, 45]), d(7, "0", reserve(5.7, y1), [8.9, 9.5, { x: 674, y: y2, o: 1, ...G }, 30]),
         jeton("+", 690, y1, [apparait(6.6, .3), [7.1, 7.5, { x: 720, o: 0 }]], { taille: 40 }), jeton("+", 750, y1, [apparait(6.7, .3), [7.1, 7.5, { x: 720, o: 0 }]], { taille: 40 }),
         jeton("6", 720, y1, [apparait(7.4, .5), [8.1, 9, { x: 856, y: y2, ...G }, -45]]),
         jeton("reste", 880, y1 + 46, [apparait(7.6, .4), [8.1, 8.5, { o: 0 }]], { taille: 22, gris: 1 }),
-        // Les zéros reviennent.
-        jeton("0", 674, y2 + 100, [[8.9, 9.4, { y: y2, o: 1, e: 1.4 }]], { or: 1 }), jeton("0", 809, y2 + 100, [[9, 9.5, { y: y2, o: 1, e: 1.4 }]], { or: 1 }),
-        jeton("/", 765, y2, [[9.3, 9.7, { o: 1, e: 1.4 }]], { or: 1 }),
+        // Les zéros mis de côté reviennent : celui du dernier 20 passe devant son 2, celui du 30 se place devant le 6.
+        jeton("/", 765, y2, [[9.4, 9.8, { o: 1, e: 1.4 }]], { or: 1 }),
         ...filigrane([["30", 110], ["20", 200], ["10", 290], ["20", 380]], y1, 4.6), ...filigrane([["30", 620], ["20", 710], ["10", 800], ["20", 890]], y1, 8.6),
       ],
       fixe: sous(245, 32, 2.2, "une première fois") + sous(755, 32, 2.4, "une deuxième fois") +
@@ -233,19 +235,19 @@ const SIGNES = {
       jetons: [
         // À gauche.
         jeton("3", 93, y1, [apparait(.4), [3.2, 4.1, { x: 144, y: y2, ...G }, 30]]), jeton("0", 127, y1, [apparait(.4), [3.2, 4.1, { x: 191, y: y2, ...G }, 30]]),
-        jeton("2", 183, y1, [apparait(.5), [3.3, 4.2, { x: 430, y: y2, e: 1.4 }, 40]]), jeton("0", 217, y1, [apparait(.5), chute(2.5, y1)]),
-        jeton("1", 273, y1, [apparait(.6), [1.9, 2.4, { x: 320 }], [3.2, 4.1, { x: 279, y: y2, ...G }, -25]]), jeton("0", 307, y1, [apparait(.6), chute(1.3, y1)]),
-        jeton("2", 363, y1, [apparait(.7), [1.9, 2.4, { x: 354 }], [3.2, 4.1, { x: 326, y: y2, ...G }, -25]]), jeton("0", 397, y1, [apparait(.7), chute(1.4, y1)]),
+        jeton("2", 183, y1, [apparait(.5), [3.3, 4.2, { x: 430, y: y2, e: 1.4 }, 40]]), jeton("0", 217, y1, [apparait(.5), reserve(2.5, y1)]),
+        jeton("1", 273, y1, [apparait(.6), [1.9, 2.4, { x: 320 }], [3.2, 4.1, { x: 279, y: y2, ...G }, -25]]), jeton("0", 307, y1, [apparait(.6), reserve(1.3, y1)]),
+        jeton("2", 363, y1, [apparait(.7), [1.9, 2.4, { x: 354 }], [3.2, 4.1, { x: 326, y: y2, ...G }, -25]]), jeton("0", 397, y1, [apparait(.7), reserve(1.4, y1)]),
         jeton("/", 235, y2, [[4, 4.4, { o: 1, e: 1.4 }]], { or: 1 }),
         // À droite.
         jeton("5", 630, y1, [apparait(.9), [5.5, 6.3, { x: 783, o: 0, e: .5 }, 45]]),
-        jeton("2", 693, y1, [apparait(1), [7, 8, { x: 721, y: y2, ...G }, 30]]), jeton("0", 727, y1, [apparait(1), chute(4.8, y1)]),
-        jeton("1", 783, y1, [apparait(1.1), [5.8, 6.3, { o: 0, e: .5 }]]), jeton("0", 817, y1, [apparait(1.1), chute(4.9, y1)]),
-        jeton("2", 873, y1, [apparait(1.2), [7.2, 8.2, { x: 570, y: y2, e: 1.4 }, 70]]), jeton("0", 907, y1, [apparait(1.2), chute(5, y1)]),
+        jeton("2", 693, y1, [apparait(1), [7, 8, { x: 721, y: y2, ...G }, 30]]), jeton("0", 727, y1, [apparait(1), reserve(4.8, y1), [7.8, 8.4, { x: 674, y: y2, o: 1, ...G }, 30]]),
+        jeton("1", 783, y1, [apparait(1.1), [5.8, 6.3, { o: 0, e: .5 }]]), jeton("0", 817, y1, [apparait(1.1), reserve(4.9, y1), [7.9, 8.5, { x: 809, y: y2, o: 1, ...G }, 30]]),
+        jeton("2", 873, y1, [apparait(1.2), [7.2, 8.2, { x: 570, y: y2, e: 1.4 }, 70]]), jeton("0", 907, y1, [apparait(1.2), reserve(5, y1)]),
         jeton("6", 783, y1, [apparait(6.1, .5), [7, 8, { x: 856, y: y2, ...G }, 30]]),
         jeton("5 + 1 = 6", 783, y1 + 50, [apparait(6, .4), [6.9, 7.3, { o: 0 }]], { taille: 22, gris: 1 }),
-        jeton("0", 674, y2 + 100, [[7.8, 8.3, { y: y2, o: 1, e: 1.4 }]], { or: 1 }), jeton("0", 809, y2 + 100, [[7.9, 8.4, { y: y2, o: 1, e: 1.4 }]], { or: 1 }),
-        jeton("/", 765, y2, [[8.2, 8.6, { o: 1, e: 1.4 }]], { or: 1 }),
+        // Les zéros mis de côté reviennent : celui du premier 20 passe devant son 2, celui du 10 se place devant le 6.
+        jeton("/", 765, y2, [[8.3, 8.7, { o: 1, e: 1.4 }]], { or: 1 }),
         ...filigrane([["30", 110], ["20", 200], ["10", 290], ["20", 380]], y1, 3.6), ...filigrane([["5", 630], ["20", 710], ["10", 800], ["20", 890]], y1, 7.6),
       ],
       fixe: sous(245, 30, .2, "30 vins divins") + sous(768, 30, .7, "5 vins divins") +
@@ -307,8 +309,7 @@ const VISUELS = {
       `<g data-a="tombe" style="--t:3.2;--h:-150px">` +
       mot(150, yB + 15, 3.2, 46, "2026", "bleu") + ligne(yB, BLEU, 3.4) + point(X[0], yB, BLEU, 3.9) + point(X[1], yB, BLEU, 4.5) +
       mot(X[0], yB + 54, 4, 30, "Retour de Lola") + sous(X[0], yB + 84, 4.1, "sur les réseaux") +
-      mot(X[1], yB + 54, 4.6, 30, "Je repense à elle") + sous(X[1], yB + 84, 4.7, "par hasard") + `</g>` +
-      mot(500, 458, 6.4, 42, "Un double lien", "or") + `</svg>`;
+      mot(X[1], yB + 54, 4.6, 30, "Je repense à elle") + sous(X[1], yB + 84, 4.7, "par hasard") + `</g></svg>`;
   },
   heure: () => dessineSigne(SIGNES.heure), trente: () => dessineSigne(SIGNES.trente), deux: () => dessineSigne(SIGNES.deux),
   zeros: () => dessineSigne(SIGNES.zeros), miroir: () => dessineSigne(SIGNES.miroir),
@@ -598,19 +599,11 @@ const VISUELS = {
       mot(px(100), 222, 2.9, 34, "Francs-maçons", "or halo", "end") +
       `<path d="M${px(93)},231 V259" fill="none" stroke="${OR}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" data-a="fondu" style="--t:3.1"/></svg>`;
   },
-  // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre.
-  motifs() {
+  // Le même motif des deux côtés : des grilles superposées, tournées l'une sur l'autre. Le dessin sert une fois par côté.
+  motif() {
     const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
-    let s = `<svg viewBox="0 0 1000 410">`;
-    for (const cx of [230, 770]) {
-      s += `<g transform="translate(${cx} 150)"><g class="tourne" style="--v:70s">`;
-      C.forEach((c, i) => { s += `<g transform="rotate(${i * 15}) scale(${(1 - i * .05).toFixed(2)})">${grille(0, 0, 200, 3, c, .35 + i * .2, [], 1.8)}</g>`; });
-      s += `</g></g>`;
-    }
-    s += `<g data-a="zoom" style="--t:1.7"><text x="500" y="186" text-anchor="middle" font-size="120" class="t-mc or">=</text></g>` +
-      mot(230, 352, 1.2, 44, "Francs-maçons") +
-      mot(770, 308, 1.4, 36, "Schizo-affectifs") + mot(770, 352, 1.5, 36, "Bipolaires") + mot(770, 396, 1.6, 36, "Schizophrènes");
-    return s + `</svg>`;
+    return `<svg viewBox="-150 -150 300 300"><g class="tourne" style="--v:70s">` +
+      C.map((c, i) => `<g transform="rotate(${i * 15}) scale(${(1 - i * .05).toFixed(2)})">${grille(0, 0, 200, 3, c, .45 + i * .11, [], 3.6)}</g>`).join("") + `</g></svg>`;
   },
 };
 document.querySelectorAll("[data-visuel]").forEach(el => { el.innerHTML = VISUELS[el.dataset.visuel](); });
