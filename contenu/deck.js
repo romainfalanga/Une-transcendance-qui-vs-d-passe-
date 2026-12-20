@@ -236,7 +236,7 @@ const SIGNES = {
             anneau(500, y2, 46, 5.1) + sous(500, y2 + 84, 5.5, "il reste un 2") +
             mot(235, y2 + 86, 5.3, 32, "30 décembre", "or") + sous(235, y2 + 115, 5.4, "ma date de naissance") +
             mot(765, y2 + 86, 9.7, 32, "2 juin", "or") + sous(765, y2 + 115, 9.8, "la date de naissance de Lola") +
-            mot(500, 452, 10.3, 36, "Le 2 de « à deux sur le trône de fer »", "or") };
+            mot(500, 452, 10.3, 36, "« À deux sur le trône de fer »", "or") };
   })(),
 
   // 1997 et 2003, de part et d'autre de l'an 2000 : moins 3 d'un côté, plus 3 de l'autre. Les deux 3, collés, font 33.
