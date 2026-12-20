@@ -119,7 +119,202 @@ const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 242, yB: 356, ecart
 const FENETRE = { c: 500, g: 120, d: 880, plus: 95, yCurseur: 34, curseur: [380, 620], yLigne: 128, haut: 154, bas: 412, xNeg: 310, xPos: 690, yMots: [232, 276, 320, 364],
   neg: ["Délire", "Interprétations", "Pensée désorganisée", "Phases basses"], pos: ["Hypomanie", "Patterns", "Cohérence interne", "Superposition"] };
 
+/* ---------- Les signes : des chiffres qui se déplacent tout seuls ----------
+   Un jeton est un chiffre, un signe ou un mot posé dans le dessin. Il a une place de départ, puis une suite de pas :
+     [début, fin, { x, y, e, o, or }, arc]   e : sa taille, o : son opacité, or : sa part de doré, arc : la hauteur de la courbe du trajet.
+   Entre deux pas, il reste où il est. Une onde [moment, x, y] marque l'endroit où des jetons viennent de se réunir. */
+const IVOIRE = [236, 235, 228], DORE = [217, 181, 106];
+const melange = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+const jeton = (txt, x, y, pas = [], plus = {}) => ({ txt, x, y, e: .45, o: 0, or: 0, pas, ...plus });
+const apparait = (t, d = .55) => [t, t + d, { o: 1, e: 1 }];
+const chute = (t, y) => [t, t + .75, { y: y + 105, o: 0, e: .5 }];   // un zéro qu'on enlève
+// Le code de départ reste en filigrane à sa place, une fois que ses chiffres sont partis.
+const filigrane = (nombres, y, t) => nombres.map(([txt, x]) => jeton(txt, x, y, [[t, t + .9, { o: .2 }]], { e: 1 }));
+const CODE = [["30", 230], ["20", 410], ["10", 590], ["20", 770]];
+const anneau = (x, y, r, t) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="rgba(217,181,106,.08)" stroke="${OR}" stroke-width="2.5" data-a="zoom" style="--t:${t}"/></g>`;
+
+const SIGNES = {
+  // 13h20. D'abord l'addition : 13 + 20 = 33 ans. Puis les mêmes chiffres descendent, les deux nombres échangent leur place,
+  // le 1 et le 3 échangent la leur, et l'on lit 2031.
+  heure: (() => {
+    const y1 = 100, y2 = 292, bas = { e: 1 };
+    return { h: 470, taille: 120, fin: 11, ondes: [[4.1, 700, y1], [9.1, 500, y2]],
+      jetons: [
+        jeton("1", 352, y1, [apparait(.3), [2, 2.7, { x: 156 }]]), jeton("3", 420, y1, [apparait(.4), [2, 2.7, { x: 224 }]]),
+        jeton("h", 500, y1, [apparait(.5), [2, 2.5, { x: 310, o: 0, e: .3 }]]), jeton("+", 310, y1, [[2.3, 2.8, { o: 1, e: 1 }]]),
+        jeton("2", 582, y1, [apparait(.6), [2, 2.7, { x: 396 }]]), jeton("0", 650, y1, [apparait(.7), [2, 2.7, { x: 464 }]]),
+        jeton("=", 570, y1, [[3, 3.5, { o: 1, e: 1 }]]),
+        jeton("3", 666, y1, [apparait(3.4, .6)], { or: 1 }), jeton("3", 734, y1, [apparait(3.5, .6)], { or: 1 }),
+        jeton("ans", 782, y1 + 22, [apparait(3.8)], { or: 1, taille: 46, ancre: "start" }),
+        // Les mêmes chiffres, une deuxième fois.
+        jeton("1", 156, y1, [[4.8, 5.7, { x: 386, y: y2, o: 1 }], [6.2, 7.2, { x: 546 }, -55], [7.5, 8.3, { x: 614 }, 55], [8.6, 9.1, { x: 602, or: 1 }]], bas),
+        jeton("3", 224, y1, [[4.9, 5.8, { x: 454, y: y2, o: 1 }], [6.2, 7.2, { x: 614 }, -55], [7.5, 8.3, { x: 546 }, -36], [8.6, 9.1, { x: 534, or: 1 }]], bas),
+        jeton("2", 396, y1, [[5, 5.9, { x: 546, y: y2, o: 1 }], [6.2, 7.2, { x: 386 }, 55], [8.6, 9.1, { x: 398, or: 1 }]], bas),
+        jeton("0", 464, y1, [[5.1, 6, { x: 614, y: y2, o: 1 }], [6.2, 7.2, { x: 454 }, 55], [8.6, 9.1, { x: 466, or: 1 }]], bas),
+      ],
+      fixe: sous(500, 398, 6.2, "en inversant les chiffres", "middle", 24) + mot(500, 456, 9.5, 54, "33 ans en 2031", "or") };
+  })(),
+
+  // « 30 vins divins » s'entend « trente, vingt, dix, vingt ». Sans leurs zéros, 10 et 20 donnent 12.
+  // On lit alors deux dates : le 30 décembre et le 20 décembre.
+  trente: (() => {
+    const y1 = 185, y2 = 338, G = { taille: 24, gris: 1 };
+    const legende = (txt, x, t) => jeton(txt, x, y1 + 62, [apparait(t), [4, 4.5, { o: 0 }]], G);
+    return { h: 470, taille: 96, fin: 9.6, ondes: [[5.6, 680, y1], [7.7, 290, y2], [7.8, 710, y2]],
+      jetons: [
+        jeton("« 30 vins divins »", 500, 62, [[.2, .9, { o: 1, e: 1 }], [3.8, 4.4, { o: .4 }]], { taille: 58 }),
+        jeton("3", 203, y1, [apparait(1.4), [6, 6.9, { x: 189, y: y2, or: 1 }, 40]]), jeton("0", 257, y1, [apparait(1.4), [6, 6.9, { x: 243, y: y2, or: 1 }, 40]]), legende("trente", 230, 1.5),
+        jeton("2", 383, y1, [apparait(1.8), [6.2, 7.1, { x: 609, y: y2, or: 1 }, 40]]), jeton("0", 437, y1, [apparait(1.8), [6.2, 7.1, { x: 663, y: y2, or: 1 }, 40]]), legende("vingt", 410, 1.9),
+        jeton("1", 563, y1, [apparait(2.2), [4.9, 5.6, { x: 653 }], [6.6, 7.5, { x: 337, y: y2, or: 1 }, -30]]), jeton("0", 617, y1, [apparait(2.2), chute(4.3, y1)]), legende("dix", 590, 2.3),
+        jeton("2", 743, y1, [apparait(2.6), [4.9, 5.6, { x: 707 }], [6.6, 7.5, { x: 391, y: y2, or: 1 }, -30]]), jeton("0", 797, y1, [apparait(2.6), chute(4.4, y1)]), legende("vingt", 770, 2.7),
+        // Le 12 sert deux fois.
+        jeton("1", 653, y1, [[6.6, 7.5, { x: 757, y: y2, o: 1, or: 1 }, 30]], { e: 1 }), jeton("2", 707, y1, [[6.6, 7.5, { x: 811, y: y2, o: 1, or: 1 }, 30]], { e: 1 }),
+        jeton("/", 290, y2, [apparait(7.4, .4)], { or: 1 }), jeton("/", 710, y2, [apparait(7.5, .4)], { or: 1 }),
+        ...filigrane(CODE, y1, 6.6),
+      ],
+      fixe: mot(290, 428, 8, 40, "30 décembre", "or") + sous(290, 460, 8.2, "ma date de naissance") +
+            mot(710, 428, 8.4, 40, "20 décembre", "or") + sous(710, 460, 8.6, "le jour de cette présentation") };
+  })(),
+
+  // « À deux sur le trône de fer » : un seul cercle, qui devient deux.
+  deux: (() => {
+    const y = 150, cercle = `<circle r="66" fill="rgba(217,181,106,.08)" stroke="${OR}" stroke-width="3"/>`;
+    return { h: 330, taille: 40, fin: 6, ondes: [[3.7, 390, y], [3.7, 610, y]],
+      jetons: [
+        jeton("", 500, y, [apparait(.9, .7), [2.8, 3.7, { x: 390 }]], { forme: cercle }), jeton("", 500, y, [apparait(.9, .7), [2.8, 3.7, { x: 610 }]], { forme: cercle }),
+        jeton("Une personne", 500, 268, [apparait(1.3), [2.7, 3.2, { o: 0 }]]),
+        jeton("Deux personnes", 500, 268, [apparait(3.6)], { or: 1 }),
+        jeton("30/12", 390, y, [apparait(4)], { taille: 36 }), jeton("?", 610, y, [apparait(4.3)], { taille: 64, or: 1 }),
+      ],
+      fixe: mot(500, 44, .5, 34, "Le Messie") + sous(500, 312, 4.7, "peut-être", "middle", 24) };
+  })(),
+
+  // Les zéros s'enlèvent ou s'ajoutent. 30 20 10 20 : sans leurs zéros, 10 et 20 donnent 12. Sans son zéro, le 20 du milieu donne 2.
+  // Il reste 30 et 12, le 30 décembre, et un 2 en plus.
+  zeros: (() => {
+    const y1 = 95, y2 = 290;
+    return { h: 430, taille: 96, fin: 8.6, ondes: [[3.4, 680, y1], [6.5, 380, y2], [6.7, 700, y2]],
+      jetons: [
+        jeton("3", 203, y1, [apparait(.3), [5.2, 6.2, { x: 279, y: y2, or: 1 }, 30]]), jeton("0", 257, y1, [apparait(.3), [5.2, 6.2, { x: 333, y: y2, or: 1 }, 30]]),
+        jeton("2", 383, y1, [apparait(.5), [5.4, 6.4, { x: 700, y: y2 }, 50]]), jeton("0", 437, y1, [apparait(.5), chute(3.9, y1)]),
+        jeton("1", 563, y1, [apparait(.7), [2.7, 3.4, { x: 653 }], [5.3, 6.3, { x: 427, y: y2, or: 1 }, -30]]), jeton("0", 617, y1, [apparait(.7), chute(2, y1)]),
+        jeton("2", 743, y1, [apparait(.9), [2.7, 3.4, { x: 707 }], [5.3, 6.3, { x: 481, y: y2, or: 1 }, -30]]), jeton("0", 797, y1, [apparait(.9), chute(2.1, y1)]),
+        jeton("/", 380, y2, [apparait(6.2, .4)], { or: 1 }),
+        ...filigrane(CODE, y1, 5.8),
+      ],
+      fixe: anneau(700, y2, 62, 6.7) + mot(380, 378, 7, 40, "30 décembre", "or") + sous(380, 410, 7.2, "ma date de naissance") + mot(700, 398, 7.4, 34, "il reste un 2") };
+  })(),
+
+  // Le même code, une deuxième fois. Sans aucun zéro : 3, 2, 1, 2. 3 + 2 + 1 = 6, et il reste 2. Dans l'ordre, avec leurs zéros : 02 / 06.
+  second: (() => {
+    const y1 = 90, y2 = 285;
+    return { h: 475, taille: 90, fin: 11.6, ondes: [[5.4, 420, y1], [7.9, 500, y2]],
+      jetons: [
+        jeton("3", 205, y1, [apparait(.3), [2.9, 3.6, { x: 300 }], [4.4, 5.1, { x: 420, o: 0, e: .5 }]]), jeton("0", 255, y1, [apparait(.3), chute(1.8, y1)]),
+        jeton("2", 385, y1, [apparait(.5), [2.9, 3.6, { x: 420 }], [4.4, 5.1, { o: 0, e: .5 }]]), jeton("0", 435, y1, [apparait(.5), chute(1.9, y1)]),
+        jeton("1", 565, y1, [apparait(.7), [2.9, 3.6, { x: 540 }], [4.4, 5.1, { x: 420, o: 0, e: .5 }]]), jeton("0", 615, y1, [apparait(.7), chute(2, y1)]),
+        jeton("2", 745, y1, [apparait(.9), [2.9, 3.6, { x: 760 }], [6, 7, { x: 445, y: y2, or: 1 }, 60]]), jeton("0", 795, y1, [apparait(.9), chute(2.1, y1)]),
+        jeton("+", 360, y1, [apparait(3.5, .4), [4.4, 4.9, { x: 420, o: 0 }]], { taille: 60 }), jeton("+", 480, y1, [apparait(3.6, .4), [4.4, 4.9, { x: 420, o: 0 }]], { taille: 60 }),
+        jeton("6", 420, y1, [apparait(4.9, .6), [6, 7, { x: 609, y: y2, or: 1 }, -60]]),
+        jeton("reste", 760, y1 + 62, [apparait(5.3, .4), [6, 6.4, { o: 0 }]], { taille: 24, gris: 1 }),
+        // Les zéros reviennent.
+        jeton("0", 391, y2 + 110, [[7, 7.6, { y: y2, o: 1, e: 1 }]], { or: 1 }), jeton("0", 555, y2 + 110, [[7.1, 7.7, { y: y2, o: 1, e: 1 }]], { or: 1 }),
+        jeton("/", 500, y2, [apparait(7.6, .4)], { or: 1 }),
+        ...filigrane(CODE, y1, 6.4),
+      ],
+      fixe: mot(500, 378, 8.2, 44, "2 juin", "or") + sous(500, 410, 8.4, "la date de naissance de Lola") +
+            mot(160, 302, 9.4, 52, "30/12") + sous(160, 338, 9.5, "ma date de naissance") +
+            anneau(840, y2, 50, 9.8) + mot(840, 304, 9.9, 56, "2", "or") + sous(840, 372, 10, "il reste un 2") +
+            mot(500, 458, 10.6, 36, "Le 2 de « à deux sur le trône de fer »", "or") };
+  })(),
+
+  // Le miroir. À gauche, 30 20 10 20 donne 30/12 et il reste un 2. À droite, 5 20 10 20 : sans zéro, 5, 2, 1, 2.
+  // 5 + 1 = 6, il reste deux 2 : l'un fait 02/06, l'autre reste. Deux dates de part et d'autre, deux 2 au milieu.
+  miroir: (() => {
+    const y1 = 88, y2 = 262, G = { e: 1.4, or: 1 };
+    return { h: 460, taille: 60, fin: 11.2, ondes: [[4.3, 235, y2], [8.6, 765, y2], [9, 430, y2], [9.1, 570, y2]],
+      jetons: [
+        // À gauche.
+        jeton("3", 93, y1, [apparait(.4), [3.2, 4.1, { x: 144, y: y2, ...G }, 30]]), jeton("0", 127, y1, [apparait(.4), [3.2, 4.1, { x: 191, y: y2, ...G }, 30]]),
+        jeton("2", 183, y1, [apparait(.5), [3.3, 4.2, { x: 430, y: y2, e: 1.4 }, 40]]), jeton("0", 217, y1, [apparait(.5), chute(2.5, y1)]),
+        jeton("1", 273, y1, [apparait(.6), [1.9, 2.4, { x: 320 }], [3.2, 4.1, { x: 279, y: y2, ...G }, -25]]), jeton("0", 307, y1, [apparait(.6), chute(1.3, y1)]),
+        jeton("2", 363, y1, [apparait(.7), [1.9, 2.4, { x: 354 }], [3.2, 4.1, { x: 326, y: y2, ...G }, -25]]), jeton("0", 397, y1, [apparait(.7), chute(1.4, y1)]),
+        jeton("/", 235, y2, [[4, 4.4, { o: 1, e: 1.4 }]], { or: 1 }),
+        // À droite.
+        jeton("5", 630, y1, [apparait(.9), [5.5, 6.3, { x: 783, o: 0, e: .5 }, 45]]),
+        jeton("2", 693, y1, [apparait(1), [7, 8, { x: 721, y: y2, ...G }, 30]]), jeton("0", 727, y1, [apparait(1), chute(4.8, y1)]),
+        jeton("1", 783, y1, [apparait(1.1), [5.8, 6.3, { o: 0, e: .5 }]]), jeton("0", 817, y1, [apparait(1.1), chute(4.9, y1)]),
+        jeton("2", 873, y1, [apparait(1.2), [7.2, 8.2, { x: 570, y: y2, e: 1.4 }, 70]]), jeton("0", 907, y1, [apparait(1.2), chute(5, y1)]),
+        jeton("6", 783, y1, [apparait(6.1, .5), [7, 8, { x: 856, y: y2, ...G }, 30]]),
+        jeton("5 + 1 = 6", 783, y1 + 50, [apparait(6, .4), [6.9, 7.3, { o: 0 }]], { taille: 22, gris: 1 }),
+        jeton("0", 674, y2 + 100, [[7.8, 8.3, { y: y2, o: 1, e: 1.4 }]], { or: 1 }), jeton("0", 809, y2 + 100, [[7.9, 8.4, { y: y2, o: 1, e: 1.4 }]], { or: 1 }),
+        jeton("/", 765, y2, [[8.2, 8.6, { o: 1, e: 1.4 }]], { or: 1 }),
+        ...filigrane([["30", 110], ["20", 200], ["10", 290], ["20", 380]], y1, 3.6), ...filigrane([["5", 630], ["20", 710], ["10", 800], ["20", 890]], y1, 7.6),
+      ],
+      fixe: sous(245, 30, .2, "30 vins divins") + sous(768, 30, .7, "5 vins divins") +
+            `<path d="M500,${y2 - 85} V${y2 + 85}" stroke="${OR}" stroke-opacity=".55" stroke-width="2" fill="none" pathLength="1" data-a="trace" style="--t:8.6;--duree:.6s"/>` +
+            anneau(430, y2, 44, 9) + anneau(570, y2, 44, 9.1) +
+            mot(235, 345, 9.3, 32, "30 décembre", "or") + sous(235, 374, 9.4, "ma date de naissance") +
+            mot(765, 345, 9.5, 32, "2 juin", "or") + sous(765, 374, 9.6, "la date de naissance de Lola") +
+            mot(500, 440, 10.1, 58, "À deux", "or") };
+  })(),
+};
+// Le dessin d'un signe : ce qui ne bouge pas, les ondes, puis les jetons à leur place de départ.
+function dessineSigne(S) {
+  return `<svg viewBox="0 0 1000 ${S.h}">` + S.fixe +
+    S.ondes.map(([, x, y]) => `<circle class="s-onde" cx="${x}" cy="${y}" r="0" fill="none" stroke="${OR}" stroke-width="2.5" opacity="0"/>`).join("") +
+    S.jetons.map(j => { const taille = j.taille || S.taille;
+      return `<g class="jeton" opacity="0">` + (j.forme || `<text text-anchor="${j.ancre || "middle"}" y="${(taille * .35).toFixed(1)}" font-size="${taille}" class="t-mc">${j.txt}</text>`) + `</g>`; }).join("") + `</svg>`;
+}
+// La mise en scène d'un signe : à chaque instant, chaque jeton est placé d'après ses pas.
+function joueSigne(el, S) {
+  const G = [...el.querySelectorAll(".jeton")], O = [...el.querySelectorAll(".s-onde")];
+  return t => {
+    const fixe = t > 1e5;
+    S.jetons.forEach((j, i) => {
+      let s = { x: j.x, y: j.y, e: j.e, o: j.o, or: j.or }, leve = 0, gonfle = 1;
+      for (const [t0, t1, vers, arc = 0] of j.pas) {
+        if (fixe || t >= t1) { s = { ...s, ...vers }; continue; }
+        if (t > t0) {
+          const k = adoucir((t - t0) / (t1 - t0)), but = { ...s, ...vers };
+          for (const c in but) s[c] += (but[c] - s[c]) * k;
+          leve = -arc * Math.sin(Math.PI * k); gonfle = 1 + (arc ? .16 : 0) * Math.sin(Math.PI * k);
+        }
+        break;
+      }
+      G[i].setAttribute("transform", `translate(${s.x.toFixed(1)} ${(s.y + leve).toFixed(1)}) scale(${(s.e * gonfle).toFixed(3)})`);
+      G[i].setAttribute("opacity", s.o.toFixed(3));
+      G[i].style.fill = j.gris ? GRIS : melange(IVOIRE, DORE, s.or);
+    });
+    S.ondes.forEach(([t0], i) => {
+      const k = fixe ? 2 : (t - t0) / 1.1, visible = k > 0 && k < 1;
+      O[i].setAttribute("r", visible ? (20 + 110 * sortie(k)).toFixed(1) : 0);
+      O[i].setAttribute("opacity", visible ? (.8 * (1 - k)).toFixed(3) : 0);
+    });
+    return !fixe && t < S.fin;
+  };
+}
+
 const VISUELS = {
+  // Deux années, les mêmes dates. La ligne de 2026 part de celle de 2025 et vient se poser dessous :
+  // les deux jours tombent l'un sous l'autre, et deux traits dorés les relient.
+  dates() {
+    const X = [430, 770], yA = 170, yB = 320;
+    const ligne = (y, couleur, t) => `<path d="M235,${y} H930" stroke="${couleur}" stroke-opacity=".5" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:${t};--duree:1s"/>`;
+    const point = (x, y, couleur, t) => `<g transform="translate(${x} ${y})"><circle r="12" fill="${couleur}" stroke="#0c0f1d" stroke-width="3" data-a="zoom" style="--t:${t}"/></g>`;
+    return `<svg viewBox="0 0 1000 470">` +
+      mot(X[0], 62, .3, 50, "26 novembre", "or") + mot(X[1], 62, .5, 50, "27 novembre", "or") +
+      X.map((x, i) => `<path d="M${x},84 V${yB}" stroke="${OR}" stroke-opacity=".8" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:${5.4 + i * .25};--duree:.8s"/>`).join("") +
+      mot(150, yA + 15, .9, 46, "2025", "rose") + ligne(yA, ROSE, 1) + point(X[0], yA, ROSE, 1.5) + point(X[1], yA, ROSE, 2.1) +
+      mot(X[0], yA + 54, 1.6, 30, "Entrée à l'hôpital", "halo") + mot(X[1], yA + 54, 2.2, 30, "Sortie de l'hôpital", "halo") +
+      `<g data-a="tombe" style="--t:3.2;--h:-150px">` +
+      mot(150, yB + 15, 3.2, 46, "2026", "bleu") + ligne(yB, BLEU, 3.4) + point(X[0], yB, BLEU, 3.9) + point(X[1], yB, BLEU, 4.5) +
+      mot(X[0], yB + 54, 4, 30, "Retour de Lola") + sous(X[0], yB + 84, 4.1, "sur les réseaux") +
+      mot(X[1], yB + 54, 4.6, 30, "Je repense à elle") + sous(X[1], yB + 84, 4.7, "par hasard") + `</g>` +
+      mot(500, 458, 6.4, 42, "Un double lien", "or") + `</svg>`;
+  },
+  heure: () => dessineSigne(SIGNES.heure), trente: () => dessineSigne(SIGNES.trente), deux: () => dessineSigne(SIGNES.deux),
+  zeros: () => dessineSigne(SIGNES.zeros), second: () => dessineSigne(SIGNES.second), miroir: () => dessineSigne(SIGNES.miroir),
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
   anticontrole() {
     const X = [175, 500, 825], y = 88, R = 60;
@@ -327,15 +522,15 @@ const VISUELS = {
       `<clipPath id="fenetre-dedans"><rect class="f-decoupe" x="${c}" y="${haut}" width="0" height="${h}" rx="18"/></clipPath>` +
       `<linearGradient id="fenetre-trainee" x1="0" x2="1"><stop offset="0" stop-color="${ROSE}" stop-opacity="0"/><stop offset="1" stop-color="${ROSE}" stop-opacity=".38"/></linearGradient></defs>`;
     // Première ligne : le curseur d'inconscient à conscient.
-    s += `<g data-a="fondu" style="--t:.3">` +
+    s += `<g data-a="fondu" style="--t:.1">` +
       `<text class="t-mc f-inconscient" x="${k0 - 28}" y="${yk + 12}" text-anchor="end" font-size="36">Inconscient</text>` +
       `<text class="t-mc f-conscient" x="${k1 + 28}" y="${yk + 12}" font-size="36">Conscient</text>` +
       `<path d="M${k0},${yk} H${k1}" stroke="${ENCRE}" stroke-opacity=".25" stroke-width="7" stroke-linecap="round" fill="none"/>` +
       `<path class="f-rempli" d="M${k0},${yk} H${k0}" stroke="${OR}" stroke-width="7" stroke-linecap="round" fill="none"/>` +
       `<circle class="f-bouton" cx="${k0}" cy="${yk}" r="14" fill="${ENCRE}" stroke="#0c0f1d" stroke-width="3"/></g>` +
-      sous(c, yk + 43, .5, "du fonctionnement de son trouble", "middle", 19);
+      sous(c, yk + 43, .2, "du fonctionnement de son trouble", "middle", 19);
     // Deuxième ligne : le rouge à gauche, le vert à droite, et les deux curseurs de la personne.
-    s += `<g data-a="fondu" style="--t:.7">` +
+    s += `<g data-a="fondu" style="--t:.25">` +
       `<path d="M${g},${yl} H${c}" stroke="${ROSE}" stroke-opacity=".2" stroke-width="12" stroke-linecap="round" fill="none"/>` +
       `<path d="M${c},${yl} H${d + plus}" stroke="${VERT}" stroke-opacity=".2" stroke-width="12" stroke-linecap="round" fill="none"/>` +
       `<path class="f-rouge" d="M${c},${yl} H${c}" stroke="${ROSE}" stroke-width="12" stroke-linecap="round" fill="none"/>` +
@@ -348,19 +543,19 @@ const VISUELS = {
     // L'intérieur de la fenêtre : une moitié teintée de chaque côté du milieu.
     s += `<g clip-path="url(#fenetre-dedans)"><rect x="${g - 10}" y="${haut}" width="${c - g + 10}" height="${h}" fill="${ROSE}" fill-opacity=".1"/>` +
       `<rect class="f-teinte-pos" x="${c}" y="${haut}" width="${d + plus - c + 10}" height="${h}" fill="${VERT}" fill-opacity=".09"/></g>` +
-      `<path d="M${c},${haut} V${bas}" stroke="${ENCRE}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 7" fill="none" data-a="fondu" style="--t:1.2"/>`;
+      `<path d="M${c},${haut} V${bas}" stroke="${ENCRE}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 7" fill="none" data-a="fondu" style="--t:.5"/>`;
     // Le négatif. Une fois sorti de la fenêtre, il n'en reste que des mots éteints et barrés.
     s += `<g class="f-fantomes" opacity="0">` + entete(xNeg, "LE NÉGATIF", ROSE) +
       F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" text-decoration="line-through" style="fill:${ROSE}" fill-opacity=".3">${m}</text>`).join("") + `</g>` +
-      `<g clip-path="url(#fenetre-dedans)">` + entete(xNeg, "LE NÉGATIF", ROSE, 1.7) +
-      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(1.9 + i * .25).toFixed(2)};fill:${ROSE}">${m}</text>`).join("") + `</g>`;
+      `<g clip-path="url(#fenetre-dedans)">` + entete(xNeg, "LE NÉGATIF", ROSE, .5) +
+      F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(.55 + i * .1).toFixed(2)};fill:${ROSE}">${m}</text>`).join("") + `</g>`;
     // Le positif : il reste, puis il prend de la place.
-    s += `<g class="f-pos">` + entete(xPos, "LE POSITIF", VERT, 1.8) +
-      F.pos.map((m, i) => `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(2 + i * .25).toFixed(2)};fill:${VERT}">${m}</text>`).join("") + `</g>`;
+    s += `<g class="f-pos">` + entete(xPos, "LE POSITIF", VERT, .55) +
+      F.pos.map((m, i) => `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(.6 + i * .1).toFixed(2)};fill:${VERT}">${m}</text>`).join("") + `</g>`;
     // La traînée du bord qui se referme, la limite d'avant, puis la fenêtre elle-même.
     s += `<rect class="f-trainee" x="${g - 64}" y="${haut}" width="64" height="${h}" fill="url(#fenetre-trainee)" opacity="0"/>` +
       `<path class="f-avant" d="M${d},${bas + 5} V${bas + 27}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0"/>` +
-      `<g class="eclat vert" style="--t:9.6"><rect class="f-cadre" x="${c}" y="${haut}" width="0" height="${h}" rx="18" fill="none" stroke="${ENCRE}" stroke-width="3"/></g>` +
+      `<g class="eclat vert" style="--t:5.8"><rect class="f-cadre" x="${c}" y="${haut}" width="0" height="${h}" rx="18" fill="none" stroke="${ENCRE}" stroke-width="3"/></g>` +
       `<g class="f-plus" opacity="0" fill="none" stroke="${VERT}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M${d + 9},${bas + 16} H${d + plus - 3}"/><path d="M${d + plus - 14},${bas + 7} L${d + plus - 3},${bas + 16} L${d + plus - 14},${bas + 25}"/></g>`;
     // Ce que la fenêtre contient, avant puis après.
     s += `<text class="t-sous f-avant-neg" x="${xNeg}" y="452" text-anchor="middle" font-size="22" opacity="0">tout le négatif</text>` +
@@ -472,6 +667,8 @@ function circule(el, { X, y }, { passes, acquis, periode, ensemble }) {
 }
 
 const SCENES = {
+  // Les signes : les chiffres se déplacent tout seuls (voir SIGNES).
+  ...Object.fromEntries(Object.keys(SIGNES).map(nom => [nom, el => joueSigne(el, SIGNES[nom])])),
   // Le lien automatique : le prix fait son effet à chaque fois, puis c'est la couche qui répond à sa place.
   // La porte-au-nez : l'info va d'abord du point 1 au point 2. Après la prise de conscience, elle enchaîne 1 → 2 → 3,
   // de plus en plus vite, jusqu'à ce que la connexion soit instinctive.
@@ -497,13 +694,13 @@ const SCENES = {
       bouton = q(".f-bouton"), rempli = q(".f-rempli"), inconscient = q(".f-inconscient"), conscient = q(".f-conscient"), avant = q(".f-avant"), fleche = q(".f-plus"),
       rouge = q(".f-rouge"), vert = q(".f-vert"), mainNeg = q(".f-main-neg"), mainPos = q(".f-main-pos"), nomNeg = q(".f-nom-neg"), nomPos = q(".f-nom-pos"),
       avantNeg = q(".f-avant-neg"), avantPos = q(".f-avant-pos"), apresNeg = q(".f-apres-neg"), apresPos = q(".f-apres-pos");
-    const IVOIRE = [236, 235, 228], DORE = [217, 181, 106], VERTE = [143, 220, 180], melange = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+    const VERTE = [143, 220, 180];
     const yPivot = F.yMots[0] - 11;   // le point autour duquel le positif grossit, pour qu'il reste centré dans la fenêtre
     let largeurNom = 0;               // la largeur de « le plus négatif », mesurée une fois le texte à l'écran
     return t => {
       const fixe = t > 1e5;
-      const ouvre = fixe ? 1 : sortie(borne((t - .8) / .9));              // les deux curseurs s'écartent depuis le milieu
-      const conscience = fixe ? 1 : adoucir(borne((t - 4.8) / 4.6));      // le curseur du haut, d'inconscient à conscient
+      const ouvre = fixe ? 1 : sortie(borne((t - .2) / .7));              // les deux curseurs s'écartent depuis le milieu
+      const kc = borne((t - .6) / 4.6), conscience = fixe ? 1 : kc * kc * (3 - 2 * kc); // le curseur du haut, d'inconscient à conscient : il part presque tout de suite
       const reduit = borne(conscience / .8);                              // plus on est conscient, moins il reste de rouge
       const amplifie = borne((conscience - .3) / .7);                     // et plus le vert s'étend
       const gauche = c - (c - g) * ouvre * (1 - reduit), droite = c + (d - c) * ouvre + plus * amplifie;
@@ -528,11 +725,11 @@ const SCENES = {
       bouton.setAttribute("cx", kx); bouton.setAttribute("fill", melange(IVOIRE, DORE, conscience)); rempli.setAttribute("d", `M${k0},${yk} H${kx}`);
       inconscient.style.opacity = (1 - .62 * conscience).toFixed(2); conscient.style.opacity = (.38 + .62 * conscience).toFixed(2); conscient.style.fill = melange(IVOIRE, DORE, conscience);
       // Ce que la fenêtre contient, avant puis après.
-      avantNeg.style.opacity = avantPos.style.opacity = (fixe ? 0 : borne((t - 3.1) / .6) * (1 - borne((t - 4.9) / .6))).toFixed(2);
+      avantNeg.style.opacity = avantPos.style.opacity = (fixe ? 0 : borne((t - .7) / .4) * (1 - borne((t - 1.8) / .6))).toFixed(2);
       apresNeg.style.opacity = borne((reduit - .9) / .1).toFixed(2);
       avant.style.opacity = borne(amplifie / .15).toFixed(2);
       apresPos.style.opacity = fleche.style.opacity = borne((amplifie - .88) / .12).toFixed(2);
-      return !fixe && t < 11;
+      return !fixe && t < 7;
     };
   },
   // L'être humain, un univers. Une fois les deux curseurs posés, les pensées circulent sur l'échelle :
@@ -606,6 +803,7 @@ const PLANS = {
   C: { o: [-3000, -300, -2000], r: [12, 42, -8],   c: "255,143,143" }, // mon trouble
   D: { o: [0, 2300, -2600],     r: [-48, 0, 6],    c: "143,220,180" }, // la ligne de 0 à 100
   E: { o: [0, -2300, -3000],    r: [44, -14, -10], c: "184,156,255" }, // la théorie
+  F: { o: [3400, -2100, -4300], r: [24, -56, 10],  c: "255,170,110" }, // les signes
   // Les superpositions de superpositions, qui apparaissent pendant « Le procédé ».
   S1: { o: [900, 300, -900],    r: [20, 62, 14],   c: "236,235,228", leger: 1 },
   S2: { o: [-900, -200, -1100], r: [-24, -58, -18], c: "236,235,228", leger: 1 },

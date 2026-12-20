@@ -59,10 +59,14 @@ Un clic fait passer à la diapo suivante, et tout ce qu'elle contient s'anime to
 
 Une diapo peut avoir une deuxième vue : les éléments marqués `data-step="1"` n'apparaissent qu'au clic suivant. Aucune diapo ne s'en sert pour l'instant.
 
-La dernière diapo présente l'escape game. Le bouton « Jouer » affiche le jeu par-dessus le diaporama, grâce à son enveloppe,
+La diapo « Mon escape game » présente le jeu. Le bouton « Jouer » affiche le jeu par-dessus le diaporama, grâce à son enveloppe,
 `https://diapo.whitecadae.fr` (voir « Le jeu dans le diaporama »). Sur cette diapo, la régie propose aussi « Afficher le jeu à l'écran »,
 qui ouvre le jeu chez tous les spectateurs en direct. Sans enveloppe (adresse avec `?seul`), le bouton « Jouer » ouvre le jeu à part :
 une petite fenêtre posée par-dessus sur ordinateur, un nouvel onglet sur téléphone.
+
+Les dernières diapos montrent des signes : des dates et des nombres qui se répondent. Leurs chiffres se déplacent tout seuls.
+Chacune est décrite dans `SIGNES` (`contenu/deck.js`) par une liste de jetons : un chiffre, sa place de départ, puis ses pas
+`[début, fin, { x, y, e, o, or }, arc]` (place, taille, opacité, part de doré, hauteur de la courbe du trajet).
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
 
@@ -81,7 +85,7 @@ Elle ne contient ni diapo, ni donnée. Elle répond à deux adresses, `/` (en di
   écrite dans `public/_headers` et dans `src/index.js` du dépôt du jeu.
 - Ouvert par son adresse Netlify, le diaporama se rend de lui-même dans l'enveloppe, dans le même mode (début de `public/index.html`).
   Avec `?seul` dans l'adresse (`…netlify.app/?seul` en direct, `…netlify.app/?seul#libre` en navigation seule), il reste sur place et le jeu s'ouvre à part : ce sont les liens de secours.
-- La régie reste à son adresse Netlify. Sur la dernière diapo, son bouton « Afficher le jeu à l'écran » ajoute `jeu: true` à l'état partagé
+- La régie reste à son adresse Netlify. Sur la diapo de l'escape game, son bouton « Afficher le jeu à l'écran » ajoute `jeu: true` à l'état partagé
   (`/api/etat`) : en direct, chaque diaporama demande alors à son enveloppe d'ouvrir le jeu, puis de le refermer.
 - Si l'adresse Netlify du site change, mettre à jour `DIAPORAMA` dans `enveloppe/worker.mjs` et le nom d'hôte au début de `public/index.html`.
 
