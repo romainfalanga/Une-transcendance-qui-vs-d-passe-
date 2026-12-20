@@ -25,79 +25,71 @@
   #porte button { padding: 14px; font-size: 17px; border-color: var(--gold); color: var(--gold); }
   #porte .erreur { color: var(--rose); min-height: 1.4em; }
 
-  /* Régie */
-  #regie { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 10px 12px calc(110px + env(safe-area-inset-bottom)); max-width: 1500px; margin: 0 auto; }
-  .barre { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
-  .etat { display: flex; align-items: center; gap: 8px; }
+  /* Régie : presque tout l'écran pour les deux aperçus, les boutons en bas. Rien ne défile. */
+  #regie { position: fixed; left: 0; right: 0; top: 0; bottom: var(--bas, 92px); display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px; }
+  .barre { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); flex: none; }
+  .etat { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .point { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
   .point.ok { background: var(--green); } .point.envoi { background: var(--gold); } .point.panne { background: var(--rose); }
-  #chrono { font-variant-numeric: tabular-nums; font-size: 17px; padding: 7px 14px; color: var(--ink); }
+  #chrono { font-variant-numeric: tabular-nums; font-size: 15px; padding: 4px 12px; color: var(--ink); flex: none; }
   #chrono.arret { color: var(--muted); }
-  #compteur { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); }
+  #compteur { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); flex: none; }
+  #titre { display: none; }
 
-  /* Les deux aperçus, en grand : ce que les spectateurs voient maintenant, et ce qui arrive au prochain clic.
-     C'est sur eux que s'appuie celui qui présente. */
-  .apercus { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .apercu { min-width: 0; }
-  .apercu .ecran { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--trait); background: #070913; }
+  /* Les deux aperçus : ce que les spectateurs voient maintenant, et ce qui arrive au prochain clic.
+     Leur taille est calculée pour remplir la place (voir « Taille des aperçus ») : côte à côte ou l'un sous l'autre, selon ce qui les rend les plus grands. */
+  .apercus { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .apercus.pile { flex-direction: column; }
+  .apercu { width: var(--w, 100%); flex: none; display: flex; flex-direction: column; gap: 4px; }
+  .apercu .ecran { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--trait); background: #070913; }
   .apercu.suite .ecran { border-color: rgba(217,181,106,.6); }
   .apercu iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
   .apercu .fin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--muted); font-size: 14px; background: #070913; }
-  .apercu figcaption { margin-top: 6px; font-size: 14px; line-height: 1.3; color: var(--ink); }
-  .apercu figcaption b { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+  .apercu figcaption { order: -1; display: flex; align-items: baseline; gap: 8px; height: 20px; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; color: var(--ink); }
+  .apercu figcaption b { flex: none; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
   .apercu.suite figcaption b { color: var(--gold); }
+  .apercu figcaption > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .apercu figcaption i { flex: none; font-style: normal; font-size: 12px; color: var(--gold); margin-left: auto; padding-left: 6px; }
   .aide { color: var(--muted); font-size: 13px; line-height: 1.4; }
 
-  .titre h1 { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
-  .titre p { margin-top: 3px; color: var(--gold); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-
-  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
-  .carte > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  /* La commande de la vidéo, de la musique ou du jeu : une seule ligne, seulement sur ces diapos. */
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; }
   .carte h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-
+  #video-carte, #jeu-carte { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px; }
+  #video-carte > header, #jeu-carte > header { display: flex; align-items: center; gap: 10px; }
   #video-commandes, #jeu-commandes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #video-commandes button, #jeu-commandes button { padding: 12px 16px; font-size: 16px; }
+  #video-commandes button, #jeu-commandes button { padding: 9px 14px; font-size: 15px; }
   #video-commandes .principal, #jeu-commandes .principal { border-color: var(--gold); color: var(--gold); }
   #jeu-etat { color: var(--muted); }
-  #jeu-carte .aide { margin: 10px 0 0; }
+  #jeu-carte .aide { flex: 1 1 18em; }
   #video-temps { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  #liste { list-style: none; display: flex; flex-direction: column; }
-  #liste button { width: 100%; text-align: left; padding: 11px 12px; border: 0; border-radius: 8px; background: none; display: flex; gap: 12px; font-size: 16px; }
-  #liste button span { color: var(--muted); width: 1.6em; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
-  #liste button.ici { background: rgba(217,181,106,.14); color: var(--gold); }
-
-  /* Les deux gros boutons, toujours sous le pouce, sur une barre pleine largeur et opaque :
-     ce qui défile dessous ne se voit pas à travers. */
-  #commandes { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  /* Les gros boutons, toujours sous le pouce, sur une barre pleine largeur et opaque. */
+  #commandes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: auto 1fr 1.6fr; gap: 10px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     background: var(--bg); border-top: 1px solid var(--trait); }
-  #commandes button { height: 68px; font-size: 19px; border-radius: 16px; }
+  #commandes button { height: 64px; font-size: 19px; border-radius: 16px; }
+  #menu-diapos { padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--muted); }
+  #menu-diapos svg { width: 22px; height: 22px; }
   #suivant { background: var(--gold); color: #1a1405; border-color: var(--gold); font-weight: 600; }
   #suivant:active { background: #c4a258; }
   #commandes button:disabled { opacity: .35; }
+  @media (min-width: 900px) { #commandes { padding-left: max(24px, calc(50% - 420px)); padding-right: max(24px, calc(50% - 420px)); } }
+  /* Téléphone tenu droit : le bouton du menu ne garde que son icône, pour laisser la place à Précédent et Suivant. */
+  @media (max-width: 520px) { #menu-diapos { padding: 0 16px; } #menu-diapos .mot { display: none; } #commandes { grid-template-columns: auto 1fr 1.3fr; } #commandes button { font-size: 18px; } }
+  /* Écran bas (téléphone couché) : des boutons moins hauts, pour laisser la hauteur aux aperçus. */
+  @media (max-height: 500px) { #commandes button { height: 48px; } #commandes { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); } #regie { gap: 4px; padding-top: 4px; }
+    #video-carte, #jeu-carte { padding: 4px 10px; } #video-commandes button, #jeu-commandes button { padding: 6px 12px; font-size: 14px; } #jeu-carte .aide { display: none; } }
 
-  /* L'ordre à l'écran : l'état, le titre, les deux aperçus, puis le reste. */
-  .gauche, .droite { display: contents; }
-  /* La commande de la vidéo ou du jeu passe avant les aperçus, pour rester sous la main. */
-  .barre { order: 0; } .titre { order: 1; } #video-carte, #jeu-carte { order: 2; } .apercus { order: 3; } #carte-liste { order: 4; }
-  /* Téléphone tenu couché : les deux aperçus côte à côte, pour tenir dans la hauteur. */
-  @media (max-width: 899px) and (orientation: landscape) { .apercus { grid-template-columns: 1fr 1fr; } }
-  /* Sur grand écran : les deux aperçus côte à côte, aussi grands que la hauteur de l'écran le permet. */
-  @media (min-width: 900px) {
-    #regie { grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 18px 24px 120px; align-items: start; max-width: 1800px; }
-    .barre, .titre, .apercus, #video-carte, #jeu-carte, #carte-liste { grid-column: 1 / -1; }
-    /* La liste des diapos, sur deux colonnes, en suivant l'ordre de haut en bas. */
-    #liste { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--moitie, 10), auto); column-gap: 16px; }
-    .apercus { grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: max(640px, calc((100dvh - 370px) * 32 / 9 + 20px)); margin: 0 auto; }
-    /* Quand la commande de la vidéo ou du jeu est là, elle tient sur une ligne et les aperçus lui laissent sa place. */
-    #video-carte, #jeu-carte { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; padding: 10px 16px; }
-    #video-carte > header, #jeu-carte > header { margin: 0; gap: 12px; }
-    #jeu-carte .aide { margin: 0; flex: 1 1 20em; }
-    #regie:has(#video-carte:not([hidden]), #jeu-carte:not([hidden])) .apercus { max-width: max(640px, calc((100dvh - 455px) * 32 / 9 + 20px)); }
-    .titre { text-align: center; }
-    .titre h1 { font-size: 26px; }
-    #commandes { padding-left: max(24px, calc(50% - 360px)); padding-right: max(24px, calc(50% - 360px)); }
-  }
+  /* Le menu des diapos : il s'ouvre par-dessus, depuis le bouton à côté de Précédent. */
+  #panneau { position: fixed; inset: 0; z-index: 10; background: rgba(5,7,15,.6); display: flex; justify-content: flex-end; }
+  #panneau .feuille { width: min(460px, 100%); height: 100%; background: var(--carte); border-left: 1px solid var(--trait); display: flex; flex-direction: column; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+  #panneau header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 10px; }
+  #panneau h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  #fermer { padding: 10px 16px; font-size: 15px; }
+  #liste { list-style: none; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+  #liste button { width: 100%; text-align: left; padding: 12px; border: 0; border-radius: 8px; background: none; display: flex; gap: 12px; font-size: 16px; }
+  #liste button span { color: var(--muted); width: 1.6em; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+  #liste button.ici { background: rgba(217,181,106,.14); color: var(--gold); }
 </style>
 </head>
 <body>
@@ -115,50 +107,50 @@
 <main id="regie" hidden>
   <div class="barre">
     <div class="etat"><span class="point" id="point"></span><span id="etat-texte">Connexion…</span></div>
-    <span id="compteur"></span>
+    <span id="compteur"></span><span id="titre"></span>
     <button id="chrono" class="arret" title="Démarrer ou mettre en pause le chronomètre. Appui long : remise à zéro.">00:00</button>
   </div>
 
-  <div class="gauche">
-    <div class="apercus" id="apercus">
-      <figure class="apercu">
-        <div class="ecran"><iframe id="cadre" title="Ce que voient les spectateurs" tabindex="-1"></iframe></div>
-        <figcaption><b>Maintenant</b><span id="titre-maintenant">…</span></figcaption>
-      </figure>
-      <figure class="apercu suite">
-        <div class="ecran"><iframe id="cadre-suite" title="Ce qui arrive au prochain clic" tabindex="-1"></iframe><p class="fin" id="fin" hidden>Fin de la présentation</p></div>
-        <figcaption><b>Ensuite</b><span id="titre-suite">…</span></figcaption>
-      </figure>
-    </div>
+  <div class="apercus" id="apercus">
+    <figure class="apercu">
+      <div class="ecran"><iframe id="cadre" title="Ce que voient les spectateurs" tabindex="-1"></iframe></div>
+      <figcaption><b>Maintenant</b><span id="titre-maintenant">…</span><i id="etape"></i></figcaption>
+    </figure>
+    <figure class="apercu suite">
+      <div class="ecran"><iframe id="cadre-suite" title="Ce qui arrive au prochain clic" tabindex="-1"></iframe><p class="fin" id="fin" hidden>Fin de la présentation</p></div>
+      <figcaption><b>Ensuite</b><span id="titre-suite">…</span></figcaption>
+    </figure>
   </div>
 
-  <div class="droite">
-    <div class="titre"><h1 id="titre">…</h1><p id="etape"></p></div>
-    <div class="carte" id="video-carte" hidden>
-      <header><h2 id="video-nom">Vidéo</h2><span id="video-temps"></span></header>
-      <div id="video-commandes">
-        <button class="principal" id="video-lire">Lire la vidéo</button>
-        <button id="video-debut">Revenir au début</button>
-      </div>
+  <div class="carte" id="video-carte" hidden>
+    <header><h2 id="video-nom">Vidéo</h2><span id="video-temps"></span></header>
+    <div id="video-commandes">
+      <button class="principal" id="video-lire">Lire la vidéo</button>
+      <button id="video-debut">Revenir au début</button>
     </div>
-    <div class="carte" id="jeu-carte" hidden>
-      <header><h2>Le jeu</h2><span id="jeu-etat"></span></header>
-      <div id="jeu-commandes">
-        <button class="principal" id="jeu-bascule">Afficher le jeu à l'écran</button>
-      </div>
-      <p class="aide">En direct, le jeu s'ouvre par-dessus le diaporama chez tous les spectateurs. Chacun y joue avec son propre compte.</p>
+  </div>
+  <div class="carte" id="jeu-carte" hidden>
+    <header><h2>Le jeu</h2><span id="jeu-etat"></span></header>
+    <div id="jeu-commandes">
+      <button class="principal" id="jeu-bascule">Afficher le jeu à l'écran</button>
     </div>
-    <section class="carte" id="carte-liste">
-      <header><h2>Toutes les diapos</h2></header>
-      <ol id="liste"></ol>
-    </section>
+    <p class="aide">En direct, le jeu s'ouvre par-dessus le diaporama chez tous les spectateurs.</p>
   </div>
 </main>
 
 <nav id="commandes" hidden>
+  <button id="menu-diapos" aria-haspopup="dialog" aria-controls="panneau" title="Toutes les diapos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="mot">Diapos</span></button>
   <button id="precedent">Précédent</button>
   <button id="suivant">Suivant</button>
 </nav>
+
+<div id="panneau" role="dialog" aria-modal="true" aria-label="Toutes les diapos" hidden>
+  <div class="feuille">
+    <header><h2>Toutes les diapos</h2><button id="fermer">Fermer</button></header>
+    <ol id="liste"></ol>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -233,7 +225,7 @@ function versApercu(anime = true) {
 function affiche() {
   const d = diapos[i];
   $("titre").textContent = d.titre;
-  $("etape").textContent = d.passe ? "Passe toute seule à la suivante" : d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "Tout s'anime tout seul";
+  $("etape").textContent = d.passe ? "Passe toute seule à la suivante" : d.max ? `Vue ${etape + 1} sur ${d.max + 1}` : "";
   $("compteur").textContent = `${i + 1} / ${diapos.length}`;
   const p = prochain();
   $("titre-maintenant").textContent = d.titre;
@@ -254,7 +246,7 @@ function va(index, n, anime = true) {
   const avant = i;
   i = Math.max(0, Math.min(diapos.length - 1, index));
   etape = Math.max(0, Math.min(diapos[i].max, n));
-  if (i !== avant) { video = { ...video, lecture: false }; jeu = false; $("video-temps").textContent = ""; scrollTo({ top: 0, behavior: "smooth" }); } // les aperçus de la nouvelle diapo se regardent depuis le haut
+  if (i !== avant) { video = { ...video, lecture: false }; jeu = false; $("video-temps").textContent = ""; }
   affiche(); versApercu(anime); envoie();
 }
 function suivant() {
@@ -270,9 +262,36 @@ $("suivant").addEventListener("click", suivant);
 $("precedent").addEventListener("click", precedent);
 document.addEventListener("keydown", e => {
   if (e.target.closest("input, textarea")) return;
+  if (!$("panneau").hidden) { if (e.key === "Escape") fermeMenu(); return; }
   if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); suivant(); }
   else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); precedent(); }
 });
+
+/* ---------- Taille des aperçus ----------
+   Les deux aperçus prennent toute la place laissée par la barre du haut, la commande de la vidéo ou du jeu et les boutons du bas.
+   On essaie côte à côte et l'un sous l'autre, et l'on garde la disposition qui les rend les plus grands. */
+const apercus = $("apercus"), LEGENDE = 24, ECART = 10;
+function dimensionne() {
+  $("regie").style.setProperty("--bas", $("commandes").offsetHeight + "px");
+  const W = apercus.clientWidth, H = apercus.clientHeight;
+  if (!W || !H) return;
+  const cote = Math.min((W - ECART) / 2, (H - LEGENDE) * 16 / 9), pile = Math.min(W, ((H - ECART) / 2 - LEGENDE) * 16 / 9);
+  apercus.classList.toggle("pile", pile > cote);
+  apercus.style.setProperty("--w", Math.floor(Math.max(cote, pile)) + "px");
+}
+new ResizeObserver(dimensionne).observe(apercus);
+new ResizeObserver(dimensionne).observe($("commandes"));
+addEventListener("resize", dimensionne);
+
+/* ---------- Le menu des diapos ---------- */
+function ouvreMenu() {
+  $("panneau").hidden = false;
+  const ici = $("liste").querySelector(".ici"); ici?.scrollIntoView({ block: "center" }); (ici || $("fermer")).focus();
+}
+function fermeMenu() { $("panneau").hidden = true; $("menu-diapos").focus({ preventScroll: true }); }
+$("menu-diapos").addEventListener("click", ouvreMenu);
+$("fermer").addEventListener("click", fermeMenu);
+$("panneau").addEventListener("click", e => { if (e.target === $("panneau")) fermeMenu(); });
 
 /* ---------- Le jeu ----------
    Sur la diapo de l'escape game, la régie affiche le jeu par-dessus le diaporama chez les spectateurs en direct, puis le referme.
@@ -336,11 +355,11 @@ async function installe(recu) {
   if (installation) return;
   installation = true;
   diapos = recu;
-  const liste = $("liste"); liste.textContent = ""; liste.style.setProperty("--moitie", Math.ceil(recu.length / 2));
+  const liste = $("liste"); liste.textContent = "";
   diapos.forEach((d, n) => {
     const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("span");
     s.textContent = n + 1; b.append(s, d.titre);
-    b.addEventListener("click", () => va(n, 0));
+    b.addEventListener("click", () => { va(n, 0); fermeMenu(); });
     li.append(b); liste.append(li);
   });
   // Si une présentation est en cours (moins de six heures), la régie reprend là où elle en est.
