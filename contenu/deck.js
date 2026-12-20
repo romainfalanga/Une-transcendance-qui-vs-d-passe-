@@ -284,7 +284,7 @@ const SIGNES = {
             anneau(430, y2, 44, 9) + anneau(570, y2, 44, 9.1) +
             mot(235, 345, 9.3, 32, "30 décembre", "or") + sous(235, 374, 9.4, "ma date de naissance") +
             mot(765, 345, 9.5, 32, "2 juin", "or") + sous(765, 374, 9.6, "la date de naissance de Lola") +
-            mot(500, 440, 10.1, 58, "À deux", "or") };
+            mot(500, 440, 10.1, 54, "« À deux sur le trône de fer »", "or") };
   })(),
 };
 // Le dessin d'un signe : ce qui ne bouge pas, les ondes, puis les jetons à leur place de départ.
