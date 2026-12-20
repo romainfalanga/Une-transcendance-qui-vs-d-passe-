@@ -230,6 +230,23 @@ const SIGNES = {
             mot(500, 452, 10.3, 36, "Le 2 de « à deux sur le trône de fer »", "or") };
   })(),
 
+  // 1997 et 2003, de part et d'autre de l'an 2000 : moins 3 d'un côté, plus 3 de l'autre. Les deux 3, collés, font 33.
+  millenaire: (() => {
+    const yAn = 118, yL = 168, yE = 264, y33 = 368, X = [230, 500, 770];
+    const arc = (x, t) => `<path d="M500,${yL + 16} Q${(500 + x) / 2},${yL + 80} ${x},${yL + 16}" fill="none" stroke="${OR}" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${t};--duree:.6s"/>`;
+    const point = (x, couleur, t) => `<g transform="translate(${x} ${yL})"><circle r="11" fill="${couleur}" stroke="#0c0f1d" stroke-width="3" data-a="zoom" style="--t:${t}"/></g>`;
+    return { h: 470, taille: 66, fin: 7.4, ondes: [[5.6, 500, y33]],
+      jetons: [
+        jeton("2000", X[1], yAn, [apparait(.3)], { or: 1 }), jeton("1997", X[0], yAn, [apparait(1.1)]), jeton("2003", X[2], yAn, [apparait(1.7)]),
+        jeton("−", 338, yE, [apparait(2.7), [4.6, 5.2, { o: .3 }]]), jeton("3", 382, yE, [apparait(2.8), [4.7, 5.6, { x: 472, y: y33, e: 1.7, or: 1 }, 30]]),
+        jeton("+", 618, yE, [apparait(3.5), [4.6, 5.2, { o: .3 }]]), jeton("3", 662, yE, [apparait(3.6), [4.7, 5.6, { x: 528, y: y33, e: 1.7, or: 1 }, 30]]),
+      ],
+      fixe: `<path d="M150,${yL} H850" stroke="${ENCRE}" stroke-opacity=".45" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:.5;--duree:.9s"/>` +
+        point(X[1], OR, .4) + point(X[0], ENCRE, 1.2) + point(X[2], ENCRE, 1.8) +
+        sous(X[1], 50, .5, "le nouveau millénaire") + sous(X[0], 50, 1.3, "ma naissance") + sous(X[2], 50, 1.9, "la naissance de Lola") +
+        arc(X[0], 2.4) + arc(X[2], 3.2) + sous(500, 450, 6, "les deux 3, collés", "middle", 24) };
+  })(),
+
   // Le miroir. À gauche, 30 20 10 20 donne 30/12 et il reste un 2. À droite, 5 20 10 20 : sans zéro, 5, 2, 1, 2.
   // 5 + 1 = 6, il reste deux 2 : l'un fait 02/06, l'autre reste. Deux dates de part et d'autre, deux 2 au milieu.
   miroir: (() => {
@@ -315,7 +332,7 @@ const VISUELS = {
       mot(X[1], yB + 54, 4.6, 30, "Je repense à elle") + sous(X[1], yB + 84, 4.7, "par hasard") + `</g></svg>`;
   },
   heure: () => dessineSigne(SIGNES.heure), trente: () => dessineSigne(SIGNES.trente), deux: () => dessineSigne(SIGNES.deux),
-  zeros: () => dessineSigne(SIGNES.zeros), miroir: () => dessineSigne(SIGNES.miroir),
+  zeros: () => dessineSigne(SIGNES.zeros), millenaire: () => dessineSigne(SIGNES.millenaire), miroir: () => dessineSigne(SIGNES.miroir),
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
   anticontrole() {
     const X = [175, 500, 825], y = 88, R = 60;
@@ -492,7 +509,7 @@ const VISUELS = {
       let lignes = "";
       for (let i = 0; i < 4; i++) {
         const y = -42 + i * 28, fin = -15 + alea() * 105;
-        lignes += `<path d="M${pt(-92, y)} L${pt(fin, y)}"` + (ecrit ? ` pathLength="1" data-a="trace" style="--t:${(ecrit + i * .3).toFixed(2)};--duree:.45s"` : "") + `/>`;
+        lignes += `<path d="M${pt(-92, y)} L${pt(fin, y)}"` + (ecrit ? ` pathLength="1" data-a="trace" style="--t:${(ecrit + i * .18).toFixed(2)};--duree:.4s"` : "") + `/>`;
       }
       return `<g transform="translate(${cx} ${yBase - k * PAS})"><g data-a="tombe" style="--t:${t};--h:-120px">` +
         `<path d="M${pt(-A, -B)} L${pt(A, -B)} L${pt(A, B)} L${pt(-A, B)} Z" fill="#10142b" fill-opacity=".94" stroke="${couleur}" stroke-width="3" stroke-linejoin="round"/>` +
@@ -513,24 +530,24 @@ const VISUELS = {
     // L'instrumentale.
     let onde = "";
     for (let x = -150; x <= 150; x += 5) onde += `${x === -150 ? "M" : "L"}${cx + x},${f(yBase + 70 + 10 * Math.sin(x / 150 * Math.PI * 5) * (.55 + .45 * Math.sin(x / 150 * Math.PI * 1.5 + 1)))}`;
-    s += `<path d="${onde}" fill="none" stroke="${ENCRE}" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:.3;--duree:1.2s"/>` +
-      sous(cx, yBase + 106, .6, "l'instrumentale", "middle", 20);
+    s += `<path d="${onde}" fill="none" stroke="${ENCRE}" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:.2;--duree:.9s"/>` +
+      sous(cx, yBase + 106, .4, "l'instrumentale", "middle", 20);
     // La pile, qui se met à luire une fois complète.
-    s += `<g class="eclat" style="--t:8.6">` +
-      feuille(0, BLEU, 1.5) + feuille(1, VIOLET, 1.9) + feuille(2, OR, 2.5) +
-      feuille(3, ROSE, 4.4, 5) +
-      feuille(4, VERT, 7) + feuille(5, BLEU, 7.2) + feuille(6, VIOLET, 7.4) + feuille(7, OR, 7.6) + `</g>` +
-      repere(0, 2, false, 1, ENCRE, 2.9) + repere(3, 3, false, 2, ROSE, 4.9) + repere(4, 7, true, 3, OR, 8);
+    s += `<g class="eclat" style="--t:5.4">` +
+      feuille(0, BLEU, 1) + feuille(1, VIOLET, 1.25) + feuille(2, OR, 1.5) +
+      feuille(3, ROSE, 2.7, 3.1) +
+      feuille(4, VERT, 4.2) + feuille(5, BLEU, 4.35) + feuille(6, VIOLET, 4.5) + feuille(7, OR, 4.65) + `</g>` +
+      repere(0, 2, false, 1, ENCRE, 1.8) + repere(3, 3, false, 2, ROSE, 3.1) + repere(4, 7, true, 3, OR, 5);
     // Les trois temps.
-    s += rond(56, 1, ENCRE, .7) + mot(xMot, 56, .8, 42, "Superposer", "", "start") +
-      sous(xMot, 90, 1, teinte(OR, "mes paroles"), "start", 23) +
-      sous(xMot, 118, 1.15, "sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
-      sous(xMot, 146, 1.3, "et sur des " + teinte(VIOLET, "musiques d'autres artistes"), "start", 23) +
-      rond(210, 2, ROSE, 3.6) + mot(xMot, 210, 3.7, 42, "L'équation", "", "start") +
-      sous(xMot, 244, 3.9, "je reprends ces paroles", "start", 23) +
-      sous(xMot, 272, 4.05, "sur la même instrumentale", "start", 23) +
-      sous(xMot, 300, 4.2, "et je " + teinte(ROSE, "réécris par-dessus"), "start", 23) +
-      rond(362, 3, OR, 6.6) + mot(xMot, 362, 6.7, 42, "Superposer", "or", "start") + mot(xMot, 406, 6.85, 42, "les superpositions", "or", "start");
+    s += rond(56, 1, ENCRE, .4) + mot(xMot, 56, .5, 42, "Superposer", "", "start") +
+      sous(xMot, 90, .65, teinte(OR, "mes paroles"), "start", 23) +
+      sous(xMot, 118, .75, "sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
+      sous(xMot, 146, .85, "et sur des " + teinte(VIOLET, "musiques d'autres artistes"), "start", 23) +
+      rond(210, 2, ROSE, 2.1) + mot(xMot, 210, 2.2, 42, "L'équation", "", "start") +
+      sous(xMot, 244, 2.35, "je reprends ces paroles", "start", 23) +
+      sous(xMot, 272, 2.45, "sur la même instrumentale", "start", 23) +
+      sous(xMot, 300, 2.55, "et je " + teinte(ROSE, "réécris par-dessus"), "start", 23) +
+      rond(362, 3, OR, 3.9) + mot(xMot, 362, 4, 42, "Superposer", "or", "start") + mot(xMot, 406, 4.1, 42, "les superpositions", "or", "start");
     return s + `</svg>`;
   },
   // Comprendre son trouble. Tant qu'on n'en a pas conscience, on a tout le négatif et tout le positif.
