@@ -163,7 +163,8 @@ const SIGNES = {
   // « 30 vins divins » s'entend « trente, vingt, dix, vingt ». Sans leurs zéros, 10 et 20 donnent 12.
   // On lit alors deux dates : le 30 décembre et le 20 décembre. Puis l'autre phrase, « À deux sur le trône de fer » :
   // deux personnes, deux dates. Le 20 décembre, c'est la naissance d'une autre personne, et peut-être aujourd'hui.
-  // Enfin les deux dates se rejoignent au milieu et fusionnent : le 25 décembre, la naissance du Christ.
+  // Les deux dates se rejoignent au milieu et fusionnent : le 25 décembre, la naissance du Christ.
+  // Pour finir, en bas à droite : aujourd'hui, c'est peut-être le jour où cette personne le découvre.
   trente: (() => {
     const y1 = 190, y2 = 390, y3 = 195, G = { taille: 24, gris: 1 };
     const legende = (txt, x, t) => jeton(txt, x, y1 + 62, [apparait(t), [4, 4.5, { o: 0 }]], G);
@@ -178,7 +179,7 @@ const SIGNES = {
       copie("2", 609, -210, 50), copie("0", 663, -210, 50, efface), copie("/", 710, -210, 50), copie("1", 757, -210, 50), copie("2", 811, -210, 50),
       jeton("5", 453, y3, [[fond[0] + .1, fond[1] + .1, { o: 1, e: 1 }]], { or: 1 }),
     ];
-    return { h: 560, taille: 96, fin: fond[1] + 1.6,
+    return { h: 590, taille: 96, fin: fond[1] + 1.6,
       ondes: [[5.6, 680, y1], [7.7, 290, y2], [7.8, 710, y2], [deux + .1, 290, y2], [deux + .1, 710, y2], [fond[0] + .1, 500, y3]],
       jetons: [
         jeton("« 30 vins divins »", 500, 50, [[.2, .9, { o: 1, e: 1 }], [3.8, 4.4, { o: .4 }], [phrase, phrase + .5, { o: 0, y: 20 }]], { taille: 58 }),
@@ -197,6 +198,7 @@ const SIGNES = {
             mot(290, y2 + 90, 8, 40, "30 décembre", "or") + sous(290, y2 + 122, 8.2, "ma date de naissance") +
             mot(710, y2 + 90, 8.4, 40, "20 décembre", "or") + sous(710, y2 + 122, 8.6, "la date de naissance d'une autre personne") +
             sous(710, y2 + 152, aujourdhui, "ou peut-être aujourd'hui", "middle", 22, "or") +
+            sous(710, y2 + 182, fond[1] + 1, "le jour où cette personne le découvre", "middle", 22, "or") +
             mot(500, y3 + 82, fond[1] + .2, 40, "25 décembre", "or") + sous(500, y3 + 114, fond[1] + .4, "la naissance du Christ") };
   })(),
 
@@ -482,7 +484,7 @@ const VISUELS = {
     return s + `</svg>`;
   },
   // Mes équassons : équation + chanson. Une feuille, c'est un texte ou des paroles, et la pile monte en trois temps.
-  // 1. Mes paroles, superposées sur des textes religieux et sur des musiques d'autres artistes.
+  // 1. Je commence par créer des paroles, en les superposant sur des textes religieux et sur des musiques d'autres artistes.
   // 2. L'équation : je reprends ces paroles sur la même instrumentale et je réécris par-dessus.
   // 3. Je superpose les superpositions.
   // La ligne ondulée sous la pile, c'est l'instrumentale : elle ne change pas.
@@ -547,8 +549,8 @@ const VISUELS = {
       repere(0, 2, false, 1, ENCRE, 1.8) + repere(3, 3, false, 2, ROSE, 3.1) + repere(4, 7, true, 3, OR, 5);
     // Les trois temps.
     s += rond(56, 1, ENCRE, .4) + mot(xMot, 56, .5, 42, "Superposer", "", "start") +
-      sous(xMot, 90, .65, teinte(OR, "mes paroles"), "start", 23) +
-      sous(xMot, 118, .75, "sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
+      sous(xMot, 90, .65, "je commence par " + teinte(OR, "créer des paroles"), "start", 23) +
+      sous(xMot, 118, .75, "en les superposant sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
       sous(xMot, 146, .85, "et sur des " + teinte(VIOLET, "musiques d'autres artistes"), "start", 23) +
       rond(210, 2, ROSE, 2.1) + mot(xMot, 210, 2.2, 42, "L'équation", "", "start") +
       sous(xMot, 244, 2.35, "je reprends ces paroles", "start", 23) +
