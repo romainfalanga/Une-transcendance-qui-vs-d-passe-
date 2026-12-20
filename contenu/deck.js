@@ -484,9 +484,9 @@ const VISUELS = {
     return s + `</svg>`;
   },
   // Mes équassons : équation + chanson. Une feuille, c'est un texte ou des paroles, et la pile monte en trois temps.
-  // 1. Je commence par créer des paroles, en les superposant sur des textes religieux et sur des musiques d'autres artistes.
-  // 2. L'équation : je reprends ces paroles sur la même instrumentale et je réécris par-dessus.
-  // 3. Je superpose les superpositions.
+  // 1. Je commençais par créer des paroles, en les superposant sur des textes religieux et sur des musiques d'autres artistes.
+  // 2. L'équation : je reprenais ces paroles sur la même instrumentale et je réécrivais par-dessus.
+  // 3. Je superposais les superpositions.
   // La ligne ondulée sous la pile, c'est l'instrumentale : elle ne change pas.
   // Le disque du lecteur de « Galaxie Vivante » : un monde dans un monde dans un monde.
   // Trois galaxies emboîtées, qui tournent chacune à son rythme, et des ondes qui partent du centre quand la musique joue.
@@ -549,13 +549,13 @@ const VISUELS = {
       repere(0, 2, false, 1, ENCRE, 1.8) + repere(3, 3, false, 2, ROSE, 3.1) + repere(4, 7, true, 3, OR, 5);
     // Les trois temps.
     s += rond(56, 1, ENCRE, .4) + mot(xMot, 56, .5, 42, "Superposer", "", "start") +
-      sous(xMot, 90, .65, "je commence par " + teinte(OR, "créer des paroles"), "start", 23) +
+      sous(xMot, 90, .65, "je commençais par " + teinte(OR, "créer des paroles"), "start", 23) +
       sous(xMot, 118, .75, "en les superposant sur des " + teinte(BLEU, "textes religieux"), "start", 23) +
       sous(xMot, 146, .85, "et sur des " + teinte(VIOLET, "musiques d'autres artistes"), "start", 23) +
       rond(210, 2, ROSE, 2.1) + mot(xMot, 210, 2.2, 42, "L'équation", "", "start") +
-      sous(xMot, 244, 2.35, "je reprends ces paroles", "start", 23) +
+      sous(xMot, 244, 2.35, "je reprenais ces paroles", "start", 23) +
       sous(xMot, 272, 2.45, "sur la même instrumentale", "start", 23) +
-      sous(xMot, 300, 2.55, "et je " + teinte(ROSE, "réécris par-dessus"), "start", 23) +
+      sous(xMot, 300, 2.55, "et je " + teinte(ROSE, "réécrivais par-dessus"), "start", 23) +
       rond(362, 3, OR, 3.9) + mot(xMot, 362, 4, 42, "Superposer", "or", "start") + mot(xMot, 406, 4.1, 42, "les superpositions", "or", "start");
     return s + `</svg>`;
   },
