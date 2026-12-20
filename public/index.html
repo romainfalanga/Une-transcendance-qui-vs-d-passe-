@@ -6,10 +6,10 @@
 <title>Une transcendance qui vous dépasse</title>
 <script>
 /* Ouvert seul, le diaporama se rend dans son enveloppe (dossier enveloppe/) : c'est elle qui affiche le jeu par-dessus quand on clique sur « Jouer ».
-   Dans un cadre (l'enveloppe, la régie), ou avec « ?seul » dans l'adresse, il reste où il est. Le code d'accès du lien suit. */
+   Dans un cadre (l'enveloppe, la régie), ou avec « ?seul » dans l'adresse, il reste où il est. Le mode du lien suit (« #libre » devient « /libre »). */
 if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.netlify.app" && !new URLSearchParams(location.search).has("seul")) {
   document.documentElement.hidden = true;
-  location.replace("https://diapo.whitecadae.fr/" + location.hash);
+  location.replace("https://diapo.whitecadae.fr/" + (location.hash === "#libre" ? "libre" : location.hash));
 }
 </script>
 <meta name="description" content="Ma théorie sur la superposition des grilles de lecture, à partir d'une phrase d'Emmanuel Macron en 2016.">
@@ -184,29 +184,11 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .duel .issue small { display: block; font-family: var(--sans); font-size: .42em; color: var(--muted); margin-top: .4em; }
   .duel .fl { font-family: var(--sans); font-size: 1.05em; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); justify-self: center; }
 
-  /* ---------- Conclusion ---------- */
-  .merci { font-family: var(--titre); font-size: 7.5em; line-height: 1; color: var(--gold); margin-top: .35em; text-shadow: 0 0 .3em #0a0d1a; }
-  .lignes { display: flex; flex-direction: column; gap: .7em; text-shadow: 0 0 .5em #0a0d1a, 0 0 .25em #0a0d1a; font-family: var(--titre); font-size: 2.9em; line-height: 1.1; }
-  .lignes small { font-family: var(--sans); font-size: .42em; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3em; }
-  .embleme { position: absolute; left: 50%; top: 50%; width: 34em; height: 34em; margin: -17em 0 0 -17em; z-index: -1; opacity: .2; overflow: visible; }
-
   /* ---------- L'escape game ---------- */
   .s-jeu .precision { font-size: 1.5em; color: var(--ink); }
   .jeu { display: flex; align-items: center; justify-content: center; gap: 5.5em; margin-top: 1em; }
   .jeu-mots { display: flex; flex-direction: column; gap: .55em; text-align: left; font-family: var(--titre); font-size: 3.1em; line-height: 1.12; max-width: 12em; text-shadow: 0 0 .5em #0a0d1a; }
   .jeu-acces { display: flex; flex-direction: column; align-items: center; gap: .8em; }
-  .qr { position: relative; width: 18em; aspect-ratio: 1; border-radius: .9em; }
-  .qr-fond { position: absolute; inset: 0; border-radius: inherit; background: #ecebe4; }
-  .qr-couche { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; fill: #0c0f1d; shape-rendering: crispEdges; }
-  /* Chaque grille arrive dans sa couleur, puis les trois se fondent en un seul code, lisible par un téléphone. */
-  .slide:is(.joue, .pose) .qr-couche path { animation: fusion .7s ease 3.5s both; }
-  .slide:is(.joue, .pose) .qr-fond { animation: fond-clair .7s ease 3.5s both; }
-  /* Le halo passe par une ombre et non par un filtre : un filtre rendrait le code flou, donc illisible pour un téléphone. */
-  .slide.joue .qr { animation: halo 1.6s ease-in-out 4.2s infinite alternate; }
-  .slide.pose .qr-couche path, .slide.pose .qr-fond { animation-delay: -99s !important; }
-  @keyframes halo { from { box-shadow: 0 0 0 rgba(217,181,106,0); } to { box-shadow: 0 0 2.2em rgba(217,181,106,.55); } }
-  @keyframes fusion { from { fill: var(--c); } to { fill: #0c0f1d; } }
-  @keyframes fond-clair { from { background: rgba(236,235,228,.07); } to { background: #ecebe4; } }
   .adresse { font-size: 1.9em; letter-spacing: .08em; color: var(--ink); }
   .jouer { display: inline-block; padding: .5em 1.9em; border-radius: 99em; background: var(--gold); color: #0c0f1d; font-size: 1.6em; font-weight: 600;
     letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; box-shadow: 0 0 1.4em rgba(217,181,106,.35); }
@@ -218,32 +200,23 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait h2 { font-size: 2.9em; }
   body.portrait .grand { font-size: 4.6em; }
   body.portrait .superposer { font-size: 4.6em; }
-  body.portrait .merci { font-size: 5.5em; }
   body.portrait .duel { column-gap: 1em; }
   body.portrait .duel h3 { font-size: 1.5em; }
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }
   body.portrait .duel .issue { font-size: 1.7em; }
   body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
-  body.portrait .lignes { font-size: 2.2em; }
   body.portrait .jeu { flex-direction: column; gap: 2.2em; }
   body.portrait .jeu-mots { text-align: center; font-size: 2.5em; }
-  body.portrait .qr { width: 17em; }
 
   /* ---------- Écran d'entrée ----------
-     On y saisit le code d'accès. Le clic sur « Entrer » sert aussi à ce que le navigateur autorise le son. */
+     Un seul bouton. Le clic sur « Entrer » sert à ce que le navigateur autorise le son. */
   #entree { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.8rem;
     background: rgba(8,10,22,.82); backdrop-filter: blur(4px); text-align: center; padding: 1.5rem; transition: opacity .7s ease, visibility 0s linear .7s; }
   #entree.parti { opacity: 0; visibility: hidden; }
   #entree h1 { font-size: clamp(30px, 5.2vw, 66px); }
-  #entree form { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
-  #entree input { font: inherit; font-size: clamp(19px, 1.8vw, 24px); letter-spacing: .22em; text-transform: uppercase; text-align: center; width: 11em;
-    color: var(--ink); background: rgba(236,235,228,.06); border: 1px solid rgba(236,235,228,.3); border-radius: 999px; padding: .75em 1em; }
-  #entree input::placeholder { letter-spacing: .08em; text-transform: none; color: var(--muted); }
-  #entree input:focus { outline: none; border-color: var(--gold); }
   #entree button { font: inherit; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: .14em; text-transform: uppercase; color: var(--gold);
     background: rgba(217,181,106,.08); border: 1px solid var(--gold); border-radius: 999px; padding: .85em 2.4em; cursor: pointer; }
   #entree button:hover { background: rgba(217,181,106,.18); }
-  #entree button:disabled { opacity: .5; cursor: default; }
   #entree p { color: var(--muted); font-size: 15px; min-height: 1.4em; max-width: 30em; line-height: 1.45; }
   #entree p.erreur { color: var(--rose); }
   #entree [hidden] { display: none; }
@@ -266,10 +239,6 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
 
 <div id="entree">
   <h1 style="font-family:var(--titre);font-weight:400">Une transcendance qui vous dépasse</h1>
-  <form id="acces" hidden>
-    <input id="code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" placeholder="Code d'accès" aria-label="Code d'accès">
-    <button type="submit" id="valider">Valider</button>
-  </form>
   <button type="button" id="entrer" hidden>Entrer</button>
   <p id="message" role="status"></p>
 </div>
@@ -281,22 +250,20 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
 </nav>
 
 <script>
-/* La page ne contient ni les diapos ni le moteur : le serveur les envoie seulement en échange d'un code d'accès valide.
-   Le code décide du mode. « En direct », la page suit la régie. « Libre », chacun avance à son rythme. */
+/* La page ne contient ni les diapos ni le moteur : le serveur les envoie à l'ouverture, sans code d'accès.
+   Le lien décide du mode. « En direct » (le lien simple), la page suit la régie. « Libre » (#libre), chacun avance à son rythme. */
 (() => {
   if (document.documentElement.hidden) return; // en route vers l'enveloppe (voir plus haut)
   const $ = id => document.getElementById(id);
-  const apercu = new URLSearchParams(location.search).has("apercu");
-  const formulaire = $("acces"), champ = $("code"), valider = $("valider"), message = $("message");
+  const message = $("message");
   const MESSAGES = {
     direct: "En direct. La présentation avance toute seule, au rythme de celui qui la présente.",
     libre: "Mode libre. Avancez à votre rythme avec les flèches du clavier, les boutons du bas ou en balayant l'écran."
   };
-  const dit = (texte, erreur) => { message.textContent = texte; message.classList.toggle("erreur", !!erreur); };
 
-  async function ouvre(code, cle) {
-    const r = await fetch("/api/acces", { method: "POST", headers: { "content-type": "application/json", ...(cle ? { "x-cle": cle } : {}) }, body: JSON.stringify({ code }) });
-    if (!r.ok) return r.status === 401 ? "refus" : "panne";
+  async function ouvre(demande, cle) {
+    const r = await fetch("/api/acces", { method: "POST", headers: { "content-type": "application/json", ...(cle ? { "x-cle": cle } : {}) }, body: JSON.stringify(demande) });
+    if (!r.ok) throw 0;
     const d = await r.json();
     window.MODE = d.mode;
     if (d.mode === "apercu") document.body.classList.add("apercu");
@@ -304,41 +271,28 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
     const moteur = document.createElement("script");
     moteur.textContent = d.moteur;
     document.body.append(moteur);
-    return "ok";
   }
 
   // Dans la régie, l'aperçu s'ouvre avec le code de régie déjà saisi.
-  if (apercu) {
+  if (new URLSearchParams(location.search).has("apercu")) {
     let cle = ""; try { cle = localStorage.getItem("cle-regie") || ""; } catch {}
-    if (cle) ouvre("", cle).catch(() => {});
+    if (cle) ouvre({}, cle).catch(() => {});
     return;
   }
 
-  let enCours = false;
-  async function essaie(code, silencieux) {
-    if (enCours || !code) return;
-    enCours = true; valider.disabled = true; dit("Vérification…");
-    let resultat = "panne";
-    try { resultat = await ouvre(code); } catch {}
-    enCours = false; valider.disabled = false;
-    if (resultat === "ok") {
-      try { sessionStorage.setItem("code-acces", code); } catch {}
-      history.replaceState(null, "", location.pathname + location.search); // le code ne reste pas dans la barre d'adresse
-      formulaire.hidden = true; $("entrer").hidden = false; $("entrer").focus();
-      dit(MESSAGES[window.MODE] || "");
-    } else {
-      try { sessionStorage.removeItem("code-acces"); } catch {}
-      formulaire.hidden = false;
-      dit(resultat === "refus" ? (silencieux ? "" : "Code incorrect.") : "Connexion impossible. Réessayez dans un instant.", true);
-      champ.focus();
+  // Un ancien lien porte encore un code (#code=…) : il est transmis, pour que l'ancien lien du mode libre ouvre toujours le mode libre.
+  const demande = { mode: location.hash === "#libre" ? "libre" : "direct", code: new URLSearchParams(location.hash.slice(1)).get("code") || undefined };
+  (async function essaie(n) {
+    try {
+      await ouvre(demande);
+      $("entrer").hidden = false; $("entrer").focus();
+      message.classList.remove("erreur"); message.textContent = MESSAGES[window.MODE] || "";
+    } catch {
+      // Le serveur ne répond pas : on le dit, et on réessaie tout seul.
+      message.classList.add("erreur"); message.textContent = "Connexion impossible. Nouvel essai dans un instant…";
+      setTimeout(() => essaie(n + 1), Math.min(8000, 1500 * (n + 1)));
     }
-  }
-  formulaire.addEventListener("submit", e => { e.preventDefault(); essaie(champ.value.trim()); });
-
-  // Un code reçu dans le lien, ou déjà saisi dans cet onglet, est essayé tout de suite.
-  let connu = new URLSearchParams(location.hash.slice(1)).get("code") || "";
-  if (!connu) { try { connu = sessionStorage.getItem("code-acces") || ""; } catch {} }
-  if (connu) { champ.value = connu; essaie(connu, true); } else { formulaire.hidden = false; champ.focus(); }
+  })(0);
 })();
 </script>
 </body>

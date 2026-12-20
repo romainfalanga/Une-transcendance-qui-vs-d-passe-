@@ -5,48 +5,42 @@ Chaque chapitre a sa grille, chaque diapo est posée devant une grille, et la ca
 
 ## Les deux pages
 
-- `/` : la page publique. Elle demande un code d'accès, et le code décide du mode.
-  - **En direct** : la page suit en temps réel ce que décide la régie.
-  - **Libre** : chacun passe les diapos à son rythme (flèches du clavier, boutons du bas, balayage sur téléphone).
-- `/regie` : la page de celui qui présente. Elle demande le code de régie, puis montre les mots-clés à dire,
-  un aperçu de ce que voient les spectateurs (« Maintenant »), un aperçu de ce qui arrive au prochain clic (« Ensuite »),
-  les deux codes d'accès (masqués tant que la case reste cochée), les boutons Précédent et Suivant,
-  la commande de la vidéo et un chronomètre.
+- `/` : la page publique. Elle s'ouvre sans code d'accès, et le lien décide du mode.
+  - **En direct** (`https://diapo.whitecadae.fr/`) : la page suit en temps réel ce que décide la régie.
+  - **Navigation seule** (`https://diapo.whitecadae.fr/libre`) : chacun passe les diapos à son rythme (flèches du clavier, boutons du bas, balayage sur téléphone).
+- `/regie` : la page de celui qui présente. Elle demande le code de régie, puis montre en grand ce que voient les spectateurs
+  (« Maintenant ») et ce qui arrive au prochain clic (« Ensuite »), les boutons Précédent et Suivant, la commande de la vidéo et du jeu,
+  les deux liens à partager et un chronomètre. Elle n'affiche pas de notes : celui qui présente s'appuie sur les diapos.
 
-## Les codes
+## Le code de régie
 
-Aucun code n'est écrit dans ce dépôt.
+C'est le seul code. Il n'est pas écrit dans ce dépôt : c'est la variable d'environnement `CLE_REGIE` du site Netlify.
+Lui seul permet de faire avancer la présentation en direct.
 
-- Le code de régie est la variable d'environnement `CLE_REGIE` du site Netlify.
-- Les deux codes d'accès sont tirés au hasard par le serveur à la première ouverture de la régie, gardés dans le
-  stockage du site (Netlify Blobs) et montrés uniquement dans la régie. Le bouton « Changer les deux codes » les remplace.
-
-Un lien de la forme `https://…/#code=XXXXXX` ouvre la page avec le code déjà saisi.
+Les anciens liens à code (`…/#code=XXXXXX`) continuent de s'ouvrir. L'ancien lien du mode libre ouvre toujours le mode libre (`netlify/lib/acces.mts`).
 
 ## Organisation
 
 - `contenu/diapos.html` : les diapos (des mots-clés, pas de phrases).
 - `contenu/deck.js` : le moteur (caméra, grilles, dessins animés de chaque diapo, synchronisation, modes).
-- `contenu/notes.mjs` : les notes d'origine de chaque diapo, au format « mot-clé | détail · détail ». Elles peuvent être modifiées depuis la régie.
-- `outils/assemble.mjs` : rassemble ces trois fichiers dans `netlify/lib/contenu.mjs`, que les fonctions importent.
-  Netlify le lance à chaque mise en ligne. Le contenu n'est donc pas dans le dossier public : le serveur ne l'envoie qu'en échange d'un code valide.
-- `public/index.html` : la page publique (la saisie du code, la mise en forme des diapos, l'écran d'entrée).
+- `outils/assemble.mjs` : rassemble ces deux fichiers dans `netlify/lib/contenu.mjs`, que les fonctions importent.
+  Netlify le lance à chaque mise en ligne.
+- `public/index.html` : la page publique (la mise en forme des diapos, l'écran d'entrée).
 - `public/regie.html` : la régie.
 - `public/fonts/` : les polices DM Serif Display et Inter, hébergées avec le site (licence SIL Open Font License 1.1).
-- `netlify/functions/acces.mts` : vérifie un code et envoie les diapos et le moteur (`/api/acces`).
-- `netlify/functions/codes.mts` : les deux codes d'accès, pour la régie (`/api/codes`).
+- `netlify/functions/acces.mts` : envoie les diapos et le moteur, dans le mode demandé par le lien (`/api/acces`).
 - `netlify/functions/etat.mts` : où en est la présentation (`/api/etat`).
-- `netlify/functions/notes.mts` : les notes d'origine et les notes modifiées (`/api/notes`).
-- `netlify/functions/image.mts` : le dépôt des images privées, avec le code de régie (`/api/image`).
+- `netlify/functions/image.mts` : le dépôt des images gardées hors du dépôt, avec le code de régie (`/api/image`).
 - `netlify/lib/images.mts` : glisse ces images dans les diapos au moment où le serveur les envoie.
 
-## Les images privées
+## Les images gardées hors du dépôt
 
-Ce dépôt est lisible par tout le monde. Une image personnelle n'y a donc pas sa place : elle se garde dans le
-stockage du site, et le serveur la glisse dans les diapos seulement après avoir vérifié le code d'accès.
-Elle n'a aucune adresse publique. Aucune diapo ne se sert d'une image privée pour l'instant.
+Ce dépôt est lisible par tout le monde. Une image qu'on ne veut pas y voir se garde dans le stockage du site,
+et le serveur la glisse dans les diapos au moment où il les envoie. Aucune diapo ne s'en sert pour l'instant.
 
-- Dans `contenu/diapos.html`, une image privée s'écrit `<img data-image="nom" alt="…">`.
+Attention : la présentation s'ouvre sans code d'accès. Une image placée dans une diapo est donc visible par toute personne qui a le lien.
+
+- Dans `contenu/diapos.html`, une telle image s'écrit `<img data-image="nom" alt="…">`.
 - Pour la déposer ou la remplacer : `curl -X PUT -H "x-cle: <code de régie>" -H "content-type: image/jpeg" --data-binary @photo.jpg "https://…/api/image?nom=nom"`.
   `GET /api/image` donne la liste des images déposées, `DELETE /api/image?nom=nom` en retire une.
 - Avant de déposer une photo, masquer ce qui ne doit pas se voir directement dans l'image (les pixels sont remplacés, pas recouverts par la page).
@@ -69,7 +63,6 @@ La dernière diapo présente l'escape game. Le bouton « Jouer » affiche le jeu
 `https://diapo.whitecadae.fr` (voir « Le jeu dans le diaporama »). Sur cette diapo, la régie propose aussi « Afficher le jeu à l'écran »,
 qui ouvre le jeu chez tous les spectateurs en direct. Sans enveloppe (adresse avec `?seul`), le bouton « Jouer » ouvre le jeu à part :
 une petite fenêtre posée par-dessus sur ordinateur, un nouvel onglet sur téléphone.
-Le code à scanner est dessiné par `VISUELS.qr` dans `contenu/deck.js`.
 
 La diapo « Superposer » est une diapo de passage (`data-passe="1000"`) : une seconde après l'arrivée de la caméra, la suivante vient toute seule. En revenant en arrière, elle reste à l'écran.
 
@@ -80,14 +73,14 @@ Le diaporama est hébergé chez Netlify, sous un autre nom.
 
 `enveloppe/worker.mjs` est donc une page à part, servie à l'adresse `https://diapo.whitecadae.fr` par un Worker Cloudflare nommé `whitecadae-diapo`.
 Elle affiche deux cadres : le diaporama et, quand on clique sur « Jouer », le jeu par-dessus. Chacun s'y connecte avec son propre compte.
-Elle ne contient ni diapo, ni code d'accès, ni donnée. Le lien `https://diapo.whitecadae.fr/#code=…` transmet le code au diaporama.
+Elle ne contient ni diapo, ni donnée. Elle répond à deux adresses, `/` (en direct) et `/libre` (navigation seule), et transmet le mode au diaporama.
 
 - Le diaporama reconnaît son enveloppe par un échange de messages (`ENVELOPPE` dans `contenu/deck.js`).
 - Les boutons « Copier le lien » de la régie donnent l'adresse de l'enveloppe (`ENVELOPPE` dans `public/regie.html`).
 - Côté jeu, une règle de sécurité autorise cette seule adresse à l'afficher dans un cadre : `frame-ancestors https://diapo.whitecadae.fr`,
   écrite dans `public/_headers` et dans `src/index.js` du dépôt du jeu.
-- Ouvert par son adresse Netlify, le diaporama se rend de lui-même dans l'enveloppe, avec le code du lien (début de `public/index.html`).
-  Avec `?seul` dans l'adresse (`…netlify.app/?seul#code=…`), il reste sur place et le jeu s'ouvre à part : c'est le lien de secours.
+- Ouvert par son adresse Netlify, le diaporama se rend de lui-même dans l'enveloppe, dans le même mode (début de `public/index.html`).
+  Avec `?seul` dans l'adresse (`…netlify.app/?seul` en direct, `…netlify.app/?seul#libre` en navigation seule), il reste sur place et le jeu s'ouvre à part : ce sont les liens de secours.
 - La régie reste à son adresse Netlify. Sur la dernière diapo, son bouton « Afficher le jeu à l'écran » ajoute `jeu: true` à l'état partagé
   (`/api/etat`) : en direct, chaque diaporama demande alors à son enveloppe d'ouvrir le jeu, puis de le refermer.
 - Si l'adresse Netlify du site change, mettre à jour `DIAPORAMA` dans `enveloppe/worker.mjs` et le nom d'hôte au début de `public/index.html`.
@@ -95,8 +88,8 @@ Elle ne contient ni diapo, ni code d'accès, ni donnée. Le lien `https://diapo.
 Pour remettre l'enveloppe en ligne après une modification, envoyer `enveloppe/worker.mjs` comme module du Worker `whitecadae-diapo`
 (tableau de bord Cloudflare, ou API `PUT /accounts/<compte>/workers/scripts/whitecadae-diapo`). Ce Worker n'a pas d'adresse `workers.dev`, seulement `diapo.whitecadae.fr`.
 
-Pour tout défaire : retirer le petit script du début de `public/index.html`, remettre `location.origin` à la place de `ENVELOPPE` dans `lien`,
-dans la régie, supprimer le Worker `whitecadae-diapo` et son domaine, puis remettre `frame-ancestors 'none'` aux deux endroits du jeu.
+Pour tout défaire : retirer le petit script du début de `public/index.html`, remettre `location.origin` à la place de `ENVELOPPE` dans `LIENS`,
+dans la régie (avec `/#libre` pour la navigation seule), supprimer le Worker `whitecadae-diapo` et son domaine, puis remettre `frame-ancestors 'none'` aux deux endroits du jeu.
 
 ## Tester en local
 

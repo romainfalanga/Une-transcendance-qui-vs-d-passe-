@@ -1,9 +1,9 @@
 import { getStore } from "@netlify/blobs";
 
-// Les images privées de la présentation (la photo d'un document personnel, par exemple) ne sont pas dans ce dépôt,
+// Certaines images de la présentation peuvent être gardées hors de ce dépôt,
 // qui est lisible par tout le monde. Elles sont gardées dans le stockage du site, déposées avec le code de régie
 // (voir netlify/functions/image.mts), et glissées dans les diapos au moment où le serveur les envoie.
-// Dans contenu/diapos.html, une image privée s'écrit : <img data-image="nom" alt="…">
+// Dans contenu/diapos.html, une telle image s'écrit : <img data-image="nom" alt="…">
 const magasin = () => getStore({ name: "presentation", consistency: "strong" });
 const cle = (nom: string) => `image/${nom}`;
 

@@ -5,7 +5,9 @@
 // Cette page porte donc le nom de domaine du jeu et affiche deux cadres : le diaporama, et par-dessus, à la demande,
 // le jeu. Chacun s'y connecte avec son propre compte, sans quitter le diaporama.
 //
-// Elle ne contient rien d'autre : ni diapos, ni code d'accès, ni donnée. Le diaporama garde sa porte et ses codes.
+// Elle ne contient rien d'autre : ni diapos, ni donnée. Il n'y a pas de code d'accès : le lien décide du mode.
+//   https://diapo.whitecadae.fr/        en direct, la page suit la régie
+//   https://diapo.whitecadae.fr/libre   chacun avance à son rythme
 
 const DIAPORAMA = "https://une-transcendance-qui-vous-depasse.netlify.app";
 const JEU = "https://whitecadae.fr";
@@ -14,9 +16,8 @@ const SCRIPT = `
 const DIAPORAMA = ${JSON.stringify(DIAPORAMA)}, JEU = ${JSON.stringify(JEU)};
 const diaporama = document.getElementById("diaporama"), volet = document.getElementById("jeu"), cadre = document.getElementById("cadre-jeu"), retour = document.getElementById("retour");
 
-// Le code d'accès reçu dans le lien (#code=…) est transmis au diaporama, puis retiré de la barre d'adresse.
-diaporama.src = DIAPORAMA + "/" + location.hash;
-if (location.hash) history.replaceState(null, "", location.pathname);
+// Le mode est transmis au diaporama. Un ancien lien porte encore un code (#code=…) : il est transmis tel quel.
+diaporama.src = DIAPORAMA + "/" + (location.pathname === "/libre" ? "#libre" : location.hash);
 // Le clavier (flèches, espace) doit arriver au diaporama sans qu'on ait à cliquer dedans.
 diaporama.addEventListener("load", () => { if (volet.hidden) diaporama.focus(); });
 
@@ -108,7 +109,7 @@ export default {
   async fetch(requete) {
     const url = new URL(requete.url);
     if (requete.method !== "GET" && requete.method !== "HEAD") return new Response("Méthode non prise en charge", { status: 405 });
-    if (url.pathname !== "/") return new Response("Page introuvable", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
+    if (url.pathname !== "/" && url.pathname !== "/libre") return new Response("Page introuvable", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
     entetes ??= await prepareEntetes();
     return new Response(requete.method === "HEAD" ? null : PAGE, { headers: entetes });
   },

@@ -399,48 +399,6 @@ const VISUELS = {
       mot(770, 308, 1.4, 36, "Schizo-affectifs") + mot(770, 352, 1.5, 36, "Bipolaires") + mot(770, 396, 1.6, 36, "Schizophrènes");
     return s + `</svg>`;
   },
-  // Pour finir : toutes les grilles réunies en une seule figure.
-  // Le code à scanner pour ouvrir le jeu (https://whitecadae.fr). Il arrive en trois grilles de couleur
-  // qui se superposent : c'est seulement une fois superposées qu'elles forment le code.
-  qr() {
-    const M = [
-    "1111111001001000101111111",
-    "1000001000010011101000001",
-    "1011101011101011001011101",
-    "1011101011000101001011101",
-    "1011101011000100101011101",
-    "1000001011001111001000001",
-    "1111111010101010101111111",
-    "0000000010010001100000000",
-    "1011111000110111001111100",
-    "0111110010101000100100010",
-    "1111011100110111100111011",
-    "0001110100010001001100001",
-    "1001111000011111011110111",
-    "1011000001100010100101010",
-    "1010101100111101100111011",
-    "1000110001010000011110001",
-    "1001111011010001111110100",
-    "0000000010001101100011000",
-    "1111111000000110101010111",
-    "1000001011001100100011011",
-    "1011101011001011111110111",
-    "1011101011000000011011111",
-    "1011101011111000010001101",
-    "1000001001110011111111001",
-    "1111111010110000001111111"
-    ];
-    const n = M.length, alea = graine(57), couches = ["", "", ""];
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x] === "1") couches[Math.floor(alea() * 3)] += `M${x},${y}h1v1h-1z`;
-    // Trois dessins posés l'un sur l'autre, et non trois groupes dans un seul dessin : animés ainsi, ils restent nets.
-    const depart = [["-5em", "-4em", "-14deg"], ["5.5em", "-3em", "11deg"], ["-2em", "6em", "-8deg"]];
-    return `<div class="qr-fond"></div>` +
-      [BLEU, VIOLET, OR].map((c, i) => `<svg class="qr-couche" viewBox="-3 -3 ${n + 6} ${n + 6}" aria-hidden="true" data-a="empile" style="--t:${(1.4 + i * .6).toFixed(1)};--x0:${depart[i][0]};--y0:${depart[i][1]};--r0:${depart[i][2]};--c:${c}"><path d="${couches[i]}"/></svg>`).join("");
-  },
-  embleme() {
-    const C = [OR, BLEU, ROSE, VERT, VIOLET, ENCRE];
-    return `<g class="tourne" style="--v:90s">` + C.map((c, i) => `<g transform="rotate(${i * 15})">${grille(0, 0, 250, 4, c, .3 + i * .25, [], 1.2)}</g>`).join("") + `</g>`;
-  }
 };
 document.querySelectorAll("[data-visuel]").forEach(el => { el.innerHTML = VISUELS[el.dataset.visuel](); });
 
