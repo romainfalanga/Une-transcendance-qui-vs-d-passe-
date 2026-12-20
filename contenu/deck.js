@@ -118,6 +118,9 @@ const ECHELLE = { X: [140, 366, 594, 820], y: 64, R: 54, yA: 242, yB: 356, ecart
 // g et d : les curseurs tant qu'on n'a pas conscience de son trouble. plus : ce que le positif gagne ensuite.
 const FENETRE = { c: 500, g: 120, d: 880, plus: 95, yCurseur: 34, curseur: [380, 620], yLigne: 128, haut: 154, bas: 412, xNeg: 310, xPos: 690, yMots: [232, 276, 320, 364],
   neg: ["Délire", "Interprétations", "Pensée désorganisée", "Phases basses"], pos: ["Hypomanie", "Patterns", "Cohérence interne", "Superposition"] };
+// Le mot du positif qui devient un bouton, et son centre dans le dessin une fois le positif amplifié (voir la scène « fenetre »).
+FENETRE.porte = FENETRE.pos.indexOf("Cohérence interne");
+FENETRE.centrePorte = [FENETRE.xPos + 47, FENETRE.yMots[0] - 11 + (FENETRE.yMots[FENETRE.porte] - FENETRE.yMots[0]) * 1.16];
 
 /* ---------- Les signes : des chiffres qui se déplacent tout seuls ----------
    Un jeton est un chiffre, un signe ou un mot posé dans le dessin. Il a une place de départ, puis une suite de pas :
@@ -570,7 +573,11 @@ const VISUELS = {
       F.neg.map((m, i) => `<text x="${xNeg}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(.55 + i * .1).toFixed(2)};fill:${ROSE}">${m}</text>`).join("") + `</g>`;
     // Le positif : il reste, puis il prend de la place.
     s += `<g class="f-pos">` + entete(xPos, "LE POSITIF", VERT, .55) +
-      F.pos.map((m, i) => `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc" data-a="monte" style="--t:${(.6 + i * .1).toFixed(2)};fill:${VERT}">${m}</text>`).join("") + `</g>`;
+      F.pos.map((m, i) => {
+        const texte = `<text x="${xPos}" y="${yMots[i]}" text-anchor="middle" font-size="32" class="t-mc${i === F.porte ? " f-porte-mot" : ""}" data-a="monte" style="--t:${(.6 + i * .1).toFixed(2)};fill:${VERT}">${m}</text>`;
+        // « Cohérence interne » devient un bouton à la fin : c'est par lui qu'on entre dans la diapo suivante.
+        return i !== F.porte ? texte : `<g class="f-porte"><g class="eclat" style="--t:6.8"><rect class="f-pastille" x="${xPos - 150}" y="${yMots[i] - 36}" width="300" height="52" rx="26" fill="${OR}" opacity="0"/></g>${texte}</g>`;
+      }).join("") + `</g>`;
     // La traînée du bord qui se referme, la limite d'avant, puis la fenêtre elle-même.
     s += `<rect class="f-trainee" x="${g - 64}" y="${haut}" width="64" height="${h}" fill="url(#fenetre-trainee)" opacity="0"/>` +
       `<path class="f-avant" d="M${d},${bas + 5} V${bas + 27}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0"/>` +
@@ -704,7 +711,8 @@ const SCENES = {
     const decoupe = q(".f-decoupe"), cadre = q(".f-cadre"), teinte = q(".f-teinte-pos"), fantomes = q(".f-fantomes"), pos = q(".f-pos"), trainee = q(".f-trainee"),
       bouton = q(".f-bouton"), rempli = q(".f-rempli"), inconscient = q(".f-inconscient"), conscient = q(".f-conscient"), avant = q(".f-avant"), fleche = q(".f-plus"),
       rouge = q(".f-rouge"), vert = q(".f-vert"), mainNeg = q(".f-main-neg"), mainPos = q(".f-main-pos"), nomNeg = q(".f-nom-neg"), nomPos = q(".f-nom-pos"),
-      avantNeg = q(".f-avant-neg"), avantPos = q(".f-avant-pos"), apresNeg = q(".f-apres-neg"), apresPos = q(".f-apres-pos");
+      avantNeg = q(".f-avant-neg"), avantPos = q(".f-avant-pos"), apresNeg = q(".f-apres-neg"), apresPos = q(".f-apres-pos"),
+      pastille = q(".f-pastille"), motPorte = q(".f-porte-mot");
     const VERTE = [143, 220, 180];
     const yPivot = F.yMots[0] - 11;   // le point autour duquel le positif grossit, pour qu'il reste centré dans la fenêtre
     let largeurNom = 0;               // la largeur de « le plus négatif », mesurée une fois le texte à l'écran
@@ -740,6 +748,9 @@ const SCENES = {
       apresNeg.style.opacity = borne((reduit - .9) / .1).toFixed(2);
       avant.style.opacity = borne(amplifie / .15).toFixed(2);
       apresPos.style.opacity = fleche.style.opacity = borne((amplifie - .88) / .12).toFixed(2);
+      // À la fin, « Cohérence interne » devient un bouton doré.
+      const kb = fixe ? 1 : borne((t - 6) / .7);
+      pastille.setAttribute("opacity", kb.toFixed(2)); motPorte.style.fill = melange(VERTE, [12, 15, 29], kb);
       return !fixe && t < 7;
     };
   },
@@ -861,6 +872,7 @@ const video = document.getElementById("video"), musique = document.getElementByI
 // Ce que la régie lance et arrête, selon la diapo : la vidéo de la première, la musique de « Galaxie Vivante ».
 const MEDIAS = { video, galaxie: musique };
 const DEVANT = 250;   // distance entre une grille et les diapos posées devant elle
+const PROFONDEUR = 3200; // distance entre une diapo et celle où l'on entre par un de ses mots (data-dans)
 const FOCALE = 1500;  // perspective, en unités de scène
 
 const diapos = [...document.querySelectorAll(".slide")].map((el, index) => {
@@ -870,7 +882,7 @@ const diapos = [...document.querySelectorAll(".slide")].map((el, index) => {
   const textes = (el.dataset.etapes || "").split("|").filter(Boolean);
   while (textes.length < max) textes.push("Suite de la diapo");
   return { el, index, id: el.dataset.id, titre: el.dataset.titre, plan: el.dataset.plan, u: +el.dataset.u || 0, v: +el.dataset.v || 0,
-    vue: +el.dataset.vue || 0, passe: +el.dataset.passe || 0, max, textes };
+    vue: +el.dataset.vue || 0, passe: +el.dataset.passe || 0, dans: el.dataset.dans || "", max, textes };
 });
 diapos.forEach(d => {
   if (d.plan) PLANS[d.plan].debut = Math.min(PLANS[d.plan].debut ?? 1e9, d.index);
@@ -887,8 +899,19 @@ let onde = null;        // l'onde de lumière qui parcourt la grille à l'arriv�
 let scene = null;       // la scène animée de la diapo en cours
 const BALANCE = !APERCU && !SANS_MOUVEMENT; // au repos, la caméra se balance doucement
 
+// Le point du dessin d'une diapo par lequel on entre dans la suivante, compté depuis le centre de la diapo, en unités de scène.
+const PORTES = { fenetre: FENETRE.centrePorte };
+function porte(d) {
+  const vis = d.el.querySelector(".vis"), k = vis.offsetWidth / 1000, [x, y] = PORTES[d.id];
+  return [(vis.offsetLeft + x * k - d.el.offsetWidth / 2) / ech, (vis.offsetTop + y * k - d.el.offsetHeight / 2) / ech];
+}
 function pose(d) {
   if (d.vue) return { p: [0, 0, 1500], q: [0, 0, 0, 1], k: d.vue };
+  if (d.dans) {
+    // Une diapo « dans » une autre est posée loin derrière elle, dans l'axe du regard qui passe par le mot : vue de la première, elle tient dans ce mot.
+    const h = diapos.find(x => x.id === d.dans), [x, y] = porte(h), f = 1 + PROFONDEUR / FOCALE, w = mvec(h.m, [x * f, y * f, -PROFONDEUR]);
+    return { p: h.pose.p.map((v, i) => v + w[i]), q: h.pose.q, k: 1 };
+  }
   const P = PLANS[d.plan], w = mvec(P.m, [d.u * SW * 1.35, d.v * SH * 1.45, DEVANT]);
   return { p: [P.o[0] + w[0], P.o[1] + w[1], P.o[2] + w[2]], q: P.q, k: 1 };
 }
@@ -993,7 +1016,7 @@ function dessine(maintenant, elan) {
 
   // Le cadre des autres diapos, pour sentir qu'elles sont là, posées dans l'espace.
   for (const d of diapos) {
-    if (d.index === courant || d.vue || PLANS[d.plan].alpha < 0.01) continue;
+    if (d.index === courant || d.vue || d.dans || PLANS[d.plan].alpha < 0.01) continue;
     const coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]], pts = [];
     let zMoyen = 0;
     for (const [a, b] of coins) {
@@ -1018,8 +1041,13 @@ function image(maintenant) {
   let elan = 0;
   if (vol) {
     const t = Math.min(1, (maintenant - vol.t0) / vol.duree), e = adoucir(t);
-    if (t >= 1) { cam = { ...vol.a }; vol = null; arrive(maintenant); }
+    if (t >= 1) { finTraversee(); cam = { ...vol.a }; vol = null; arrive(maintenant); }
     else {
+      if (vol.hote) {
+        // La diapo qu'on traverse reste visible tant qu'on fonce sur son mot, puis s'efface quand il remplit l'écran.
+        const grossi = FOCALE / Math.max(1, FOCALE - PROFONDEUR * (vol.entre ? e : 1 - e));
+        vol.hote.el.style.opacity = borne(1 - (grossi - 3.5) / 14).toFixed(3);
+      }
       const q = qslerp(vol.de.q, vol.a.q, e), k = Math.exp(Math.log(vol.de.k) + (Math.log(vol.a.k) - Math.log(vol.de.k)) * e);
       // La caméra recule un peu au milieu du trajet, pour voir les grilles défiler.
       const recul = mvec(qmat(q), [0, 0, vol.recul * Math.sin(Math.PI * e) * k]);
@@ -1047,6 +1075,11 @@ function image(maintenant) {
   if (scene && scene.d.scene((maintenant - scene.t0) / 1000, etape, (maintenant - scene.tn0) / 1000)) bouge = true;
   placeCamera(); dessine(maintenant, elan);
   if (bouge) requestAnimationFrame(image); else enBoucle = false;
+}
+// Fin de la traversée d'une diapo : elle reprend son affichage habituel.
+function finTraversee() {
+  if (!vol?.hote) return;
+  vol.hote.el.classList.remove("traverse"); vol.hote.el.style.opacity = "";
 }
 function boucle() { if (!enBoucle) { enBoucle = true; dernier = 0; requestAnimationFrame(image); } }
 
@@ -1126,6 +1159,7 @@ function va(index, n = 0, anime = true) {
   if (change) {
     const a = d.pose;
     let retard = 0;
+    finTraversee();
     if (!anime || SANS_MOUVEMENT) {
       cam = { ...a }; vol = null;
       for (const P of Object.values(PLANS)) P.alpha = P.cible;
@@ -1134,8 +1168,11 @@ function va(index, n = 0, anime = true) {
       const de = { p: [...cam.p], q: [...cam.q], k: cam.k };
       const dist = Math.hypot(a.p[0] - de.p[0], a.p[1] - de.p[1], a.p[2] - de.p[2]);
       const zoom = Math.abs(Math.log(a.k / de.k));
-      vol = { de, a, t0: performance.now(), duree: Math.min(2600, 1150 + dist * 0.22 + zoom * 500), recul: zoom ? 0 : Math.min(750, dist * 0.2) };
-      retard = vol.duree * .62;
+      // Quand on entre dans une diapo par un mot de la précédente (ou qu'on en ressort), la caméra plonge tout droit, sans recul.
+      const plonge = d.dans === ancienne.id || ancienne.dans === d.id;
+      vol = { de, a, t0: performance.now(), duree: plonge ? 2700 : Math.min(2600, 1150 + dist * 0.22 + zoom * 500), recul: zoom || plonge ? 0 : Math.min(750, dist * 0.2) };
+      if (plonge) { vol.entre = d.dans === ancienne.id; vol.hote = vol.entre ? ancienne : d; vol.hote.el.classList.add("traverse"); vol.hote.el.style.opacity = vol.entre ? 1 : 0; }
+      retard = vol.duree * (plonge && vol.entre ? .33 : .62);
     }
     // Dans la vue d'ensemble, toutes les autres diapos sont montrées installées. Ailleurs, elles se rangent.
     for (const x of diapos) if (x !== d) {
@@ -1280,6 +1317,10 @@ if (!APERCU && parent !== window) {
   addEventListener("message", e => { if (e.origin === ENVELOPPE && e.source === parent && e.data?.type === "enveloppe") { dansEnveloppe = true; accordeJeu(); } });
   parent.postMessage({ type: "diaporama" }, ENVELOPPE); // l'enveloppe répond « enveloppe ». Toute autre page ne reçoit rien.
 }
+if (LIBRE) document.querySelectorAll(".f-porte").forEach(b => {
+  b.style.cursor = "pointer";
+  b.addEventListener("click", () => { if (diapos[courant].id === "fenetre") suivant(); });
+});
 document.querySelectorAll("a.jouer").forEach(lien => lien.addEventListener("click", e => {
   if (dansEnveloppe) { e.preventDefault(); parent.postMessage({ type: "jeu" }, ENVELOPPE); return; }
   if (!matchMedia("(pointer: fine)").matches || screen.availWidth < 900) return;

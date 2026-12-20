@@ -50,6 +50,8 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .slide::before { content: ""; position: absolute; inset: -8%; z-index: -1;
     background: radial-gradient(closest-side, rgba(10,13,27,.86), rgba(10,13,27,.6) 68%, rgba(10,13,27,0)); }
   .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s ease .1s; }
+  /* La diapo qu'on traverse pour entrer dans la suivante : le moteur règle lui-même son opacité pendant le trajet. */
+  .slide.traverse { visibility: visible; transition: none; }
   /* Vue d'ensemble : toutes les diapos flottent dans l'espace. */
   body.ensemble .slide:not(.active) { opacity: .8; visibility: visible; transition: opacity 1.2s ease .4s; }
   body.ensemble .slide:not(.active)::before { display: none; }
@@ -206,20 +208,16 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .piste { width: 100%; height: .45em; border-radius: 99em; background: rgba(236,235,228,.2); cursor: pointer; overflow: hidden; }
   .piste span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--k, 0)); }
   .temps { font-size: 1.1em; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-  .musique-mots { display: flex; flex-direction: column; gap: 1.3em; text-align: left; width: 40em; text-shadow: 0 0 .5em #0a0d1a; }
-  .musique-mots .mot { font-family: var(--titre); font-size: 2.15em; line-height: 1.12; white-space: nowrap; }
-  .musique-mots small { display: block; font-size: 1.2em; color: var(--muted); margin-top: .4em; }
-  .rythme { display: grid; grid-template-columns: auto 1fr auto; column-gap: 1.3em; row-gap: .7em; align-items: center; margin-top: .75em; font-size: 1.3em; }
-  .rythme > span:not(.points) { color: var(--muted); }
-  .rythme b { font-family: var(--titre); font-weight: 400; font-size: 1.35em; white-space: nowrap; }
-  .points { position: relative; display: flex; justify-content: space-between; align-items: center; height: 1em; }
+  .musique-mots { display: flex; flex-direction: column; gap: 1.7em; text-align: left; text-shadow: 0 0 .5em #0a0d1a; }
+  .musique-mots .mot { font-family: var(--titre); font-size: 2.7em; line-height: 1.12; white-space: nowrap; }
+  .musique-mots small { display: block; font-size: 1.5em; color: var(--muted); margin-top: .45em; }
+  .points { position: relative; display: flex; justify-content: space-between; align-items: center; height: 1em; margin-top: .9em; font-size: 1.5em; }
   .points::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgba(236,235,228,.28); }
   .points i { position: relative; width: .5em; height: .5em; border-radius: 50%; background: var(--ink); opacity: .4; }
   .points.vite i { background: var(--gold); }
-  .slide.joue .points.lent i { animation: clignote 6s ease-in-out infinite; animation-delay: calc(3.4s + var(--n) * 2s); }
   .slide.joue .points.vite i { animation: clignote 1.6s ease-in-out infinite; animation-delay: calc(3.4s + var(--n) * .1s); }
   @keyframes clignote { 0%, 30%, 100% { opacity: .4; transform: none; box-shadow: none; } 12% { opacity: 1; transform: scale(1.9); box-shadow: 0 0 .7em currentColor; } }
-  .points.lent i { color: var(--ink); } .points.vite i { color: var(--gold); }
+  .points.vite i { color: var(--gold); }
 
   /* ---------- L'escape game ---------- */
   .s-jeu .precision { font-size: 1.5em; color: var(--ink); }
@@ -246,9 +244,8 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
   body.portrait .musique { flex-direction: column; gap: 1.6em; }
   body.portrait .disque, body.portrait .lecteur { width: 13em; } body.portrait .disque { height: 13em; }
-  body.portrait .musique-mots { width: auto; max-width: 100%; gap: 1em; }
-  body.portrait .musique-mots .mot { font-size: 1.9em; white-space: normal; }
-  body.portrait .rythme { font-size: 1.1em; column-gap: .8em; }
+  body.portrait .musique-mots { max-width: 100%; gap: 1.2em; }
+  body.portrait .musique-mots .mot { font-size: 2.3em; white-space: normal; }
   body.portrait .jeu { flex-direction: column; gap: 2.2em; }
   body.portrait .jeu-mots { text-align: center; font-size: 2.5em; }
 
