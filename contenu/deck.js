@@ -1133,12 +1133,6 @@ function joue(d, retard) {
   };
   if (retard > 0) d.minuteur = setTimeout(depart, retard); else depart();
 }
-// Montre une diapo déjà installée, sans animation (vue d'ensemble).
-function fige(d, n) {
-  clearTimeout(d.minuteur);
-  d.el.classList.remove("joue"); d.el.classList.add("pose");
-  d.scene?.(1e6, n, 1e6);
-}
 function regleSuperpositions() {
   for (const [e, noms] of Object.entries(SUPERPOSITIONS))
     for (const nom of noms) PLANS[nom].cible = courant > iProcede || (courant === iProcede && niveauProcede >= +e) ? 1 : 0;
@@ -1161,7 +1155,6 @@ function va(index, n = 0, anime = true) {
     installe(d, d.pose);
     for (const id in MEDIAS) if (id !== d.id) MEDIAS[id]?.pause();
   }
-  document.body.classList.toggle("ensemble", !!d.vue);
   // Les diapos déjà passées restent complètes, celles à venir attendent.
   for (const x of diapos) montreEtapes(x, x.index < index ? x.max : x.index > index ? 0 : n, x.index !== index || change);
 
@@ -1191,11 +1184,10 @@ function va(index, n = 0, anime = true) {
       if (plonge) { vol.entre = d.dans === ancienne.id; vol.hote = vol.entre ? ancienne : d; vol.hote.el.classList.add("traverse"); vol.hote.el.style.opacity = vol.entre ? 1 : 0; }
       retard = vol.duree * (plonge && vol.entre ? .33 : .62);
     }
-    // Dans la vue d'ensemble, toutes les autres diapos sont montrées installées. Ailleurs, elles se rangent.
+    // Les autres diapos se rangent, une fois effacées.
     for (const x of diapos) if (x !== d) {
       clearTimeout(x.minuteur);
-      if (d.vue) fige(x, x.index < index ? x.max : 0);
-      else x.minuteur = setTimeout(() => { x.el.classList.remove("joue", "pose"); installe(x, x.pose); }, 1300);
+      x.minuteur = setTimeout(() => { x.el.classList.remove("joue", "pose"); installe(x, x.pose); }, 1300);
     }
     if (entre) joue(d, retard); else d.el.classList.remove("joue", "pose"); // avant « Entrer », la diapo attend
     // On ne passe tout seul qu'en avançant : en revenant en arrière, la diapo de passage reste à l'écran.

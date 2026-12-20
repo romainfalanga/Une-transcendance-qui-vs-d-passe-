@@ -52,9 +52,8 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s ease .1s; }
   /* La diapo qu'on traverse pour entrer dans la suivante : le moteur règle lui-même son opacité pendant le trajet. */
   .slide.traverse { visibility: visible; transition: none; }
-  /* Vue d'ensemble : toutes les diapos flottent dans l'espace. */
-  body.ensemble .slide:not(.active) { opacity: .8; visibility: visible; transition: opacity 1.2s ease .4s; }
-  body.ensemble .slide:not(.active)::before { display: none; }
+  /* Vue d'ensemble : les autres diapos restent masquées. Seul leur cadre est tracé sur le fond, avec les grilles :
+     les afficher toutes en même temps faisait saccader, voire planter, l'arrivée sur cette vue. */
   .slide[data-vue]::before { inset: 10% 6%; background: radial-gradient(closest-side, rgba(10,13,27,.92), rgba(10,13,27,.72) 60%, rgba(10,13,27,0)); }
 
   /* ---------- Textes ---------- */
@@ -96,7 +95,7 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .slide:is(.joue, .pose) [data-a="empile"] { animation-name: empile; animation-duration: 1.3s; animation-timing-function: cubic-bezier(.2, 1.2, .3, 1); }
   .slide:is(.joue, .pose) [data-lettres]:not(.clic) .l { animation: lettre .75s cubic-bezier(.2, .9, .3, 1.15) both;
     animation-delay: calc((var(--t, 0) + var(--i) * var(--pas, .03)) * 1s); }
-  /* Vue d'ensemble : les diapos sont montrées déjà installées. */
+  /* Sans mouvement (réglage du système) : la diapo est montrée déjà installée. */
   .slide.pose [data-a], .slide.pose .l { animation-delay: -99s !important; }
 
   @keyframes monte { from { opacity: 0; transform: translateY(.7em); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
