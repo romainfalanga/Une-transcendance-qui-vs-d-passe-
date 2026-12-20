@@ -10,7 +10,7 @@ Chaque chapitre a sa grille, chaque diapo est posée devant une grille, et la ca
   - **Navigation seule** (`https://diapo.whitecadae.fr/libre`) : chacun passe les diapos à son rythme (flèches du clavier, boutons du bas, balayage sur téléphone).
 - `/regie` : la page de celui qui présente. Elle demande le code de régie, puis montre en grand ce que voient les spectateurs
   (« Maintenant ») et ce qui arrive au prochain clic (« Ensuite »), les boutons Précédent et Suivant, la commande de la vidéo, de la musique « Galaxie Vivante » et du jeu,
-  les deux liens à partager et un chronomètre. Elle n'affiche pas de notes : celui qui présente s'appuie sur les diapos.
+  la liste de toutes les diapos et un chronomètre. Elle n'affiche ni notes ni liens : celui qui présente s'appuie sur les diapos.
 
 ## Le code de régie
 
@@ -80,7 +80,6 @@ Elle affiche deux cadres : le diaporama et, quand on clique sur « Jouer », le 
 Elle ne contient ni diapo, ni donnée. Elle répond à deux adresses, `/` (en direct) et `/libre` (navigation seule), et transmet le mode au diaporama.
 
 - Le diaporama reconnaît son enveloppe par un échange de messages (`ENVELOPPE` dans `contenu/deck.js`).
-- Les boutons « Copier le lien » de la régie donnent l'adresse de l'enveloppe (`ENVELOPPE` dans `public/regie.html`).
 - Côté jeu, une règle de sécurité autorise cette seule adresse à l'afficher dans un cadre : `frame-ancestors https://diapo.whitecadae.fr`,
   écrite dans `public/_headers` et dans `src/index.js` du dépôt du jeu.
 - Ouvert par son adresse Netlify, le diaporama se rend de lui-même dans l'enveloppe, dans le même mode (début de `public/index.html`).
@@ -92,8 +91,8 @@ Elle ne contient ni diapo, ni donnée. Elle répond à deux adresses, `/` (en di
 Pour remettre l'enveloppe en ligne après une modification, envoyer `enveloppe/worker.mjs` comme module du Worker `whitecadae-diapo`
 (tableau de bord Cloudflare, ou API `PUT /accounts/<compte>/workers/scripts/whitecadae-diapo`). Ce Worker n'a pas d'adresse `workers.dev`, seulement `diapo.whitecadae.fr`.
 
-Pour tout défaire : retirer le petit script du début de `public/index.html`, remettre `location.origin` à la place de `ENVELOPPE` dans `LIENS`,
-dans la régie (avec `/#libre` pour la navigation seule), supprimer le Worker `whitecadae-diapo` et son domaine, puis remettre `frame-ancestors 'none'` aux deux endroits du jeu.
+Pour tout défaire : retirer le petit script du début de `public/index.html`, supprimer le Worker `whitecadae-diapo` et son domaine,
+puis remettre `frame-ancestors 'none'` aux deux endroits du jeu.
 
 ## Tester en local
 
