@@ -142,7 +142,7 @@
   <div class="droite">
     <div class="titre"><h1 id="titre">…</h1><p id="etape"></p></div>
     <div class="carte" id="video-carte" hidden>
-      <header><h2>Vidéo</h2><span id="video-temps"></span></header>
+      <header><h2 id="video-nom">Vidéo</h2><span id="video-temps"></span></header>
       <div id="video-commandes">
         <button class="principal" id="video-lire">Lire la vidéo</button>
         <button id="video-debut">Revenir au début</button>
@@ -257,8 +257,9 @@ function affiche() {
   $("titre-maintenant").textContent = d.titre;
   $("titre-suite").textContent = !p ? "Fin de la présentation" : p.index === i ? d.textes[etape] : diapos[p.index].titre;
   $("fin").hidden = !!p;
-  $("video-carte").hidden = d.id !== "video";
-  $("video-lire").textContent = video.lecture ? "Mettre en pause" : "Lire la vidéo";
+  const media = MEDIAS[d.id];
+  $("video-carte").hidden = !media;
+  if (media) { $("video-nom").textContent = media.nom; $("video-lire").textContent = video.lecture ? "Mettre en pause" : media.lire; }
   $("jeu-carte").hidden = d.id !== "escape";
   $("jeu-bascule").textContent = jeu ? "Revenir au diaporama" : "Afficher le jeu à l'écran";
   $("jeu-etat").textContent = jeu ? "affiché chez les spectateurs" : "";
@@ -271,7 +272,7 @@ function va(index, n, anime = true) {
   const avant = i;
   i = Math.max(0, Math.min(diapos.length - 1, index));
   etape = Math.max(0, Math.min(diapos[i].max, n));
-  if (i !== avant) { video = { ...video, lecture: false }; jeu = false; scrollTo({ top: 0, behavior: "smooth" }); } // les aperçus de la nouvelle diapo se regardent depuis le haut
+  if (i !== avant) { video = { ...video, lecture: false }; jeu = false; $("video-temps").textContent = ""; scrollTo({ top: 0, behavior: "smooth" }); } // les aperçus de la nouvelle diapo se regardent depuis le haut
   affiche(); versApercu(anime); envoie();
 }
 function suivant() {
@@ -296,18 +297,22 @@ document.addEventListener("keydown", e => {
    En quittant la diapo, le jeu se referme. */
 $("jeu-bascule").addEventListener("click", () => { jeu = !jeu; affiche(); envoie(); });
 
-/* ---------- Vidéo ---------- */
+/* ---------- Vidéo et musique ----------
+   Sur la diapo de la vidéo et sur celle de « Galaxie Vivante », la régie lance et arrête la lecture chez les spectateurs en direct. */
+const MEDIAS = { video: { nom: "Vidéo", lire: "Lire la vidéo", element: "video" }, galaxie: { nom: "Musique", lire: "Lire la musique", element: "musique" } };
 $("video-lire").addEventListener("click", () => { video = { ...video, lecture: !video.lecture }; affiche(); versApercu(); envoie(); });
 $("video-debut").addEventListener("click", () => { video = { lecture: false, depuis: video.depuis + 1 }; affiche(); versApercu(); envoie(); });
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 function suitVideo() {
-  // L'aperçu joue la vidéo sans le son, en même temps que les spectateurs : il sert de repère.
-  const v = cadre.contentDocument?.getElementById("video");
-  if (!v || v.dataset.suivie) return;
-  v.dataset.suivie = "1";
-  v.addEventListener("timeupdate", () => { $("video-temps").textContent = `${mmss(v.currentTime)} / ${mmss(v.duration || 0)}`; });
-  // À la fin, on ne prévient pas le serveur : les spectateurs ont une seconde de retard et la vidéo serait coupée avant sa fin.
-  v.addEventListener("ended", () => { video = { ...video, lecture: false }; affiche(); });
+  // L'aperçu joue la vidéo ou la musique sans le son, en même temps que les spectateurs : il sert de repère.
+  for (const id in MEDIAS) {
+    const v = cadre.contentDocument?.getElementById(MEDIAS[id].element);
+    if (!v || v.dataset.suivie) continue;
+    v.dataset.suivie = "1";
+    v.addEventListener("timeupdate", () => { if (diapos[i].id === id) $("video-temps").textContent = `${mmss(v.currentTime)} / ${mmss(v.duration || 0)}`; });
+    // À la fin, on ne prévient pas le serveur : les spectateurs ont une seconde de retard et la fin serait coupée.
+    v.addEventListener("ended", () => { if (diapos[i].id === id) { video = { ...video, lecture: false }; affiche(); } });
+  }
 }
 
 /* ---------- Chronomètre ---------- */

@@ -9,7 +9,7 @@ Chaque chapitre a sa grille, chaque diapo est posée devant une grille, et la ca
   - **En direct** (`https://diapo.whitecadae.fr/`) : la page suit en temps réel ce que décide la régie.
   - **Navigation seule** (`https://diapo.whitecadae.fr/libre`) : chacun passe les diapos à son rythme (flèches du clavier, boutons du bas, balayage sur téléphone).
 - `/regie` : la page de celui qui présente. Elle demande le code de régie, puis montre en grand ce que voient les spectateurs
-  (« Maintenant ») et ce qui arrive au prochain clic (« Ensuite »), les boutons Précédent et Suivant, la commande de la vidéo et du jeu,
+  (« Maintenant ») et ce qui arrive au prochain clic (« Ensuite »), les boutons Précédent et Suivant, la commande de la vidéo, de la musique « Galaxie Vivante » et du jeu,
   les deux liens à partager et un chronomètre. Elle n'affiche pas de notes : celui qui présente s'appuie sur les diapos.
 
 ## Le code de régie

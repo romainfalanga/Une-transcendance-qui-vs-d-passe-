@@ -458,6 +458,27 @@ const VISUELS = {
   // 2. L'équation : je reprends ces paroles sur la même instrumentale et je réécris par-dessus.
   // 3. Je superpose les superpositions.
   // La ligne ondulée sous la pile, c'est l'instrumentale : elle ne change pas.
+  // Le disque du lecteur de « Galaxie Vivante » : un monde dans un monde dans un monde.
+  // Trois galaxies emboîtées, qui tournent chacune à son rythme, et des ondes qui partent du centre quand la musique joue.
+  disque() {
+    const alea = graine(57), f = v => v.toFixed(1);
+    // Une galaxie entre deux rayons : deux bras en spirale, des étoiles plus grosses par endroits, et de la poussière entre les bras.
+    const galaxie = (r0, r1, n, v, sens, couleur) => {
+      const fines = [], grosses = [], poussiere = [];
+      for (let b = 0; b < 2; b++) for (let i = 0; i < n; i++) {
+        const u = i / n, r = r0 + (r1 - r0) * u + (alea() - .5) * (r1 - r0) * .3, a = b * Math.PI + u * 3.3 + (alea() - .5) * .3;
+        (i % 5 === 0 ? grosses : fines).push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`);
+      }
+      for (let i = 0; i < n; i++) { const r = r0 + (r1 - r0) * alea(), a = alea() * 6.283; poussiere.push(`M${f(r * Math.cos(a))},${f(r * Math.sin(a))}h.01`); }
+      const points = (liste, taille, teinte, opacite) => `<path d="${liste.join("")}" fill="none" stroke="${teinte}" stroke-width="${taille}" stroke-linecap="round" stroke-opacity="${opacite}"/>`;
+      return `<g class="tourne" style="--v:${v}s${sens < 0 ? ";animation-direction:reverse" : ""}">` + points(poussiere, 1.1, ENCRE, .35) + points(fines, 1.7, couleur, .85) + points(grosses, 2.7, "#fff", .95) + `</g>` +
+        `<circle r="${r1 + 3.5}" fill="none" stroke="${OR}" stroke-opacity=".55" stroke-width="1.1"/>`;
+    };
+    return `<svg viewBox="-112 -112 224 224"><defs><radialGradient id="fond-disque"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".55"/><stop offset=".4" stop-color="#7fa6ff" stop-opacity=".16"/><stop offset="1" stop-color="#7fa6ff" stop-opacity=".03"/></radialGradient></defs>` +
+      `<circle r="108" fill="#0b0f22" fill-opacity=".78"/><circle r="108" fill="url(#fond-disque)"/>` +
+      [0, 1, 2].map(n => `<circle class="pouls" r="100" style="--n:${n}"/>`).join("") +
+      galaxie(73, 103, 110, 110, 1, "#cfe0ff") + galaxie(47, 65, 70, 70, -1, "#e9ecff") + galaxie(27, 39, 40, 40, 1, "#ffe2b0") + `</svg>`;
+  },
   equassons() {
     const alea = graine(17), f = v => v.toFixed(1);
     const cx = 240, yBase = 296, PAS = 24, A = 118, B = 72, PENTE = .45, PLAT = .55, bord = B * PLAT;
@@ -843,7 +864,9 @@ const POUSSIERE = (() => {
 /* ---------- Les diapos ---------- */
 const racine = document.documentElement, monde = document.getElementById("monde");
 const toile = document.getElementById("grilles"), ctx = toile.getContext("2d");
-const video = document.getElementById("video");
+const video = document.getElementById("video"), musique = document.getElementById("musique");
+// Ce que la régie lance et arrête, selon la diapo : la vidéo de la première, la musique de « Galaxie Vivante ».
+const MEDIAS = { video, galaxie: musique };
 const DEVANT = 250;   // distance entre une grille et les diapos posées devant elle
 const FOCALE = 1500;  // perspective, en unités de scène
 
@@ -1093,7 +1116,7 @@ function va(index, n = 0, anime = true) {
     ancienne.el.classList.remove("active");
     d.el.classList.add("active");
     installe(d, d.pose);
-    if (video && d.id !== "video") video.pause();
+    for (const id in MEDIAS) if (id !== d.id) MEDIAS[id]?.pause();
   }
   document.body.classList.toggle("ensemble", !!d.vue);
   // Les diapos déjà passées restent complètes, celles à venir attendent.
@@ -1144,21 +1167,46 @@ function va(index, n = 0, anime = true) {
 const suivant = () => (etape < diapos[courant].max ? va(courant, etape + 1) : courant < diapos.length - 1 && va(courant + 1, 0));
 const precedent = () => (etape > 0 ? va(courant, etape - 1) : courant > 0 && va(courant - 1, diapos[courant - 1].max));
 
-/* ---------- Vidéo ---------- */
+/* ---------- Vidéo et musique ---------- */
 let videoVoulue = { lecture: false, depuis: 0 }, entre = APERCU;
 let commandeVideo = function (v) {
-  if (!video || !v) return;
-  if (v.depuis !== videoVoulue.depuis) { try { video.currentTime = 0; } catch {} }
+  if (!v) return;
+  const m = MEDIAS[diapos[courant].id], retour = v.depuis !== videoVoulue.depuis;
   videoVoulue = { lecture: !!v.lecture, depuis: v.depuis | 0 };
-  if (videoVoulue.lecture && diapos[courant].id === "video") {
-    if (video.ended) video.currentTime = 0;
-    if (entre) video.play().catch(() => {});
-  } else video.pause();
+  if (!m) return;
+  if (retour) { try { m.currentTime = 0; } catch {} }
+  if (videoVoulue.lecture) {
+    if (m.ended) m.currentTime = 0;
+    if (entre) m.play().catch(() => {});
+  } else m.pause();
 };
 if (video) {
   if (APERCU) video.muted = true; else video.controls = true;
 }
-// Dans l'aperçu « Ensuite », la vidéo ne joue jamais.
+// Le lecteur de la musique : chacun peut l'écouter d'un clic, et la régie la lance pour tout le monde.
+if (musique) {
+  if (APERCU) musique.muted = true;
+  const lecteur = musique.closest(".lecteur"), bouton = lecteur.querySelector(".lire"), piste = lecteur.querySelector(".piste"), temps = lecteur.querySelector(".temps");
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const maj = () => {
+    const duree = musique.duration || 189, lit = !musique.paused && !musique.ended && (APERCU || !musique.muted);
+    piste.style.setProperty("--k", borne(musique.currentTime / duree).toFixed(4));
+    temps.textContent = `${mmss(musique.currentTime)} / ${mmss(duree)}`;
+    lecteur.classList.toggle("lecture", lit);
+    bouton.setAttribute("aria-label", lit ? "Mettre la musique en pause" : "Lire la musique");
+  };
+  for (const nom of ["play", "playing", "pause", "ended", "timeupdate", "loadedmetadata", "seeked", "volumechange"]) musique.addEventListener(nom, maj);
+  bouton.addEventListener("click", () => {
+    if (!musique.paused) return musique.pause();
+    if (musique.ended) musique.currentTime = 0;
+    musique.play().catch(() => {});
+  });
+  piste.addEventListener("click", e => {
+    const r = piste.getBoundingClientRect();
+    if (musique.duration && r.width) musique.currentTime = borne((e.clientX - r.left) / r.width) * musique.duration;
+  });
+}
+// Dans l'aperçu « Ensuite », rien ne joue.
 if (FIGE) commandeVideo = () => {};
 
 /* ---------- Entrée ---------- */
@@ -1170,12 +1218,15 @@ function entrer() {
   accordeJeu(); // si la régie affiche déjà le jeu, il s'ouvre maintenant
   if (LIBRE && nav) nav.hidden = false;
   joue(diapos[courant], 250); // la diapo en cours se met en scène quand le rideau se lève
-  if (!video) return;
-  if (videoVoulue.lecture && diapos[courant].id === "video") video.play().catch(() => {});
-  else {
-    // Un premier départ silencieux, pour que le navigateur accepte ensuite de lancer la vidéo avec le son.
-    video.muted = true;
-    video.play().then(() => { video.pause(); video.currentTime = 0; video.muted = false; }).catch(() => { video.muted = false; });
+  for (const id in MEDIAS) {
+    const m = MEDIAS[id];
+    if (!m) continue;
+    if (videoVoulue.lecture && diapos[courant].id === id) m.play().catch(() => {});
+    else {
+      // Un premier départ silencieux, pour que le navigateur accepte ensuite de lancer la vidéo ou la musique avec le son.
+      m.muted = true;
+      m.play().then(() => { m.pause(); m.currentTime = 0; m.muted = false; }).catch(() => { m.muted = false; });
+    }
   }
 }
 boutonEntrer?.addEventListener("click", entrer);

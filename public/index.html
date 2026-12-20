@@ -166,13 +166,7 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   .superposer span { display: block; }
   .superposer span + span { position: absolute; inset: 0; z-index: -1; }
 
-  /* ---------- Un langage de l'univers ---------- */
-  .s-langage .cercles { position: absolute; left: 50%; top: 50%; width: 12em; height: 12em; margin: -6em 0 0 -6em; z-index: -1; overflow: visible; }
-  .s-langage .cercles circle { fill: none; stroke: var(--gold); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; opacity: 0; }
-  .s-langage.joue .cercles circle { animation: onde 7s linear infinite; animation-delay: calc(var(--n) * 1.4s); }
   .grand { font-family: var(--titre); font-size: 6.4em; line-height: 1.04; color: var(--gold); }
-  .equation { margin-top: 1.1em; display: flex; align-items: center; justify-content: center; gap: .6em; font-family: var(--titre); font-size: 2.3em; }
-  .equation b { font-weight: 400; color: var(--gold); }
 
   /* ---------- Deux rapports à ce langage ---------- */
   .duel { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 2.4em; row-gap: 1.15em; align-items: center; justify-items: center; width: 66em; max-width: 100%; }
@@ -186,6 +180,40 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
 
   /* ---------- Les signes : des chiffres qui se déplacent tout seuls ---------- */
   .vis .jeton text { fill: inherit; }
+
+  /* ---------- Galaxie Vivante : le lecteur et ses mots-clés ---------- */
+  .musique { display: flex; align-items: center; justify-content: center; gap: 3.6em; }
+  .lecteur { display: flex; flex-direction: column; align-items: center; gap: .9em; width: 19em; flex: none; }
+  .disque { position: relative; width: 19em; height: 19em; }
+  .disque .vis { width: 100%; }
+  .disque .pouls { fill: none; stroke: var(--gold); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .lecteur.lecture .pouls { animation: pouls 2.7s ease-out infinite; animation-delay: calc(var(--n) * .9s); }
+  .lecteur.lecture .disque { filter: drop-shadow(0 0 1.6em rgba(217,181,106,.4)); }
+  .disque { transition: filter .8s ease; }
+  @keyframes pouls { from { transform: scale(.25); opacity: .85; } to { transform: scale(1.18); opacity: 0; } }
+  .lire { position: absolute; left: 50%; top: 50%; width: 4.4em; height: 4.4em; margin: -2.2em 0 0 -2.2em; padding: 0; border: 0; border-radius: 50%; background: var(--gold); color: #0c0f1d;
+    font: inherit; cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 1.6em rgba(217,181,106,.5); }
+  .lire:hover, .lire:focus-visible { background: #f0d08a; outline: none; }
+  .lire svg { width: 2em; height: 2em; fill: currentColor; }
+  .lire .pause, .lecteur.lecture .lire .lit { display: none; }
+  .lecteur.lecture .lire .pause { display: block; }
+  .piste { width: 100%; height: .45em; border-radius: 99em; background: rgba(236,235,228,.2); cursor: pointer; overflow: hidden; }
+  .piste span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--k, 0)); }
+  .temps { font-size: 1.1em; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+  .musique-mots { display: flex; flex-direction: column; gap: 1.3em; text-align: left; width: 40em; text-shadow: 0 0 .5em #0a0d1a; }
+  .musique-mots .mot { font-family: var(--titre); font-size: 2.15em; line-height: 1.12; white-space: nowrap; }
+  .musique-mots small { display: block; font-size: 1.2em; color: var(--muted); margin-top: .4em; }
+  .rythme { display: grid; grid-template-columns: auto 1fr auto; column-gap: 1.3em; row-gap: .7em; align-items: center; margin-top: .75em; font-size: 1.3em; }
+  .rythme > span:not(.points) { color: var(--muted); }
+  .rythme b { font-family: var(--titre); font-weight: 400; font-size: 1.35em; white-space: nowrap; }
+  .points { position: relative; display: flex; justify-content: space-between; align-items: center; height: 1em; }
+  .points::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgba(236,235,228,.28); }
+  .points i { position: relative; width: .5em; height: .5em; border-radius: 50%; background: var(--ink); opacity: .4; }
+  .points.vite i { background: var(--gold); }
+  .slide.joue .points.lent i { animation: clignote 6s ease-in-out infinite; animation-delay: calc(3.4s + var(--n) * 2s); }
+  .slide.joue .points.vite i { animation: clignote 1.6s ease-in-out infinite; animation-delay: calc(3.4s + var(--n) * .1s); }
+  @keyframes clignote { 0%, 30%, 100% { opacity: .4; transform: none; box-shadow: none; } 12% { opacity: 1; transform: scale(1.9); box-shadow: 0 0 .7em currentColor; } }
+  .points.lent i { color: var(--ink); } .points.vite i { color: var(--gold); }
 
   /* ---------- L'escape game ---------- */
   .s-jeu .precision { font-size: 1.5em; color: var(--ink); }
@@ -207,7 +235,12 @@ if (top === window && location.hostname === "une-transcendance-qui-vous-depasse.
   body.portrait .duel h3 { font-size: 1.5em; }
   body.portrait .duel .quoi { font-size: 1.5em; white-space: normal; }
   body.portrait .duel .issue { font-size: 1.7em; }
-  body.portrait .equation, body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
+  body.portrait .duo-mots { font-size: 1.8em; flex-wrap: wrap; }
+  body.portrait .musique { flex-direction: column; gap: 1.6em; }
+  body.portrait .disque, body.portrait .lecteur { width: 13em; } body.portrait .disque { height: 13em; }
+  body.portrait .musique-mots { width: auto; max-width: 100%; gap: 1em; }
+  body.portrait .musique-mots .mot { font-size: 1.9em; white-space: normal; }
+  body.portrait .rythme { font-size: 1.1em; column-gap: .8em; }
   body.portrait .jeu { flex-direction: column; gap: 2.2em; }
   body.portrait .jeu-mots { text-align: center; font-size: 2.5em; }
 
