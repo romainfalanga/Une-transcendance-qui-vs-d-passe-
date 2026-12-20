@@ -189,43 +189,40 @@ const SIGNES = {
       fixe: mot(500, 44, .5, 34, "Le Messie") + sous(500, 312, 4.7, "peut-être", "middle", 24) };
   })(),
 
-  // Les zéros s'enlèvent ou s'ajoutent. 30 20 10 20 : sans leurs zéros, 10 et 20 donnent 12. Sans son zéro, le 20 du milieu donne 2.
-  // Il reste 30 et 12, le 30 décembre, et un 2 en plus.
+  // Les zéros s'enlèvent ou s'ajoutent. Le code 30 20 10 20 se dédouble, et les deux lectures restent côte à côte.
+  // À gauche : sans leurs zéros, 10 et 20 donnent 12 ; sans son zéro, le 20 du milieu donne 2. Il reste 30 et 12, le 30 décembre, et un 2 en plus.
+  // À droite : sans aucun zéro, 3, 2, 1, 2. 3 + 2 + 1 = 6, et il reste 2. Dans l'ordre, avec leurs zéros : 02 / 06.
   zeros: (() => {
-    const y1 = 95, y2 = 290;
-    return { h: 430, taille: 96, fin: 8.6, ondes: [[3.4, 680, y1], [6.5, 380, y2], [6.7, 700, y2]],
+    const y1 = 92, y2 = 268, G = { e: 1.4, or: 1 }, D = { e: 1 }; // D : les chiffres de la copie, qui naissent du premier code
+    const centre = [348, 382, 438, 472, 528, 562, 618, 652], gauche = centre.map(x => x - 255), droite = centre.map(x => x + 255);
+    const g = (k, txt, ...pas) => jeton(txt, centre[k], y1, [apparait(.3 + k * .04), [1.4, 2.2, { x: gauche[k] }], ...pas]);
+    const d = (k, txt, ...pas) => jeton(txt, centre[k], y1, [[1.4, 2.2, { x: droite[k], o: 1 }], ...pas], D);
+    return { h: 470, taille: 60, fin: 11.6, ondes: [[5, 235, y2], [5.1, 500, y2], [7.7, 720, y1], [9.5, 765, y2]],
       jetons: [
-        jeton("3", 203, y1, [apparait(.3), [5.2, 6.2, { x: 279, y: y2, or: 1 }, 30]]), jeton("0", 257, y1, [apparait(.3), [5.2, 6.2, { x: 333, y: y2, or: 1 }, 30]]),
-        jeton("2", 383, y1, [apparait(.5), [5.4, 6.4, { x: 700, y: y2 }, 50]]), jeton("0", 437, y1, [apparait(.5), chute(3.9, y1)]),
-        jeton("1", 563, y1, [apparait(.7), [2.7, 3.4, { x: 653 }], [5.3, 6.3, { x: 427, y: y2, or: 1 }, -30]]), jeton("0", 617, y1, [apparait(.7), chute(2, y1)]),
-        jeton("2", 743, y1, [apparait(.9), [2.7, 3.4, { x: 707 }], [5.3, 6.3, { x: 481, y: y2, or: 1 }, -30]]), jeton("0", 797, y1, [apparait(.9), chute(2.1, y1)]),
-        jeton("/", 380, y2, [apparait(6.2, .4)], { or: 1 }),
-        ...filigrane(CODE, y1, 5.8),
-      ],
-      fixe: anneau(700, y2, 62, 6.7) + mot(380, 378, 7, 40, "30 décembre", "or") + sous(380, 410, 7.2, "ma date de naissance") + mot(700, 398, 7.4, 34, "il reste un 2") };
-  })(),
-
-  // Le même code, une deuxième fois. Sans aucun zéro : 3, 2, 1, 2. 3 + 2 + 1 = 6, et il reste 2. Dans l'ordre, avec leurs zéros : 02 / 06.
-  second: (() => {
-    const y1 = 90, y2 = 285;
-    return { h: 475, taille: 90, fin: 11.6, ondes: [[5.4, 420, y1], [7.9, 500, y2]],
-      jetons: [
-        jeton("3", 205, y1, [apparait(.3), [2.9, 3.6, { x: 300 }], [4.4, 5.1, { x: 420, o: 0, e: .5 }]]), jeton("0", 255, y1, [apparait(.3), chute(1.8, y1)]),
-        jeton("2", 385, y1, [apparait(.5), [2.9, 3.6, { x: 420 }], [4.4, 5.1, { o: 0, e: .5 }]]), jeton("0", 435, y1, [apparait(.5), chute(1.9, y1)]),
-        jeton("1", 565, y1, [apparait(.7), [2.9, 3.6, { x: 540 }], [4.4, 5.1, { x: 420, o: 0, e: .5 }]]), jeton("0", 615, y1, [apparait(.7), chute(2, y1)]),
-        jeton("2", 745, y1, [apparait(.9), [2.9, 3.6, { x: 760 }], [6, 7, { x: 445, y: y2, or: 1 }, 60]]), jeton("0", 795, y1, [apparait(.9), chute(2.1, y1)]),
-        jeton("+", 360, y1, [apparait(3.5, .4), [4.4, 4.9, { x: 420, o: 0 }]], { taille: 60 }), jeton("+", 480, y1, [apparait(3.6, .4), [4.4, 4.9, { x: 420, o: 0 }]], { taille: 60 }),
-        jeton("6", 420, y1, [apparait(4.9, .6), [6, 7, { x: 609, y: y2, or: 1 }, -60]]),
-        jeton("reste", 760, y1 + 62, [apparait(5.3, .4), [6, 6.4, { o: 0 }]], { taille: 24, gris: 1 }),
+        // À gauche : la première lecture.
+        g(0, "3", [4.2, 5, { x: 144, y: y2, ...G }, 30]), g(1, "0", [4.2, 5, { x: 191, y: y2, ...G }, 30]),
+        g(2, "2", [4.3, 5.1, { x: 500, y: y2, e: 1.4 }, 45]), g(3, "0", chute(3.6, y1)),
+        g(4, "1", [3.1, 3.6, { x: 320 }], [4.2, 5, { x: 279, y: y2, ...G }, -25]), g(5, "0", chute(2.6, y1)),
+        g(6, "2", [3.1, 3.6, { x: 354 }], [4.2, 5, { x: 326, y: y2, ...G }, -25]), g(7, "0", chute(2.7, y1)),
+        jeton("/", 235, y2, [[4.9, 5.3, { o: 1, e: 1.4 }]], { or: 1 }),
+        // À droite : la deuxième lecture.
+        d(0, "3", [6.1, 6.7, { x: 660 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(1, "0", chute(5.4, y1)),
+        d(2, "2", [6.1, 6.7, { x: 720 }], [7.1, 7.7, { o: 0, e: .5 }]), d(3, "0", chute(5.5, y1)),
+        d(4, "1", [6.1, 6.7, { x: 780 }], [7.1, 7.7, { x: 720, o: 0, e: .5 }]), d(5, "0", chute(5.6, y1)),
+        d(6, "2", [6.1, 6.7, { x: 880 }], [8.1, 9, { x: 721, y: y2, ...G }, 45]), d(7, "0", chute(5.7, y1)),
+        jeton("+", 690, y1, [apparait(6.6, .3), [7.1, 7.5, { x: 720, o: 0 }]], { taille: 40 }), jeton("+", 750, y1, [apparait(6.7, .3), [7.1, 7.5, { x: 720, o: 0 }]], { taille: 40 }),
+        jeton("6", 720, y1, [apparait(7.4, .5), [8.1, 9, { x: 856, y: y2, ...G }, -45]]),
+        jeton("reste", 880, y1 + 46, [apparait(7.6, .4), [8.1, 8.5, { o: 0 }]], { taille: 22, gris: 1 }),
         // Les zéros reviennent.
-        jeton("0", 391, y2 + 110, [[7, 7.6, { y: y2, o: 1, e: 1 }]], { or: 1 }), jeton("0", 555, y2 + 110, [[7.1, 7.7, { y: y2, o: 1, e: 1 }]], { or: 1 }),
-        jeton("/", 500, y2, [apparait(7.6, .4)], { or: 1 }),
-        ...filigrane(CODE, y1, 6.4),
+        jeton("0", 674, y2 + 100, [[8.9, 9.4, { y: y2, o: 1, e: 1.4 }]], { or: 1 }), jeton("0", 809, y2 + 100, [[9, 9.5, { y: y2, o: 1, e: 1.4 }]], { or: 1 }),
+        jeton("/", 765, y2, [[9.3, 9.7, { o: 1, e: 1.4 }]], { or: 1 }),
+        ...filigrane([["30", 110], ["20", 200], ["10", 290], ["20", 380]], y1, 4.6), ...filigrane([["30", 620], ["20", 710], ["10", 800], ["20", 890]], y1, 8.6),
       ],
-      fixe: mot(500, 378, 8.2, 44, "2 juin", "or") + sous(500, 410, 8.4, "la date de naissance de Lola") +
-            mot(160, 302, 9.4, 52, "30/12") + sous(160, 338, 9.5, "ma date de naissance") +
-            anneau(840, y2, 50, 9.8) + mot(840, 304, 9.9, 56, "2", "or") + sous(840, 372, 10, "il reste un 2") +
-            mot(500, 458, 10.6, 36, "Le 2 de « à deux sur le trône de fer »", "or") };
+      fixe: sous(245, 32, 2.2, "une première fois") + sous(755, 32, 2.4, "une deuxième fois") +
+            anneau(500, y2, 46, 5.1) + sous(500, y2 + 84, 5.5, "il reste un 2") +
+            mot(235, y2 + 86, 5.3, 32, "30 décembre", "or") + sous(235, y2 + 115, 5.4, "ma date de naissance") +
+            mot(765, y2 + 86, 9.7, 32, "2 juin", "or") + sous(765, y2 + 115, 9.8, "la date de naissance de Lola") +
+            mot(500, 452, 10.3, 36, "Le 2 de « à deux sur le trône de fer »", "or") };
   })(),
 
   // Le miroir. À gauche, 30 20 10 20 donne 30/12 et il reste un 2. À droite, 5 20 10 20 : sans zéro, 5, 2, 1, 2.
@@ -314,7 +311,7 @@ const VISUELS = {
       mot(500, 458, 6.4, 42, "Un double lien", "or") + `</svg>`;
   },
   heure: () => dessineSigne(SIGNES.heure), trente: () => dessineSigne(SIGNES.trente), deux: () => dessineSigne(SIGNES.deux),
-  zeros: () => dessineSigne(SIGNES.zeros), second: () => dessineSigne(SIGNES.second), miroir: () => dessineSigne(SIGNES.miroir),
+  zeros: () => dessineSigne(SIGNES.zeros), miroir: () => dessineSigne(SIGNES.miroir),
   // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
   anticontrole() {
     const X = [175, 500, 825], y = 88, R = 60;
