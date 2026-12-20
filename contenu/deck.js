@@ -161,13 +161,24 @@ const SIGNES = {
   })(),
 
   // « 30 vins divins » s'entend « trente, vingt, dix, vingt ». Sans leurs zéros, 10 et 20 donnent 12.
-  // On lit alors deux dates : le 30 décembre et le 20 décembre.
+  // On lit alors deux dates : le 30 décembre et le 20 décembre. Puis les deux dates se rejoignent au milieu
+  // et fusionnent : le 25 décembre, la naissance du Christ.
   trente: (() => {
-    const y1 = 185, y2 = 338, G = { taille: 24, gris: 1 };
+    const y1 = 185, y2 = 338, y3 = 130, G = { taille: 24, gris: 1 };
     const legende = (txt, x, t) => jeton(txt, x, y1 + 62, [apparait(t), [4, 4.5, { o: 0 }]], G);
-    return { h: 470, taille: 96, fin: 9.6, ondes: [[5.6, 680, y1], [7.7, 290, y2], [7.8, 710, y2]],
+    // Fusion : chaque date se double, et sa copie monte vers le milieu. Les deux copies se superposent exactement,
+    // les deux 12 n'en font plus qu'un, le 2 du 20 reste et les deux zéros fondent en un 5.
+    const F = { e: 1, or: 1 }, depart = 9, vol = [depart + .2, depart + 1.3], fond = [depart + 1.4, depart + 1.9];
+    const copie = (txt, x, dx, arc, fin = []) => jeton(txt, x, y2, [[depart, depart + .2, { o: 1 }], [vol[0], vol[1], { x: x + dx, y: y3 }, arc], ...fin], F);
+    const efface = [[fond[0], fond[1], { o: 0, e: 1.25 }]];
+    const fusion = [
+      copie("3", 189, 210, 50, efface), copie("0", 243, 210, 50, efface), copie("/", 290, 210, 50, efface), copie("1", 337, 210, 50, efface), copie("2", 391, 210, 50, efface),
+      copie("2", 609, -210, 50), copie("0", 663, -210, 50, efface), copie("/", 710, -210, 50), copie("1", 757, -210, 50), copie("2", 811, -210, 50),
+      jeton("5", 453, y3, [[fond[0] + .1, fond[1] + .1, { o: 1, e: 1 }]], { or: 1 }),
+    ];
+    return { h: 470, taille: 96, fin: fond[1] + 1.6, ondes: [[5.6, 680, y1], [7.7, 290, y2], [7.8, 710, y2], [fond[0] + .1, 500, y3]],
       jetons: [
-        jeton("« 30 vins divins »", 500, 62, [[.2, .9, { o: 1, e: 1 }], [3.8, 4.4, { o: .4 }]], { taille: 58 }),
+        jeton("« 30 vins divins »", 500, 62, [[.2, .9, { o: 1, e: 1 }], [3.8, 4.4, { o: .4 }], [depart, depart + .6, { o: 0, y: 30 }]], { taille: 58 }),
         jeton("3", 203, y1, [apparait(1.4), [6, 6.9, { x: 189, y: y2, or: 1 }, 40]]), jeton("0", 257, y1, [apparait(1.4), [6, 6.9, { x: 243, y: y2, or: 1 }, 40]]), legende("trente", 230, 1.5),
         jeton("2", 383, y1, [apparait(1.8), [6.2, 7.1, { x: 609, y: y2, or: 1 }, 40]]), jeton("0", 437, y1, [apparait(1.8), [6.2, 7.1, { x: 663, y: y2, or: 1 }, 40]]), legende("vingt", 410, 1.9),
         jeton("1", 563, y1, [apparait(2.2), [4.9, 5.6, { x: 653 }], [6.6, 7.5, { x: 337, y: y2, or: 1 }, -30]]), jeton("0", 617, y1, [apparait(2.2), chute(4.3, y1)]), legende("dix", 590, 2.3),
@@ -175,10 +186,12 @@ const SIGNES = {
         // Le 12 sert deux fois.
         jeton("1", 653, y1, [[6.6, 7.5, { x: 757, y: y2, o: 1, or: 1 }, 30]], { e: 1 }), jeton("2", 707, y1, [[6.6, 7.5, { x: 811, y: y2, o: 1, or: 1 }, 30]], { e: 1 }),
         jeton("/", 290, y2, [apparait(7.4, .4)], { or: 1 }), jeton("/", 710, y2, [apparait(7.5, .4)], { or: 1 }),
-        ...filigrane(CODE, y1, 6.6),
+        ...filigrane(CODE, y1, 6.6).map(j => ({ ...j, pas: [...j.pas, [depart, depart + .6, { o: 0 }]] })),
+        ...fusion,
       ],
       fixe: mot(290, 428, 8, 40, "30 décembre", "or") + sous(290, 460, 8.2, "ma date de naissance") +
-            mot(710, 428, 8.4, 40, "20 décembre", "or") + sous(710, 460, 8.6, "le jour de cette présentation") };
+            mot(710, 428, 8.4, 40, "20 décembre", "or") + sous(710, 460, 8.6, "le jour de cette présentation") +
+            mot(500, y3 + 82, fond[1] + .2, 40, "25 décembre", "or") + sous(500, y3 + 114, fond[1] + .4, "la naissance du Christ") };
   })(),
 
   // « À deux sur le trône de fer » : un seul cercle, qui devient deux.
