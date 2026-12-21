@@ -92,11 +92,26 @@ function sceneCourbe(el, nom) {
 // Le schéma commun au biais de l'anti-contrôle et à ma pensée : une chaîne de points reliés par une ligne.
 // L'info part du premier point et passe d'un point au suivant. À force de répéter le trajet, il devient instinctif.
 const CHAINES = {
-  // La porte-au-nez : 1 l'information, 2 le mécanisme, 3 la prise de conscience.
-  portenez: { y: 132, X: [170, 500, 830], C: [ENCRE, ROSE, OR] },
+  // Les deux exemples du biais de l'anti-contrôle, l'un sous l'autre : 1 l'information, 2 le mécanisme, 3 la prise de conscience.
+  // En haut la porte-au-nez, en dessous le syndrome du sauveur.
+  porteAuNez: { y: 248, X: [190, 500, 810], C: [ENCRE, ROSE, OR] },
+  sauveur: { y: 352, X: [190, 500, 810], C: [ENCRE, ROSE, OR] },
   // Ma pensée : 1 l'information, puis mes grilles de lecture, l'une derrière l'autre.
   pensee: { y: 132, X: [84, 250, 416, 582, 748, 914], C: [ENCRE, BLEU, ROSE, VERT, VIOLET, OR] },
 };
+// Les deux exemples du biais de l'anti-contrôle, l'un après l'autre. depart : le point 1 apparaît ; trois : le point 3,
+// à la prise de conscience. Ensuite le trajet 1 → 2 → 3 se répète de plus en plus vite, jusqu'à « acquis ».
+const ACCELERE = [[0, .8], [.95, .58], [1.6, .4], [2.07, .26], [2.39, .17], [2.6, .11], [2.75, .07]];
+const exemple = (chaine, depart, textes) => {
+  const trois = depart + 2.7, s0 = trois + .6;
+  return { chaine, depart, trois, textes, acquis: s0 + 2.9,
+    passes: [[depart + 1.6, .7, 1], ...ACCELERE.map(([d, duree]) => [s0 + d, duree, 2])] };
+};
+const EXEMPLES = [
+  exemple("porteAuNez", 4, [["un prix en réduction"], ["la porte-au-nez"], ["rejet de tout ce qui a", "un prix en réduction"]]),
+];
+EXEMPLES.push(exemple("sauveur", EXEMPLES[0].acquis + .1,
+  [["quelqu'un a besoin d'aide"], ["le syndrome du sauveur"], ["plus envie d'aider qui que ce soit,", "ni de se faire utiliser"]]));
 // Le lien entre le point k et le suivant : un trait qui se trace au moment t, et par-dessus un trait doré que la scène allume.
 function lienChaine({ X, y }, k, t, marge, couleur = ENCRE, opacite = .4) {
   const x1 = X[k] + marge, x2 = X[k + 1] - marge;
@@ -161,45 +176,47 @@ const SIGNES = {
   })(),
 
   // « 30 vins divins » s'entend « trente, vingt, dix, vingt ». Sans leurs zéros, 10 et 20 donnent 12.
-  // On lit alors deux dates : le 30 décembre et le 20 décembre. Puis l'autre phrase, « À deux sur le trône de fer » :
-  // deux personnes, deux dates. Le 20 décembre, c'est la naissance d'une autre personne, et peut-être aujourd'hui.
-  // Les deux dates se rejoignent au milieu et fusionnent : le 25 décembre, la naissance du Christ.
-  // Pour finir, en bas à droite : aujourd'hui, c'est peut-être le jour où cette personne le découvre.
+  // On lit alors deux dates : le 30 décembre et le 20 décembre. Le 12 sert deux fois.
+  // Puis le même code, mais avec un 5 au début : 5, 20, 10, 20. 5 + 20 = 25, et 10 et 20 donnent encore 12 : le 25 décembre.
+  // Pour finir, l'arbre : un trait part du 25 décembre et se divise en deux, une branche monte au 30, l'autre descend au 20.
+  // Tout ce qu'on voit revient au 25 décembre, la naissance du Christ.
   trente: (() => {
-    const y1 = 190, y2 = 390, y3 = 195, G = { taille: 24, gris: 1 };
-    const legende = (txt, x, t) => jeton(txt, x, y1 + 62, [apparait(t), [4, 4.5, { o: 0 }]], G);
-    const phrase = 9, deux = 10, aujourdhui = 10.8;
-    // Fusion : chaque date se double, et sa copie monte vers le milieu. Les deux copies se superposent exactement,
-    // les deux 12 n'en font plus qu'un, le 2 du 20 reste et les deux zéros fondent en un 5.
-    const F = { e: 1, or: 1 }, depart = 11.6, vol = [depart + .2, depart + 1.3], fond = [depart + 1.4, depart + 1.9];
-    const copie = (txt, x, dx, arc, fin = []) => jeton(txt, x, y2, [[depart, depart + .2, { o: 1 }], [vol[0], vol[1], { x: x + dx, y: y3 }, arc], ...fin], F);
-    const efface = [[fond[0], fond[1], { o: 0, e: 1.25 }]];
-    const fusion = [
-      copie("3", 189, 210, 50, efface), copie("0", 243, 210, 50, efface), copie("/", 290, 210, 50, efface), copie("1", 337, 210, 50, efface), copie("2", 391, 210, 50, efface),
-      copie("2", 609, -210, 50), copie("0", 663, -210, 50, efface), copie("/", 710, -210, 50), copie("1", 757, -210, 50), copie("2", 811, -210, 50),
-      jeton("5", 453, y3, [[fond[0] + .1, fond[1] + .1, { o: 1, e: 1 }]], { or: 1 }),
-    ];
-    return { h: 590, taille: 96, fin: fond[1] + 1.6,
-      ondes: [[5.6, 680, y1], [7.7, 290, y2], [7.8, 710, y2], [deux + .1, 290, y2], [deux + .1, 710, y2], [fond[0] + .1, 500, y3]],
+    const y1 = 150, E = { e: 1.3, or: 1 }, G = { taille: 20, gris: 1 };
+    // Les trois dates, chacune avec ses cinq places (deux chiffres, la barre, deux chiffres).
+    const date = (cx, y) => ({ y, x: [cx - 88, cx - 41, cx, cx + 41, cx + 88] });
+    const D30 = date(250, 300), D20 = date(250, 470), D25 = date(750, 385);
+    const vers = (D, k) => ({ x: D.x[k], y: D.y, ...E });
+    const legende = (txt, x, t, fin) => jeton(txt, x, y1 + 52, [apparait(t), [fin, fin + .5, { o: 0 }]], G);
+    const barre = (D, t) => jeton("/", D.x[2], D.y, [[t, t + .4, { o: 1, e: 1.3 }]], { or: 1 });
+    const P2 = 8.4, ARBRE = 15;
+    return { h: 560, taille: 64, fin: ARBRE + 2.6,
+      ondes: [[5.1, 350, y1], [7.2, 250, D30.y], [7.3, 250, D20.y], [11.6, 700, y1], [12.4, 850, y1], [14.1, 750, D25.y],
+              [ARBRE + 1.1, 250, D30.y], [ARBRE + 1.15, 250, D20.y]],
       jetons: [
-        jeton("« 30 vins divins »", 500, 50, [[.2, .9, { o: 1, e: 1 }], [3.8, 4.4, { o: .4 }], [phrase, phrase + .5, { o: 0, y: 20 }]], { taille: 58 }),
-        jeton("« À deux sur le trône de fer »", 500, 50, [apparait(phrase + .3, .6)], { taille: 52 }),
-        jeton("3", 203, y1, [apparait(1.4), [6, 6.9, { x: 189, y: y2, or: 1 }, 40]]), jeton("0", 257, y1, [apparait(1.4), [6, 6.9, { x: 243, y: y2, or: 1 }, 40]]), legende("trente", 230, 1.5),
-        jeton("2", 383, y1, [apparait(1.8), [6.2, 7.1, { x: 609, y: y2, or: 1 }, 40]]), jeton("0", 437, y1, [apparait(1.8), [6.2, 7.1, { x: 663, y: y2, or: 1 }, 40]]), legende("vingt", 410, 1.9),
-        jeton("1", 563, y1, [apparait(2.2), [4.9, 5.6, { x: 653 }], [6.6, 7.5, { x: 337, y: y2, or: 1 }, -30]]), jeton("0", 617, y1, [apparait(2.2), chute(4.3, y1)]), legende("dix", 590, 2.3),
-        jeton("2", 743, y1, [apparait(2.6), [4.9, 5.6, { x: 707 }], [6.6, 7.5, { x: 391, y: y2, or: 1 }, -30]]), jeton("0", 797, y1, [apparait(2.6), chute(4.4, y1)]), legende("vingt", 770, 2.7),
-        // Le 12 sert deux fois.
-        jeton("1", 653, y1, [[6.6, 7.5, { x: 757, y: y2, o: 1, or: 1 }, 30]], { e: 1 }), jeton("2", 707, y1, [[6.6, 7.5, { x: 811, y: y2, o: 1, or: 1 }, 30]], { e: 1 }),
-        jeton("/", 290, y2, [apparait(7.4, .4)], { or: 1 }), jeton("/", 710, y2, [apparait(7.5, .4)], { or: 1 }),
-        ...filigrane(CODE, y1, 6.6).map(j => ({ ...j, pas: [...j.pas, [phrase, phrase + .6, { o: 0 }]] })),
-        ...fusion,
+        jeton("« 30 vins divins »", 500, 48, [[.2, .9, { o: 1, e: 1 }], [3.6, 4.2, { o: .4 }]], { taille: 54 }),
+        // Le premier code, à gauche : 30 20 10 20.
+        jeton("3", 82, y1, [apparait(1.2), [5.6, 6.5, vers(D30, 0), 30]]), jeton("0", 118, y1, [apparait(1.2), [5.6, 6.5, vers(D30, 1), 30]]), legende("trente", 100, 1.3, 3.6),
+        jeton("2", 182, y1, [apparait(1.5), [5.8, 6.7, vers(D20, 0), -20]]), jeton("0", 218, y1, [apparait(1.5), [5.8, 6.7, vers(D20, 1), -20]]), legende("vingt", 200, 1.6, 3.6),
+        jeton("1", 282, y1, [apparait(1.8), [4.5, 5.1, { x: 332 }], [6.2, 7.1, vers(D30, 3), 30]]), jeton("0", 318, y1, [apparait(1.8), chute(3.9, y1)]), legende("dix", 300, 1.9, 3.6),
+        jeton("2", 382, y1, [apparait(2.1), [4.5, 5.1, { x: 368 }], [6.2, 7.1, vers(D30, 4), 30]]), jeton("0", 418, y1, [apparait(2.1), chute(4, y1)]), legende("vingt", 400, 2.2, 3.6),
+        // Le 12 sert deux fois : sa copie descend au 20 décembre.
+        jeton("1", 332, y1, [[6.3, 7.2, { ...vers(D20, 3), o: 1 }, -20]], { e: 1 }), jeton("2", 368, y1, [[6.3, 7.2, { ...vers(D20, 4), o: 1 }, -20]], { e: 1 }),
+        barre(D30, 7), barre(D20, 7.1),
+        ...filigrane([["30", 100], ["20", 200], ["10", 300], ["20", 400]], y1, 7.1),
+        // Le deuxième code, à droite : 5 20 10 20. Le 5 s'ajoute au 20 et prend la place de son zéro : 25.
+        jeton("5", 600, y1, [apparait(P2), [P2 + 2.5, P2 + 3.2, { x: 718 }, 46], [P2 + 4.5, P2 + 5.4, vers(D25, 1), 30]]), legende("cinq", 600, P2 + .1, P2 + 2.2),
+        jeton("2", 682, y1, [apparait(P2 + .3), [P2 + 4.5, P2 + 5.4, vers(D25, 0), 30]]), jeton("0", 718, y1, [apparait(P2 + .3), chute(P2 + 2.2, y1)]), legende("vingt", 700, P2 + .4, P2 + 2.2),
+        jeton("+", 641, y1, [[P2 + 1.5, P2 + 1.9, { o: 1, e: .8 }], [P2 + 2.4, P2 + 2.8, { o: 0 }]]),
+        jeton("1", 782, y1, [apparait(P2 + .6), [P2 + 3.4, P2 + 4, { x: 832 }], [P2 + 4.7, P2 + 5.6, vers(D25, 3), 30]]), jeton("0", 818, y1, [apparait(P2 + .6), chute(P2 + 2.8, y1)]), legende("dix", 800, P2 + .7, P2 + 2.2),
+        jeton("2", 882, y1, [apparait(P2 + .9), [P2 + 3.4, P2 + 4, { x: 868 }], [P2 + 4.7, P2 + 5.6, vers(D25, 4), 30]]), jeton("0", 918, y1, [apparait(P2 + .9), chute(P2 + 2.9, y1)]), legende("vingt", 900, P2 + 1, P2 + 2.2),
+        barre(D25, P2 + 5.5),
+        ...filigrane([["5", 600], ["20", 700], ["10", 800], ["20", 900]], y1, P2 + 5.6),
       ],
-      fixe: mot(500, 110, deux, 34, "Deux personnes", "or") +
-            mot(290, y2 + 90, 8, 40, "30 décembre", "or") + sous(290, y2 + 122, 8.2, "ma date de naissance") +
-            mot(710, y2 + 90, 8.4, 40, "20 décembre", "or") + sous(710, y2 + 122, 8.6, "la date de naissance d'une autre personne") +
-            sous(710, y2 + 152, aujourdhui, "ou peut-être aujourd'hui", "middle", 22, "or") +
-            sous(710, y2 + 182, fond[1] + 1, "le jour où cette personne le découvre", "middle", 22, "or") +
-            mot(500, y3 + 82, fond[1] + .2, 40, "25 décembre", "or") + sous(500, y3 + 114, fond[1] + .4, "la naissance du Christ") };
+      // L'arbre : le trait part du 25 décembre, puis se divise en deux branches, vers le 30 en haut et vers le 20 en bas.
+      fixe: [D30.y, D20.y].map(y => `<path d="M626,${D25.y} H548 C486,${D25.y} 470,${y} 384,${y}" fill="none" stroke="${OR}" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" pathLength="1" data-a="trace" style="--t:${ARBRE};--duree:1.1s"/>`).join("") +
+            sous(470, 318, ARBRE + .9, "+ 5", "middle", 24, "or") + sous(470, 470, ARBRE + 1, "− 5", "middle", 24, "or") +
+            mot(250, D30.y + 74, 7.3, 28, "30 décembre", "or") + mot(250, D20.y + 74, 7.5, 28, "20 décembre", "or") +
+            mot(750, D25.y + 74, P2 + 5.8, 32, "25 décembre", "or") + sous(750, D25.y + 104, P2 + 6, "la naissance du Christ") };
   })(),
 
 
@@ -342,37 +359,41 @@ const VISUELS = {
   },
   heure: () => dessineSigne(SIGNES.heure), trente: () => dessineSigne(SIGNES.trente),
   zeros: () => dessineSigne(SIGNES.zeros), millenaire: () => dessineSigne(SIGNES.millenaire), miroir: () => dessineSigne(SIGNES.miroir),
-  // Le biais de l'anti-contrôle : un besoin de contrôle, une découverte, et l'on fait l'inverse.
+  // Le biais de l'anti-contrôle, et ses deux exemples dessous, dans les mêmes colonnes.
+  // En haut, le biais : un besoin de contrôle, une découverte, et l'on fait l'inverse.
+  // Dessous, chaque exemple suit la même logique : l'information (1) déclenche le mécanisme (2). À la prise de conscience,
+  // un troisième point apparaît, relié au deuxième. Le trajet 1 → 2 → 3 se répète, de plus en plus vite : il devient instinctif.
+  // D'abord la porte-au-nez, puis le syndrome du sauveur. Les temps de chaque exemple sont dans EXEMPLES.
   anticontrole() {
-    const X = [175, 500, 825], y = 88, R = 60;
-    const anneau = (x, t, or, dedans) => `<g transform="translate(${x} ${y})"><g data-a="zoom" style="--t:${t}"><circle r="${R}" fill="#141936" stroke="${or ? OR : ENCRE}" stroke-opacity="${or ? 1 : .6}" stroke-width="2.5"/>` +
-      `<g fill="none" stroke="${or ? OR : ENCRE}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${dedans}</g></g></g>`;
-    const fleche = (x1, x2, t) => `<path d="M${x1},${y} H${x2}" stroke="${ENCRE}" stroke-opacity=".5" stroke-width="2.5" fill="none" pathLength="1" data-a="trace" style="--t:${t};--duree:.6s"/>` +
-      `<path d="M${x2 - 14},${y - 11} L${x2},${y} L${x2 - 14},${y + 11}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .5};--duree:.25s"/>`;
-    let s = `<svg viewBox="0 0 1000 290">` + fleche(X[0] + R + 16, X[1] - R - 16, .9) + fleche(X[1] + R + 16, X[2] - R - 16, 2.6);
+    const X = [190, 500, 810], y = 38, R = 33, k = R / 60;
+    const anneau = (x, t, or, dedans) => `<g transform="translate(${x} ${y})"><g data-a="zoom" style="--t:${t}"><g transform="scale(${k.toFixed(3)})"><circle r="60" fill="#141936" stroke="${or ? OR : ENCRE}" stroke-opacity="${or ? 1 : .6}" stroke-width="4"/>` +
+      `<g fill="none" stroke="${or ? OR : ENCRE}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">${dedans}</g></g></g></g>`;
+    const fleche = (x1, x2, t) => `<path d="M${x1},${y} H${x2}" stroke="${ENCRE}" stroke-opacity=".5" stroke-width="2.2" fill="none" pathLength="1" data-a="trace" style="--t:${t};--duree:.6s"/>` +
+      `<path d="M${x2 - 11},${y - 9} L${x2},${y} L${x2 - 11},${y + 9}" stroke="${ENCRE}" stroke-opacity=".7" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-a="trace" style="--t:${t + .5};--duree:.25s"/>`;
+    let s = `<svg viewBox="0 0 1000 470">` + fleche(X[0] + R + 22, X[1] - R - 22, .9) + fleche(X[1] + R + 22, X[2] - R - 22, 2.6);
     // Des curseurs que l'on règle, une loupe, un demi-tour.
     s += anneau(X[0], .35, false, `<path d="M-28,-20 H28 M-28,0 H28 M-28,20 H28"/><circle cx="-10" cy="-20" r="6.5" fill="#141936"/><circle cx="14" cy="0" r="6.5" fill="#141936"/><circle cx="-2" cy="20" r="6.5" fill="#141936"/>`) +
          anneau(X[1], 1.4, false, `<circle cx="-6" cy="-6" r="21"/><path d="M10,10 L28,28"/>`) +
          anneau(X[2], 3.1, true, `<path d="M-24,20 H8 a19,19 0 0 0 0,-38 H-22"/><path d="M-10,-31 L-24,-18 L-10,-5"/>`);
-    s += mot(X[0], 205, .5, 40, "Besoin de contrôle") + sous(X[0], 240, .65, "le point de départ") +
-         mot(X[1], 205, 1.55, 40, "Découverte") + sous(X[1], 240, 1.7, "d'une partie") + sous(X[1], 268, 1.75, "de son fonctionnement") +
-         mot(X[2], 205, 3.25, 40, "L'inverse", "or") + sous(X[2], 240, 3.4, "automatiquement,") + sous(X[2], 268, 3.45, "pour reprendre le contrôle");
+    s += mot(X[0], 108, .5, 30, "Besoin de contrôle") + sous(X[0], 134, .65, "le point de départ", "middle", 19) +
+         mot(X[1], 108, 1.55, 30, "Découverte") + sous(X[1], 134, 1.7, "d'une partie", "middle", 19) + sous(X[1], 155, 1.75, "de son fonctionnement", "middle", 19) +
+         mot(X[2], 108, 3.25, 30, "L'inverse", "or") + sous(X[2], 134, 3.4, "automatiquement,", "middle", 19) + sous(X[2], 155, 3.45, "pour reprendre le contrôle", "middle", 19);
+    // Les exemples : un trait fin les sépare du biais, puis les trois temps, communs aux deux.
+    const [e1, e2] = EXEMPLES;
+    s += `<path d="M60,180 H940" stroke="${ENCRE}" stroke-opacity=".22" stroke-width="1.5" fill="none" pathLength="1" data-a="trace" style="--t:${e1.depart - .3};--duree:.8s"/>` +
+         mot(X[0], 212, e1.depart + .15, 25, "L'information") + mot(X[1], 212, e1.depart + 1.05, 25, "Le mécanisme") + mot(X[2], 212, e1.trois + .1, 25, "Prise de conscience", "or");
+    const rangee = ({ chaine, depart, trois, textes }) => {
+      const ch = CHAINES[chaine], { C } = ch, r = 20, T = [depart, depart + .9, trois];
+      const rond = k => pointChaine(ch, k, T[k], r + 13, C[k],
+        `<circle class="forme" r="${r}" fill="#141936" stroke="${C[k]}" stroke-width="2.6"/><text y="9" text-anchor="middle" font-size="26" class="t-mc" style="fill:${C[k]}">${k + 1}</text>`);
+      return `<g class="${chaine}">` + lienChaine(ch, 0, depart + .5, r + 9) + lienChaine(ch, 1, trois - .35, r + 9, OR, .75) +
+        rond(0) + rond(1) + rond(2) + `<g class="points"></g>` +
+        textes.map((lignes, k) => lignes.map((l, n) => sous(X[k], ch.y + 44 + n * 21, (T[k] + .15 + n * .05).toFixed(2), l, "middle", 20)).join("")).join("") + `</g>`;
+    };
+    s += rangee(e1) + rangee(e2);
+    const fin = e2.acquis - .2;
+    s += mot(528, 458, fin, 32, "Connexion instinctive", "or", "end") + sous(548, 457, fin + .15, "à force de répéter le schéma", "start", 20);
     return s + `</svg>`;
-  },
-  // L'exemple : l'information (1) déclenche le mécanisme (2). À la prise de conscience, un troisième point
-  // apparaît plus loin, relié au deuxième. Le trajet 1 → 2 → 3 se répète, de plus en plus vite : il devient instinctif.
-  portenez() {
-    const ch = CHAINES.portenez, { X, C } = ch, R = 48;
-    const rond = (k, t) => pointChaine(ch, k, t, R + 20, C[k],
-      `<circle class="forme" r="${R}" fill="#141936" stroke="${C[k]}" stroke-width="3.5"/><text y="19" text-anchor="middle" font-size="54" class="t-mc" style="fill:${C[k]}">${k + 1}</text>`);
-    return `<svg viewBox="0 0 1000 420">` +
-      lienChaine(ch, 0, .9, R + 10) + lienChaine(ch, 1, 3, R + 10, OR, .75) +
-      rond(0, .3) + rond(1, 1.3) + rond(2, 3.45) + `<g class="points"></g>` +
-      mot(X[0], 244, .45, 36, "L'information") + sous(X[0], 278, .6, "un prix en réduction", "middle", 24) +
-      mot(X[1], 244, 1.45, 36, "Le mécanisme") + sous(X[1], 278, 1.6, "la porte-au-nez", "middle", 24) +
-      mot(X[2], 244, 3.6, 36, "Prise de conscience", "or") + sous(X[2], 278, 3.75, "rejet de tout ce qui a", "middle", 24) + sous(X[2], 307, 3.8, "un prix en réduction", "middle", 24) +
-      mot(500, 372, 7.1, 50, "Connexion instinctive", "or") + sous(500, 407, 7.25, "à force de répéter le schéma", "middle", 24) +
-      `</svg>`;
   },
   // Ma pensée : le même schéma, répété sur cinq ou six points. Chaque point après l'info est une de mes grilles de lecture.
   // Le trajet se répète de plus en plus vite, jusqu'à ce que tous les points s'allument en même temps.
@@ -846,13 +867,11 @@ const SCENES = {
   // Les signes : les chiffres se déplacent tout seuls (voir SIGNES).
   ...Object.fromEntries(Object.keys(SIGNES).map(nom => [nom, el => joueSigne(el, SIGNES[nom])])),
   // Le lien automatique : le prix fait son effet à chaque fois, puis c'est la couche qui répond à sa place.
-  // La porte-au-nez : l'info va d'abord du point 1 au point 2. Après la prise de conscience, elle enchaîne 1 → 2 → 3,
-  // de plus en plus vite, jusqu'à ce que la connexion soit instinctive.
-  portenez(el) {
-    return circule(el, CHAINES.portenez, {
-      passes: [[2, .7, 1], [4.2, .95, 2], [5.3, .68, 2], [6.1, .46, 2], [6.65, .3, 2], [7.02, .2, 2], [7.27, .13, 2], [7.44, .08, 2]],
-      acquis: 7.6, periode: 1.3, ensemble: false,
-    });
+  // Le biais de l'anti-contrôle et ses deux exemples. Dans chaque exemple, l'info va d'abord du point 1 au point 2.
+  // Après la prise de conscience, elle enchaîne 1 → 2 → 3, de plus en plus vite, jusqu'à ce que la connexion soit instinctive.
+  anticontrole(el) {
+    const scenes = EXEMPLES.map(e => circule(el.querySelector(`.${e.chaine}`), CHAINES[e.chaine], { passes: e.passes, acquis: e.acquis, periode: 1.3, ensemble: false }));
+    return t => scenes.map(s => s(t)).some(Boolean);
   },
   // Ma pensée : le même trajet sur six points. Une fois acquis, chaque nouvelle info allume tous les points en même temps.
   pensee(el) {
